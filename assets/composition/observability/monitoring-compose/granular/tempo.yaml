@@ -20,6 +20,14 @@ storage:
     wal:
       path: /var/tempo/wal
 
-compactor:
+# Compaction is the scheduler's and the worker's, and each reads its own
+# retention: keep the two alike.
+backend_scheduler:
+  provider:
+    compaction:
+      compaction:
+        block_retention: 24h
+
+backend_worker:
   compaction:
     block_retention: 24h

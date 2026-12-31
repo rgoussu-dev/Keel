@@ -22,7 +22,7 @@
   "stacks": [
     {
       "id": "quarkus-cli",
-      "description": "Quarkus 3 CLI (Java 25), hexagonal layout; Gradle or Maven.",
+      "description": "Quarkus 4 CLI (Java 25), hexagonal layout; Gradle or Maven.",
       "tags": ["lang.java", "runtime.jvm", "framework.quarkus", "arch.hexagonal", "arch.cli"],
       "buildSystems": ["gradle", "maven"],
       "moduleLayouts": ["basic", "modulith"],
@@ -33,7 +33,7 @@
     },
     {
       "id": "quarkus-rest",
-      "description": "Quarkus 3 REST service (Java 25), hexagonal layout; Gradle or Maven.",
+      "description": "Quarkus 4 REST service (Java 25), hexagonal layout; Gradle or Maven.",
       "tags": [
         "lang.java",
         "runtime.jvm",
@@ -58,7 +58,7 @@
     },
     {
       "id": "quarkus-cli-rest",
-      "description": "Quarkus 3 CLI + REST service (Java 25), one hexagon with both entrypoints; Gradle or Maven; basic or modulith layout.",
+      "description": "Quarkus 4 CLI + REST service (Java 25), one hexagon with both entrypoints; Gradle or Maven; basic or modulith layout.",
       "tags": [
         "lang.java",
         "runtime.jvm",

@@ -88,9 +88,9 @@
       "tags": ["lang.java", "runtime.jvm", "framework.quarkus"],
       "buildSystems": ["gradle", "maven"],
       "cells": {
-        "cli": "Quarkus 3 CLI (Java 25), hexagonal layout; Gradle or Maven.",
-        "http": "Quarkus 3 REST service (Java 25), hexagonal layout; Gradle or Maven.",
-        "cli+http": "Quarkus 3 CLI + REST service (Java 25), one hexagon with both entrypoints; Gradle or Maven; basic or modulith layout."
+        "cli": "Quarkus 4 CLI (Java 25), hexagonal layout; Gradle or Maven.",
+        "http": "Quarkus 4 REST service (Java 25), hexagonal layout; Gradle or Maven.",
+        "cli+http": "Quarkus 4 CLI + REST service (Java 25), one hexagon with both entrypoints; Gradle or Maven; basic or modulith layout."
       }
     },
     {

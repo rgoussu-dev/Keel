@@ -186,8 +186,8 @@ describe('code-style vertical — JVM', () => {
   it('adds Spotless to the Gradle root and keeps the check out of `build`', async () => {
     const { tree } = await installWith(JVM_GRADLE);
     const build = tree.read('build.gradle.kts')?.toString() ?? '';
-    expect(build).toContain('id("com.diffplug.spotless") version "8.10.0"');
-    expect(build).toContain('princeOfSpace("2.2.0")');
+    expect(build).toContain('id("com.diffplug.spotless") version "8.12.0"');
+    expect(build).toContain('princeOfSpace("2.4.2")');
     expect(build).toContain('.indentSize(4)');
     expect(build).toContain('.lineLength(120)');
     // The enforcement model: CI gates, the build does not.
@@ -198,7 +198,7 @@ describe('code-style vertical — JVM', () => {
     const { tree } = await installWith(JVM_MAVEN);
     const pom = tree.read('pom.xml')?.toString() ?? '';
     expect(pom).toContain('spotless-maven-plugin');
-    expect(pom).toContain('<version>3.10.0</version>');
+    expect(pom).toContain('<version>3.12.0</version>');
     expect(pom).toContain('<princeOfSpace>');
     // No lifecycle binding — `mvnw verify` must not run the check.
     expect(pom).not.toContain('<executions>');

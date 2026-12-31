@@ -7,7 +7,7 @@
     "node": ">=22"
   },
 <% if (pm === 'pnpm') { -%>
-  "packageManager": "pnpm@10.33.0",
+  "packageManager": "pnpm@12.31.0",
   "scripts": {
     "dev": "pnpm -C design-system run build && pnpm -C application/web-app run dev",
     "build": "pnpm -r --if-present --workspace-concurrency=1 run build",
@@ -18,7 +18,7 @@
 <% } else { -%>
   "workspaces": [<%- workspaceGlobs %>],
   "overrides": {
-    "vitest": "^4.1.0"
+    "vitest": "^5.1.0"
   },
   "scripts": {
     "dev": "npm run build --workspace design-system && npm run dev --workspace application/web-app",

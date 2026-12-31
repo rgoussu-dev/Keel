@@ -50,7 +50,7 @@ post-merge, not a restatement of the changes.
   Node 22 and 24; `tests/e2e/` self-skips there, since it is opt-in on
   CI.
 - **`e2e`** is the other half, running with `KEEL_RUN_E2E=1` and
-  **sharded by toolchain**: 8 `jvm-*` shards (JDK 25 + Gradle 9.7.0,
+  **sharded by toolchain**: 8 `jvm-*` shards (JDK 25 + Gradle 9.9.4,
   plus Maven on `jvm-modulith-quarkus`, `jvm-combo-quarkus` and every
   `jvm-add-module-*-maven`), `go` (Go + Docker), `web`
   (npm/pnpm + Chrome), `web-combo` (npm/pnpm) and `dev-compose` (Docker
@@ -86,7 +86,7 @@ with whatever JDK runs it, so an older `JAVA_HOME` makes the Maven
 suites skip themselves. Gradle would not care — its foojay resolver
 provisions a toolchain — except that Gradle 8.x cannot _start_ on JDK
 25, and the host `gradle` is what generates the wrapper. Pinning the
-host to 9.7.0 (the wrapper's own version) lets one JDK serve both build
+host to 9.9.4 (the wrapper's own version) lets one JDK serve both build
 systems. Change one, check the other. Both pins live in `mise.toml`, the
 one file a workstation, every CI shard and a Claude web session
 provision from — `ci.yml` derives each shard's `mise install` list from
@@ -99,6 +99,13 @@ mapping.
 Four workflows run outside the PR gate on purpose. None of them may
 become a gate without the threshold that would make a red run
 actionable.
+
+GitHub disables a public repository's scheduled workflows after 60 days
+without activity in it, one state per workflow and with nothing red to
+show for it: no run on Monday is not a green Monday. `gh api
+repos/rgoussu-dev/keel/actions/workflows` lists each `state`
+(`disabled_inactivity`), and `gh workflow enable <file>` turns one back
+on.
 
 - **`mutation.yml`** runs the `src/domain` mutation suite
   (`pnpm test:mutation`) on every push to `main` — incremental, so only

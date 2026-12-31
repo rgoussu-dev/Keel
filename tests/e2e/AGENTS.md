@@ -322,8 +322,8 @@ holding it>`, and Maven at your repository with
 `MAVEN_OPTS=-Dmaven.repo.local.tail=$HOME/.m2/repository` (a chained
 local repository, Maven 3.9 and later). Both are read-only fallbacks:
 what a suite resolves still lands in its own home. The host `gradle`
-generating the wrapper must be 9.7.0 under JDK 25, since Gradle 8.x
+generating the wrapper must be 9.9.4 under JDK 25, since Gradle 8.x
 cannot start on JDK 25 — the coupling in
 [`.github/`](../../.github/AGENTS.md); where the image's is older, the
-9.7.0 distribution under `~/.gradle/wrapper/dists/` serves, put first
+9.9.4 distribution under `~/.gradle/wrapper/dists/` serves, put first
 on `PATH`.

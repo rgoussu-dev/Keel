@@ -161,7 +161,7 @@ function appDependencyPatch(
       return existing
         .replace(dependency, `${dependency},\n    "${peerPkg}": "${workspaceDep}"`)
         .replace(scripts, `${scripts},\n    "test": "vitest run"`)
-        .replace(devDeps, `${devDeps},\n    "vitest": "^4.1.0"`);
+        .replace(devDeps, `${devDeps},\n    "vitest": "^5.1.0"`);
     }),
   };
 }

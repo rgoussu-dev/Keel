@@ -318,6 +318,7 @@ export function jvmPersistenceVars(
     engineId: engine.id,
     engineName: engine.name,
     dbImage: engine.image,
+    tcPackage: engine.testcontainers.containerPackage,
     tcClass: engine.testcontainers.containerClass,
     tcArtifact: engine.testcontainers.artifactId,
     dsClass: engine.testDataSource.className,

@@ -308,7 +308,7 @@ const PG_DEV_DEPENDENCIES: Readonly<Record<string, string>> = {
   // now contains it needs the Node types declared rather than
   // borrowed from a hoisted sibling — pnpm's isolated `node_modules`
   // does not lend them.
-  '@types/node': '^24.0.0',
+  '@types/node': '^26.0.0',
   '@types/pg': '^8.15.0',
 };
 

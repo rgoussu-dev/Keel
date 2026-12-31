@@ -11,7 +11,7 @@
  * time mapping, the MariaDbTestFixture-free Quarkus shape, the
  * contract test's MariaDBContainer — compile. Its shard names no
  * `docker`, but the hosted runner's daemon answers there, so the
- * emitted Docker-bound tests run too, against a `mariadb:12` from
+ * emitted Docker-bound tests run too, against a `mariadb:13` from
  * Testcontainers. Where no daemon answers they are excluded and the
  * cell asserts compilation and wiring, exactly like its postgres
  * sibling.
@@ -69,7 +69,7 @@ describe.skipIf(skipJvmRestE2E)('walking-skeleton modulith e2e (persistence, mar
         'utf8',
       );
       expect(properties).toContain('quarkus.datasource.db-kind=mariadb');
-      expect(properties).toContain('quarkus.datasource.devservices.image-name=mariadb:12');
+      expect(properties).toContain('quarkus.datasource.devservices.image-name=mariadb:13');
       const assemblyBuild = await fs.readFile(
         path.join(cwd, 'application/api/build.gradle.kts'),
         'utf8',
@@ -82,7 +82,7 @@ describe.skipIf(skipJvmRestE2E)('walking-skeleton modulith e2e (persistence, mar
       );
       expect(migration).toContain('bigint auto_increment primary key');
       const compose = await fs.readFile(path.join(cwd, 'dev/compose.yaml'), 'utf8');
-      expect(compose).toContain('image: mariadb:12');
+      expect(compose).toContain('image: mariadb:13');
       expect(compose).toContain('MARIADB_DATABASE: walking_skeleton_quarkus_rest_e2e');
     },
     E2E_TIMEOUT_MS,

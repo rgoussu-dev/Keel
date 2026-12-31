@@ -23,6 +23,6 @@
 node = "22"
 pnpm = "10"
 java = "temurin-25"
-gradle = "9.7.0"
+gradle = "9.9.4"
 maven = "3"
 go = "latest"

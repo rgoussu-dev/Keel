@@ -12,12 +12,13 @@
  * only check that could have caught it is this one: start the
  * container and wait for its healthcheck.
  *
- * Scope is deliberately the database. `docker compose config` parses
- * the whole file (mount options included), but the monitoring
- * services stay down: they are five image pulls, and the SELinux
- * relabel their mounts carry is inert on a GitHub runner, so booting
- * them would cost the shard a gigabyte to assert nothing this suite
- * can observe.
+ * The monitoring services boot too, in a case of their own. They were
+ * left down once, as image pulls that would assert nothing, and Tempo 3
+ * then refused the emitted `tempo.yaml` — its `compactor` block was
+ * removed — for as long as nobody ran `up`: `docker compose config`
+ * reads the compose file, never the files it mounts. So that case sends
+ * one span to the collector's published port and reads it back from
+ * Tempo, which every config file on that path has to be right for.
  *
  * Stack-agnostic content, scaffolded through the stack that reported
  * it: `database-compose` and `monitoring-compose` fire on
@@ -30,6 +31,7 @@
  * `KEEL_SKIP_E2E=1`.
  */
 
+import { randomBytes } from 'node:crypto';
 import path from 'node:path';
 import os from 'node:os';
 import { spawnSync } from 'node:child_process';
@@ -116,35 +118,68 @@ afterEach(async () => {
   await fs.remove(cwd);
 });
 
+/** Scaffolds the project whose `dev/compose.yaml` both cases run. */
+async function scaffold(): Promise<void> {
+  const mediator = e2eMediator({ keelVersion: '0.0.0-e2e', runDeferred: fakeActions });
+  expectOk(
+    await mediator.dispatch(
+      newProjectCommand({
+        cwd,
+        stack: 'quarkus-cli-rest',
+        moduleLayout: 'modulith',
+        buildSystem: 'gradle',
+        extraVerticals: ['persistence'],
+        answers: {
+          'walking-skeleton/quarkus-cli-bootstrap': {
+            basePackage: 'com.acme.e2e',
+            projectName: 'dev-compose-e2e',
+          },
+          'walking-skeleton/quarkus-rest-bootstrap': {
+            basePackage: 'com.acme.e2e',
+            projectName: 'dev-compose-e2e',
+          },
+          'vcs/git-init': { remote: '', defaultBranch: 'main' },
+        },
+        interactive: false,
+        dryRun: false,
+      }),
+    ),
+  );
+}
+
+/** A span as an application's OTLP/HTTP exporter posts it, in JSON. */
+const spanRequest = (traceId: string): string => {
+  const now = BigInt(Date.now()) * 1_000_000n;
+  return JSON.stringify({
+    resourceSpans: [
+      {
+        resource: {
+          attributes: [{ key: 'service.name', value: { stringValue: 'dev-compose-e2e' } }],
+        },
+        scopeSpans: [
+          {
+            spans: [
+              {
+                traceId,
+                spanId: randomBytes(8).toString('hex'),
+                name: 'GET /greet',
+                kind: 2,
+                startTimeUnixNano: String(now - 1_000_000n),
+                endTimeUnixNano: String(now),
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  });
+};
+
 describe.skipIf(skip)('the emitted dev environment', () => {
   it(
     'parses whole and brings the dev database up healthy',
     async () => {
-      const mediator = e2eMediator({ keelVersion: '0.0.0-e2e', runDeferred: fakeActions });
-      expectOk(
-        await mediator.dispatch(
-          newProjectCommand({
-            cwd,
-            stack: 'quarkus-cli-rest',
-            moduleLayout: 'modulith',
-            buildSystem: 'gradle',
-            extraVerticals: ['persistence'],
-            answers: {
-              'walking-skeleton/quarkus-cli-bootstrap': {
-                basePackage: 'com.acme.e2e',
-                projectName: 'dev-compose-e2e',
-              },
-              'walking-skeleton/quarkus-rest-bootstrap': {
-                basePackage: 'com.acme.e2e',
-                projectName: 'dev-compose-e2e',
-              },
-              'vcs/git-init': { remote: '', defaultBranch: 'main' },
-            },
-            interactive: false,
-            dryRun: false,
-          }),
-        ),
-      );
+      await scaffold();
 
       // The whole file, monitoring services included: a mount option
       // compose cannot parse fails here rather than at the first
@@ -183,6 +218,54 @@ describe.skipIf(skip)('the emitted dev environment', () => {
         '--command=select 1',
       ]);
       expect(query.trim()).toContain('1');
+    },
+    TIMEOUT_MS,
+  );
+
+  it(
+    'brings the monitoring stack up, and a span sent to the collector reaches Tempo',
+    async () => {
+      await scaffold();
+      compose(cwd, project, ['up', '--detach', 'grafana', 'otel-collector']);
+
+      const traceId = randomBytes(16).toString('hex');
+      await expect
+        .poll(
+          () =>
+            fetch('http://localhost:4318/v1/traces', {
+              method: 'POST',
+              headers: { 'content-type': 'application/json' },
+              body: spanRequest(traceId),
+            }).then(
+              (response) => response.status,
+              (error: unknown) => String(error),
+            ),
+          { timeout: 60_000, interval: 1_000 },
+        )
+        .toBe(200);
+
+      // Tempo publishes no port: Grafana is what reads it, so it is
+      // asked from there, by the name the datasource uses.
+      const stored = (): string =>
+        spawnSync(
+          'docker',
+          [
+            ...['compose', '-f', 'dev/compose.yaml', '--project-name', project],
+            ...['exec', '-T', 'grafana', 'curl', '--silent', '--show-error'],
+            `http://tempo:3200/api/traces/${traceId}`,
+          ],
+          { cwd, encoding: 'utf8' },
+        ).stdout;
+      await expect.poll(stored, { timeout: 90_000, interval: 2_000 }).toContain('GET /greet');
+
+      const running = compose(cwd, project, ['ps', '--services', '--status', 'running']);
+      expect(running.trim().split('\n').sort()).toEqual([
+        'grafana',
+        'loki',
+        'otel-collector',
+        'prometheus',
+        'tempo',
+      ]);
     },
     TIMEOUT_MS,
   );

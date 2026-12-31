@@ -368,7 +368,7 @@ describe('keel add entrypoint', () => {
     ]);
     // What the twin queues, less the repository's setup (DR5).
     expect(report.actions).toEqual([
-      'gradle wrapper --gradle-version=9.7.0',
+      'gradle wrapper --gradle-version=9.9.4',
       './gradlew spotlessApply (format the scaffold so its first CI run is green)',
     ]);
     expect(deferred.get(cwd)).toEqual(report.actions);

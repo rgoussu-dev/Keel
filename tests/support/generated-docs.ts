@@ -805,7 +805,7 @@ export function renderDefaults(facts: GridFacts): string {
 export const PLATFORM_LABELS: Readonly<
   Record<string, { readonly name: string; readonly page: string }>
 > = {
-  'java@jvm/quarkus': { name: 'Java · Quarkus 3', page: 'jvm.md' },
+  'java@jvm/quarkus': { name: 'Java · Quarkus 4', page: 'jvm.md' },
   'go/': { name: 'Go · stdlib', page: 'go.md' },
   'typescript@node/': { name: 'TypeScript · Node', page: 'ts-http.md' },
   'typescript@browser/web-components': {

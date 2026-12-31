@@ -1,10 +1,10 @@
 plugins {
     java
-    id("io.quarkus") version "3.38.2"
+    id("io.quarkus") version "4.0.2.1"
 }
 
 dependencies {
-    implementation(enforcedPlatform("io.quarkus.platform:quarkus-bom:3.38.2"))
+    implementation(enforcedPlatform("io.quarkus.platform:quarkus-bom:4.0.2.1"))
     implementation("io.quarkus:quarkus-picocli")
 
     implementation(project(":domain:kernel"))

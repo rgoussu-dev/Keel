@@ -66,6 +66,17 @@ const checkSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('none'), reason: z.string().min(1) }),
 ]);
 
+/**
+ * A pin kept below its upstream's latest stable on purpose. The
+ * currency report then compares it with the latest stable version whose
+ * major is under `below`, so drift inside the held line still shows;
+ * `reason` says what has to change upstream for the hold to go.
+ */
+const holdSchema = z.object({
+  below: z.number().int().positive(),
+  reason: z.string().min(1),
+});
+
 const pinSchema = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/),
   family: z.enum(['jvm', 'go', 'ts', 'web', 'shared']),
@@ -73,12 +84,21 @@ const pinSchema = z.object({
   value: z.string().min(1),
   locations: z.array(locationSchema).min(1),
   check: checkSchema,
+  hold: holdSchema.optional(),
 });
 
-const registrySchema = z.object({ pins: z.array(pinSchema) });
+const registrySchema = z.object({
+  pins: z.array(
+    pinSchema.refine(
+      (pin) => pin.hold === undefined || pin.check.type === 'maven' || pin.check.type === 'npm',
+      { message: 'a hold needs a feed that lists every version: maven or npm' },
+    ),
+  ),
+});
 
 export type PinLocation = z.infer<typeof locationSchema>;
 export type PinCheck = z.infer<typeof checkSchema>;
+export type PinHold = z.infer<typeof holdSchema>;
 export type Pin = z.infer<typeof pinSchema>;
 
 /** Parses and validates the registry; throws on a malformed file. */

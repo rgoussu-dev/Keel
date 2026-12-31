@@ -370,7 +370,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # Docker Hub limits anonymous pulls per egress address, and the
-      # hosted runners share theirs: a shard's `postgres:18-alpine`
+      # hosted runners share theirs: a shard's `postgres:19-alpine`
       # can come back `toomanyrequests`, or time out fetching its
       # token from auth.docker.io, with nothing in the change at
       # fault. So dockerd asks `mirror.gcr.io` — Google's

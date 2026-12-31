@@ -84,7 +84,7 @@ const GRANULAR_SERVICES = `  # --- monitoring (observability vertical) ---------
   # retention on the stores, container healthchecks mirroring the
   # service's own probe doctrine.
   otel-collector:
-    image: otel/opentelemetry-collector-contrib:0.159.0
+    image: otel/opentelemetry-collector-contrib:0.167.0
     command: ["--config=/etc/otelcol/config.yaml"]
     volumes:
       - ./observability/otel-collector.yaml:/etc/otelcol/config.yaml:ro,z
@@ -97,14 +97,14 @@ const GRANULAR_SERVICES = `  # --- monitoring (observability vertical) ---------
       - loki
 
   tempo:
-    image: grafana/tempo:3.0.3
+    image: grafana/tempo:3.1.2
     command: ["-config.file=/etc/tempo.yaml"]
     volumes:
       - ./observability/tempo.yaml:/etc/tempo.yaml:ro,z
       - tempo-data:/var/tempo
 
   prometheus:
-    image: prom/prometheus:v3.14.0
+    image: prom/prometheus:v3.17.0
     command:
       - --config.file=/etc/prometheus/prometheus.yml
       # Accept the collector's remote-write pushes (OTLP metrics
@@ -115,13 +115,13 @@ const GRANULAR_SERVICES = `  # --- monitoring (observability vertical) ---------
       - prometheus-data:/prometheus
 
   loki:
-    image: grafana/loki:3.7.6
+    image: grafana/loki:3.7.11
     command: ["-config.file=/etc/loki/local-config.yaml"]
     volumes:
       - loki-data:/loki
 
   grafana:
-    image: grafana/grafana:13.2.0
+    image: grafana/grafana:13.4.0
     environment:
       # Dev-only: anonymous admin. Wire real auth before production.
       GF_AUTH_ANONYMOUS_ENABLED: "true"
@@ -146,7 +146,7 @@ const LGTM_SERVICE = `  # --- monitoring (observability vertical) --------------
   # granular shape (re-run \`keel add observability\` and pick
   # \`granular\`).
   lgtm:
-    image: grafana/otel-lgtm:0.30.2
+    image: grafana/otel-lgtm:0.44.0
     ports:
       - "3000:3000" # Grafana
       - "4317:4317" # OTLP gRPC — the service pushes here

@@ -69,7 +69,7 @@ const DEPENDENCY_CRUISER = '^18.1.1';
  * the range and not an exact version: one pin, one value. pnpm
  * resolves the same tree without it, so the pnpm root carries none.
  */
-const VITEST = '^4.1.0';
+const VITEST = '^5.1.0';
 
 /**
  * Assembles one TS entrypoint bootstrap's contribution from its
@@ -175,7 +175,7 @@ function packageJsonSeed(inputs: TsRootInputs): string {
     engines: { node: '>=22.18' },
   };
   if (inputs.pm === 'pnpm') {
-    pkg.packageManager = 'pnpm@10.33.0';
+    pkg.packageManager = 'pnpm@12.31.0';
   } else {
     pkg.workspaces = inputs.layout.workspaceGlobs;
     pkg.overrides = { vitest: VITEST };
