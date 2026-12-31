@@ -26,6 +26,15 @@
  * read against: a pair that differs in the paths `y` alone differs in,
  * and no more, is that fact again, and is said so, under one heading.
  *
+ * One difference is by design, and held rather than reported: where the
+ * add's refresh moves a vertical onto another adapter, keel removes
+ * nothing the first one wrote (roadmap S.9), and says so. The two runs
+ * may then hold those files, and that adapter's record, as long as the
+ * add's report names every one (`leftBehindAsReported`); one it does
+ * not name is a finding. An add refused as `keel.needs-refresh`
+ * (roadmap D12) names the refresh that lets it run, and the suite takes
+ * that remedy as a user would.
+ *
  * A vertical whose `contribute()` reads another it does not declare
  * (`Vertical.reads`) writes something else when the other is already
  * there than when it is not, so it shows here as a file only one of the
@@ -63,6 +72,7 @@ import {
   answered,
   commandOf,
   everyDialSetting,
+  leftBehindAsReported,
   naming,
   offeredExtras,
   scratchDirectory,
@@ -125,8 +135,8 @@ describe.skipIf(!SWEEP_OPTED_IN)(
  * from one run's ({@link treeDifference}), said against `one` — the one
  * run naming both, or naming `y`: the manifest's record alone; lines in
  * another order; files one run never writes, left behind where the
- * add's refresh moves a vertical onto another adapter — a refresh that
- * does not take back what the first one wrote; or anything else,
+ * add's refresh moves a vertical onto another adapter and its report
+ * does not name them all; or anything else,
  * refresh or none — a file only one run writes, or one written
  * otherwise — which is what an undeclared read looks like.
  */
@@ -141,7 +151,7 @@ const WHAT = {
     'order it runs in',
   refreshed: (one: string) =>
     `leaves files ${one} never writes: the refresh moves a vertical onto another adapter, and ` +
-    'does not take back what the first one wrote',
+    'the report does not name every file the first one left',
 } as const;
 
 /**
@@ -200,10 +210,18 @@ async function holdPairs(preset: PresetSweep, dials: DialOptions, root: string):
       await fs.copy(before, work);
       const cwd = y.service === null ? work : path.join(work, y.service);
       const adding: AddVerticalTarget = { kind: 'add-vertical', verticals: [y.id] };
-      const proposed = await grid.twin(previewQuery({ cwd, target: adding, answers: {} }));
+      let proposed = await grid.twin(previewQuery({ cwd, target: adding, answers: {} }));
       preset.count('previews');
+      const remedy =
+        proposed.refusal?.kind === 'unavailable' ? (proposed.refusal.refresh?.verticals ?? []) : [];
+      if (remedy.length > 0) {
+        proposed = await grid.twin(
+          previewQuery({ cwd, target: { ...adding, refresh: remedy }, answers: {} }),
+        );
+        preset.count('previews');
+      }
       const proposals = proposed.value?.refreshProposals ?? [];
-      const refresh = proposals.map((proposal) => proposal.vertical);
+      const refresh = [...remedy, ...proposals.map((proposal) => proposal.vertical)];
       const add: AddVerticalTarget = refresh.length === 0 ? adding : { ...adding, refresh };
       const at =
         `${commandOf(naming(setting, pair))}; against ${commandOf(naming(setting, first))}, ` +
@@ -233,6 +251,10 @@ async function holdPairs(preset: PresetSweep, dials: DialOptions, root: string):
         { label: 'two runs', tree: await treeOf(work) },
       );
       if (differs === null) continue;
+      if (leftBehindAsReported(differs, added.value?.notes ?? [], y.service ?? '')) {
+        preset.count('files left behind, each named', differs.onlySecond.length);
+        continue;
+      }
       if (x === null) alone.set(spelled(y), shape(differs));
       else if (alone.get(spelled(y)) === shape(differs)) {
         preset.find({
@@ -256,7 +278,8 @@ async function holdPairs(preset: PresetSweep, dials: DialOptions, root: string):
       // vertical onto another adapter; anywhere else, as what this suite
       // is for: a vertical that wrote them because `y` was not there,
       // and was not re-rendered once it was.
-      const moved = proposals.some((proposal) => proposal.adapters !== undefined);
+      const moved =
+        remedy.length > 0 || proposals.some((proposal) => proposal.adapters !== undefined);
       const reading = differs.nature !== 'added' ? differs.nature : moved ? 'refreshed' : 'content';
       preset.find({ at, what: `${arriving} ${WHAT[reading](one)}`, difference: differs });
     }

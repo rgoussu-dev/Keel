@@ -500,6 +500,44 @@ export interface Difference {
    * `content` between change lists.
    */
   readonly nature: 'record' | 'order' | 'added' | 'content';
+  /** The paths only the second side holds, in full: {@link paths} cuts a long list. */
+  readonly onlySecond: readonly string[];
+  /** The paths both sides hold otherwise, in full, each as {@link paths} words it. */
+  readonly differing: readonly string[];
+}
+
+/** A manifest whose record differs in what a moved-off adapter leaves there, and no more. */
+const LEFT_RECORD = new RegExp(
+  `^(?:.*/)?${MANIFEST_FILENAME.replaceAll('.', '\\.')} \\((?:tags|answers|tags, answers|answers, tags)\\)$`,
+);
+
+/**
+ * Whether `difference` is what a re-render that moved a vertical off an
+ * adapter leaves in place, **and the run said so** (roadmap S.9): keel
+ * removes nothing it installed, by design, so two runs hold files one
+ * run never writes, and the manifest that adapter's answers and tags.
+ * What is held is that the user is told: every such file has to be
+ * named, by its path from the directory the add ran in (`from`, empty
+ * at the root), in one of the report's `notes` on it. A file no note
+ * names, or any other difference, is not this.
+ */
+export function leftBehindAsReported(
+  difference: Difference,
+  notes: readonly string[],
+  from: string,
+): boolean {
+  if (difference.nature !== 'added') return false;
+  const prefix = from === '' ? '' : `${from}/`;
+  const named = new Set(
+    notes
+      .filter((note) => note.includes('keel removes nothing it installed'))
+      .flatMap((note) => note.split(/[\s,]+/)),
+  );
+  return (
+    difference.onlySecond.every(
+      (file) => file.startsWith(prefix) && named.has(file.slice(prefix.length)),
+    ) && difference.differing.every((file) => LEFT_RECORD.test(file))
+  );
 }
 
 /**
@@ -577,6 +615,8 @@ function pathsDifference(
     sizes: `${left.label}: ${counted(left.count, 'file')}; ${right.label}: ${counted(right.count, 'file')}`,
     paths,
     nature,
+    onlySecond: right.only,
+    differing,
   };
 }
 
