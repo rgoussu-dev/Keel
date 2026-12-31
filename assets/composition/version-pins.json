@@ -1042,7 +1042,7 @@
       "id": "monitoring-grafana",
       "family": "shared",
       "description": "Grafana in the monitoring compose",
-      "value": "13.4.0",
+      "value": "13.4.1",
       "locations": [
         {
           "glob": "src/domain/core/adapters/monitoring-compose.ts",

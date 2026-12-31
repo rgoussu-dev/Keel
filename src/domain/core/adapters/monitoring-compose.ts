@@ -121,7 +121,7 @@ const GRANULAR_SERVICES = `  # --- monitoring (observability vertical) ---------
       - loki-data:/loki
 
   grafana:
-    image: grafana/grafana:13.4.0
+    image: grafana/grafana:13.4.1
     environment:
       # Dev-only: anonymous admin. Wire real auth before production.
       GF_AUTH_ANONYMOUS_ENABLED: "true"

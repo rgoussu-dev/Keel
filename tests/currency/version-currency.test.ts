@@ -239,7 +239,7 @@ const current = (pin: Pin, latest: string): boolean => {
     case 'github-release':
       return check.track === 'major'
         ? major(latest) === major(pin.value)
-        : compareVersions(latest, pin.value) === 0;
+        : compareVersions(latest, pin.value.replace(/^v/, '')) === 0;
     case 'npm':
       return rangeSatisfies(latest, pin.value);
     case 'node-lts':
