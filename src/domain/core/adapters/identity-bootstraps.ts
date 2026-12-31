@@ -13,19 +13,8 @@
 
 import type { Adapter } from '../../contract/composition.js';
 import { goBootstrapAdapter } from './go-bootstrap.js';
-import { micronautCliBootstrapAdapter } from './micronaut-cli-bootstrap.js';
-import { micronautCliKotlinBootstrapAdapter } from './micronaut-cli-kotlin-bootstrap.js';
-import { micronautRestBootstrapAdapter } from './micronaut-rest-bootstrap.js';
-import { micronautRestKotlinBootstrapAdapter } from './micronaut-rest-kotlin-bootstrap.js';
 import { quarkusCliBootstrapAdapter } from './quarkus-cli-bootstrap.js';
-import { quarkusCliKotlinBootstrapAdapter } from './quarkus-cli-kotlin-bootstrap.js';
 import { quarkusRestBootstrapAdapter } from './quarkus-rest-bootstrap.js';
-import { quarkusRestKotlinBootstrapAdapter } from './quarkus-rest-kotlin-bootstrap.js';
-import { rustBootstrapAdapter } from './rust-bootstrap.js';
-import { springCliBootstrapAdapter } from './spring-cli-bootstrap.js';
-import { springCliKotlinBootstrapAdapter } from './spring-cli-kotlin-bootstrap.js';
-import { springRestBootstrapAdapter } from './spring-rest-bootstrap.js';
-import { springRestKotlinBootstrapAdapter } from './spring-rest-kotlin-bootstrap.js';
 import { tsCliBootstrapAdapter } from './ts-cli-bootstrap.js';
 import { tsHttpBootstrapAdapter } from './ts-http-bootstrap.js';
 import { wcSpaBootstrapAdapter } from './wc-spa-bootstrap.js';
@@ -34,18 +23,7 @@ import { wcSpaBootstrapAdapter } from './wc-spa-bootstrap.js';
 export const IDENTITY_BOOTSTRAPS: readonly Adapter[] = [
   quarkusCliBootstrapAdapter,
   quarkusRestBootstrapAdapter,
-  quarkusCliKotlinBootstrapAdapter,
-  quarkusRestKotlinBootstrapAdapter,
-  springCliBootstrapAdapter,
-  springRestBootstrapAdapter,
-  springCliKotlinBootstrapAdapter,
-  springRestKotlinBootstrapAdapter,
-  micronautCliBootstrapAdapter,
-  micronautRestBootstrapAdapter,
-  micronautCliKotlinBootstrapAdapter,
-  micronautRestKotlinBootstrapAdapter,
   goBootstrapAdapter,
-  rustBootstrapAdapter,
   tsHttpBootstrapAdapter,
   tsCliBootstrapAdapter,
   wcSpaBootstrapAdapter,

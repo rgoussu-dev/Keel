@@ -17,7 +17,6 @@ import {
 } from '../adapters/claude-kit.js';
 import { goClaudeKitAdapter } from '../adapters/go-claude-kit.js';
 import { jvmClaudeKitAdapter } from '../adapters/jvm-claude-kit.js';
-import { rustClaudeKitAdapter } from '../adapters/rust-claude-kit.js';
 import { tsClaudeKitAdapter } from '../adapters/ts-claude-kit.js';
 import { wcClaudeKitAdapter } from '../adapters/wc-claude-kit.js';
 
@@ -37,7 +36,6 @@ export const agentHarnessVertical: Vertical = {
     claudeCoreAdapter,
     jvmClaudeKitAdapter,
     goClaudeKitAdapter,
-    rustClaudeKitAdapter,
     tsClaudeKitAdapter,
     wcClaudeKitAdapter,
   ],

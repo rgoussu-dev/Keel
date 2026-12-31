@@ -8,7 +8,7 @@
  * at all. The two used to coincide only by luck: a manifest an older
  * keel wrote carries every answer supplied to `keel new`, another
  * family's bootstrap's included, and a reader scanning a fixed list
- * found a Quarkus package on a Spring project and split the package
+ * found one family's package on another's project and split the package
  * in two. The tags cannot be wrong about which family this is.
  *
  * Where two candidates match — a project carrying both entrypoints

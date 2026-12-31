@@ -102,10 +102,10 @@ describe('ci vertical', () => {
 
   it('emits the Maven workflow when pkg.maven is the recorded build system', async () => {
     const { workflow } = await installCi([
-      'lang.kotlin',
+      'lang.java',
       'runtime.jvm',
       'pkg.maven',
-      'framework.spring',
+      'framework.quarkus',
       'arch.hexagonal',
       'arch.cli',
     ]);
@@ -126,13 +126,6 @@ describe('ci vertical', () => {
     expect(workflow).toContain('go build ./...');
     expect(workflow).toContain('go test ./...');
     expect(manifest.tags).toContain('ci.github-actions');
-  });
-
-  it('emits the Rust workflow on latest stable across the workspace', async () => {
-    const { workflow } = await installCi(['lang.rust', 'pkg.cargo', 'arch.hexagonal', 'arch.cli']);
-    expect(workflow).toContain('rustup update stable');
-    expect(workflow).toContain('cargo build --workspace');
-    expect(workflow).toContain('cargo test --workspace');
   });
 
   it('emits the npm workflow for a TypeScript workspace on pkg.npm', async () => {
@@ -225,7 +218,7 @@ describe('ci vertical — the provider dial', () => {
 
   it('branches the GitLab pipeline on pkg.maven exactly as the workflow does', async () => {
     const { gitlab } = await installCi(
-      ['lang.kotlin', 'runtime.jvm', 'pkg.maven', 'framework.spring', 'arch.hexagonal', 'arch.cli'],
+      ['lang.java', 'runtime.jvm', 'pkg.maven', 'framework.quarkus', 'arch.hexagonal', 'arch.cli'],
       { 'ci/jvm-pipeline': { provider: 'gitlab-ci' } },
     );
     expect(gitlab).toContain('./mvnw --batch-mode verify');
@@ -241,15 +234,6 @@ describe('ci vertical — the provider dial', () => {
     expect(gitlab).toContain(`image: golang:${pinValue('go-toolchain')}`);
     expect(gitlab).toContain('go build ./...');
     expect(gitlab).toContain('go test ./...');
-  });
-
-  it('emits the Rust GitLab pipeline', async () => {
-    const { gitlab } = await installCi(['lang.rust', 'pkg.cargo', 'arch.hexagonal', 'arch.cli'], {
-      'ci/rust-pipeline': { provider: 'gitlab-ci' },
-    });
-    expect(gitlab).toContain('image: rust:latest');
-    expect(gitlab).toContain('cargo build --workspace');
-    expect(gitlab).toContain('cargo test --workspace');
   });
 
   it('emits the npm and pnpm GitLab pipelines per the recorded package manager', async () => {
@@ -313,7 +297,6 @@ describe('ci vertical — the code-style format gate', () => {
     ['jvm/gradle', ['lang.java', 'runtime.jvm', 'pkg.gradle'], './gradlew spotlessCheck'],
     ['jvm/maven', ['lang.java', 'runtime.jvm', 'pkg.maven'], './mvnw --batch-mode spotless:check'],
     ['go', ['lang.go', 'pkg.go-modules'], 'test -z "$(gofmt -l .)"'],
-    ['rust', ['lang.rust', 'pkg.cargo'], 'cargo fmt --all --check'],
     ['ts/npm', ['lang.typescript', 'runtime.node', 'pkg.npm'], 'npm run format:check'],
     ['ts/pnpm', ['lang.typescript', 'runtime.node', 'pkg.pnpm'], 'pnpm run format:check'],
   ];
@@ -331,7 +314,6 @@ describe('ci vertical — the code-style format gate', () => {
       const { gitlab } = await installCi([...tags, 'style.managed'], {
         'ci/jvm-pipeline': { provider: 'gitlab-ci' },
         'ci/go-pipeline': { provider: 'gitlab-ci' },
-        'ci/rust-pipeline': { provider: 'gitlab-ci' },
         'ci/ts-pipeline': { provider: 'gitlab-ci' },
       });
       expect(gitlab, `${label} gitlab`).toContain(command);
@@ -349,10 +331,8 @@ describe('ci vertical — the code-style format gate', () => {
   });
 
   it('runs the check before the build, so a format nit fails fast', async () => {
-    const { workflow } = await installCi(['lang.rust', 'pkg.cargo', 'style.managed']);
-    expect(workflow.indexOf('cargo fmt --all --check')).toBeLessThan(
-      workflow.indexOf('cargo build --workspace'),
-    );
+    const { workflow } = await installCi(['lang.go', 'pkg.go-modules', 'style.managed']);
+    expect(workflow.indexOf('gofmt -l')).toBeLessThan(workflow.indexOf('go build ./...'));
   });
 
   it('emits YAML that still parses, with the command unescaped', async () => {
@@ -385,11 +365,6 @@ describe('ci vertical — the code-style lint gate', () => {
   // asserted below rather than assumed.
   const cases: ReadonlyArray<readonly [string, string[], string]> = [
     ['go', ['lang.go', 'pkg.go-modules'], 'go vet ./...'],
-    [
-      'rust',
-      ['lang.rust', 'pkg.cargo'],
-      'cargo clippy --workspace --all-targets -- -D warnings -D missing_docs -D clippy::wildcard_imports',
-    ],
     ['ts/npm', ['lang.typescript', 'runtime.node', 'pkg.npm'], 'npm exec eslint .'],
     ['ts/pnpm', ['lang.typescript', 'runtime.node', 'pkg.pnpm'], 'pnpm exec eslint .'],
   ];
@@ -406,7 +381,6 @@ describe('ci vertical — the code-style lint gate', () => {
     for (const [label, tags, command] of cases) {
       const { gitlab } = await installCi([...tags, 'style.lint-managed'], {
         'ci/go-pipeline': { provider: 'gitlab-ci' },
-        'ci/rust-pipeline': { provider: 'gitlab-ci' },
         'ci/ts-pipeline': { provider: 'gitlab-ci' },
       });
       expect(gitlab, `${label} gitlab`).toContain(command);

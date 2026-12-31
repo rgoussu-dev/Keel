@@ -45,7 +45,7 @@ export const quarkusRestImageAdapter: Adapter = {
     const build = jvmBuildSystem(ctx.manifest, QUARKUS_REST_IMAGE_ID);
     const flavor = imageFlavor(ctx.answer('flavor'), QUARKUS_REST_IMAGE_ID);
     const unit = jvmLayout(ctx.manifest.tags).restRuntime;
-    const { artifactPath, buildCommand } = jvmRestArtifact('quarkus', build, flavor, unit);
+    const { artifactPath, buildCommand } = jvmRestArtifact(build, flavor, unit);
     const files = await ctx.templates.render(TEMPLATE_ID, '', {
       flavor,
       artifactPath,

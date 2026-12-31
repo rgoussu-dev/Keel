@@ -31,14 +31,13 @@ is a repository and takes its own. See the
 
 ## Dimensions & adapters
 
-| Dimension                  | Adapter                           | Predicate                                                                          |
-| -------------------------- | --------------------------------- | ---------------------------------------------------------------------------------- |
-| `build`, `release-channel` | `distribution/quarkus-cli-native` | `framework.quarkus` + `arch.cli` + `pkg.gradle`, minus `runtime.jvm-image`         |
-| `build`, `release-channel` | `distribution/jvm-container`      | `runtime.jvm` + `arch.server-http` + `deploy.container-image` (all 12 stacks)      |
-| `build`, `release-channel` | `distribution/go-container`       | `lang.go` + `arch.server-http` + `deploy.container-image`                          |
-| `build`, `release-channel` | `distribution/rust-container`     | `lang.rust` + `arch.server-http` + `deploy.container-image`                        |
-| `build`, `release-channel` | `distribution/ts-container`       | `lang.typescript` + `runtime.node` + `arch.server-http` + `deploy.container-image` |
-| `build`, `release-channel` | `distribution/wc-container`       | `framework.web-components` + `arch.spa` + `deploy.container-image`                 |
+| Dimension                  | Adapter                           | Predicate                                                                                |
+| -------------------------- | --------------------------------- | ---------------------------------------------------------------------------------------- |
+| `build`, `release-channel` | `distribution/quarkus-cli-native` | `framework.quarkus` + `arch.cli` + `pkg.gradle`, minus `runtime.jvm-image`               |
+| `build`, `release-channel` | `distribution/jvm-container`      | `runtime.jvm` + `arch.server-http` + `deploy.container-image` (both Quarkus HTTP stacks) |
+| `build`, `release-channel` | `distribution/go-container`       | `lang.go` + `arch.server-http` + `deploy.container-image`                                |
+| `build`, `release-channel` | `distribution/ts-container`       | `lang.typescript` + `runtime.node` + `arch.server-http` + `deploy.container-image`       |
+| `build`, `release-channel` | `distribution/wc-container`       | `framework.web-components` + `arch.spa` + `deploy.container-image`                       |
 
 ## The container family
 
@@ -55,8 +54,8 @@ distribution` and `keel new --with distribution` alike install
 note (`added Container image — needed by Distribution`). Naming both,
 in any order, is the same run.
 
-On a stack composing a CLI with an HTTP server (`quarkus-cli-rest`,
-`quarkus-cli-rest-kotlin` on Gradle), distribution **alone** resolves to
+On a stack composing a CLI with an HTTP server (`quarkus-cli-rest`
+on Gradle), distribution **alone** resolves to
 `quarkus-cli-native` only: native binaries, no image pipeline — it
 covers both dimensions without an image, so it is ready rather than
 waiting on one. Add `containerization` in the same run and the image is
@@ -100,8 +99,7 @@ What each family's pipeline does on a `v*` tag:
   package command, then `docker build` + push.
 - **Go** — a static Linux binary pinned to the project's own
   `go.mod` toolchain, then the distroless image.
-- **Rust** — `cargo build --release` on a glibc host, then the
-  distroless image.
+
 - **`ts-http`** — no host build at all: Node runs the sources
   directly, so the pipeline goes straight to `docker build` (the
   image installs production dependencies).
@@ -194,7 +192,7 @@ asked for native build targets it said no to.
 
 ## Current limits
 
-- Go/Rust/TS **CLIs**: only the Quarkus CLI has a distribution
+- Go/TS **CLIs**: only the Quarkus CLI has a distribution
   adapter today; siblings covering the same dimensions under their
   own predicates are the intended growth path.
 

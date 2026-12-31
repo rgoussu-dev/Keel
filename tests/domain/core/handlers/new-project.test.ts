@@ -206,68 +206,6 @@ describe('keel.new-project (keel new)', () => {
     });
   });
 
-  it('bootstraps a Rust CLI project end-to-end', async () => {
-    const mediator = installMediator({
-      runDeferred: runActionsExcept(['walking-skeleton/rust-bootstrap']),
-    });
-    const report = expectOk(
-      await mediator.dispatch(
-        newProjectCommand({
-          cwd,
-          stack: 'rust-cli',
-          answers: {
-            'walking-skeleton/rust-bootstrap': { projectName: 'shipper' },
-            'vcs/git-init': { remote: '', defaultBranch: 'main' },
-          },
-          interactive: false,
-          dryRun: false,
-        }),
-      ),
-    );
-    expect(report.subject).toBe('rust-cli');
-    expect(report.committed).toBe(true);
-
-    // The Rust reference tree landed on disk: assembly point, contract
-    // face, hidden core, primary adapter, port fake.
-    for (const p of [
-      'Cargo.toml',
-      'src/bin/cli/main.rs',
-      'src/bin/cli/app.rs',
-      'src/domain.rs',
-      'src/domain/greet.rs',
-      'src/infra/clock_fake.rs',
-      'AGENTS.md',
-    ]) {
-      expect(await fs.pathExists(path.join(cwd, p)), `missing ${p}`).toBe(true);
-    }
-
-    // Action ran: git repo exists on main.
-    expect(await fs.pathExists(path.join(cwd, '.git'))).toBe(true);
-
-    // Manifest was persisted with the stack's tags + answers.
-    const manifest = await fsManifestStore.read(projectScopeRoot(cwd));
-    expect(manifest).not.toBeNull();
-    expect(manifest!.tags).toEqual(
-      // `layout.basic` is the dial's default, recorded so a later
-      // `keel add` resolves the same shape the project was built on.
-      [
-        'agentic.claude-kit',
-        'agentic.harness',
-        'arch.cli',
-        'arch.hexagonal',
-        'dev.container',
-        'lang.rust',
-        'layout.basic',
-        'pkg.cargo',
-        'style.lint-managed',
-        'style.managed',
-      ].sort(),
-    );
-    expect(manifest!.answers['walking-skeleton/rust-bootstrap']).toEqual({
-      projectName: 'shipper',
-    });
-  });
-
   it('records every scope of a product at one instant, however often the clock is read', async () => {
     const pinned = new FakeClock(PINNED_NOW);
     let reads = 0;
@@ -492,8 +430,7 @@ describe('keel.new-project (keel new)', () => {
     ['go-spa', 'fullstack-go'],
     ['cli-spa', 'fullstack-cli'],
     ['java-cli', 'quarkus-cli'],
-    ['quarkus-kotlin', 'quarkus-cli-kotlin'],
-    ['fullstack-kotlin-go', 'fullstack-kotlin'],
+    ['quarkus-kotlin', 'quarkus-cli'],
   ])('refuses --stack=%s, naming %s first', async (typed, nearest) => {
     const error = expectErr(
       await installMediator().dispatch(
@@ -511,7 +448,7 @@ describe('keel.new-project (keel new)', () => {
    * included, is byte for byte the one the preset's own id makes.
    */
   it.each([
-    ['kotlin-quarkus-rest', 'quarkus-rest-kotlin'],
+    ['java-quarkus-rest', 'quarkus-rest'],
     ['fullstack-go-http', 'fullstack-go'],
   ])('writes for --stack=%s exactly what --stack=%s writes', async (typed, meant) => {
     const written = async (stack: string): Promise<Readonly<Record<string, string>>> => {
@@ -542,7 +479,7 @@ describe('keel.new-project (keel new)', () => {
       await installMediator().dispatch(
         newProjectCommand({
           cwd,
-          stack: 'quarkus-cli-kotin',
+          stack: 'quarkuss-cli-rest',
           answers: {},
           interactive: false,
           dryRun: false,
@@ -551,7 +488,7 @@ describe('keel.new-project (keel new)', () => {
     );
     expect(error.code).toBe('keel.unknown-stack');
     expect(error.message).toMatch(
-      /^unknown stack 'quarkus-cli-kotin' — did you mean 'quarkus-cli-kotlin'\? Available: .*go-cli/,
+      /^unknown stack 'quarkuss-cli-rest' — did you mean 'quarkus-cli-rest'\? Available: .*go-cli/,
     );
     expect(await fs.readdir(cwd)).toEqual([]);
   });
@@ -1048,7 +985,7 @@ describe('keel.new-project module-layout selection', () => {
   });
 
   /**
-   * This replaced a test that used `rust-cli` as its example of a
+   * This replaced a test that used a Rust preset as its example of a
    * stack shipping one layout. Roadmap item I is what made that
    * example impossible: with I.4 the fifth and last stack family got
    * the dial, so no single-arch service stack shipped a single layout
@@ -1240,7 +1177,7 @@ describe('keel.new-project peer-context selection', () => {
     expect(error.message).toMatch(/needs the modulith layout/);
     expect(error.message).toContain('walking-skeleton/peer-context-needs-modulith');
     expect(error.message).toContain('modules.peer-context');
-    // Language-neutral: `user-side/service` is the JVM and Rust
+    // Language-neutral: `user-side/service` is the JVM's
     // spelling of the seam, and Go has no such path at all.
     expect(error.message).not.toMatch(/user-side\/service/);
   });
@@ -1281,14 +1218,14 @@ describe('keel new records its bounded contexts', () => {
     const mediator = installMediator({
       runDeferred: runActionsExcept([
         'walking-skeleton/gradle-wrapper',
-        'walking-skeleton/cargo-check',
+        'walking-skeleton/go-mod-tidy',
       ]),
     });
     expectOk(
       await mediator.dispatch(
         newProjectCommand({
           cwd,
-          stack: 'rust-cli',
+          stack: 'go-cli',
           answers: {},
           interactive: false,
           dryRun: false,
@@ -1327,11 +1264,10 @@ describe('keel new records its bounded contexts', () => {
  * `quarkus-cli` silently, even when interactive.
  */
 describe('keel.new-project stack selection', () => {
-  it('drills down shape → language → framework → adapters when interactive and omitted', async () => {
+  it('drills down shape → language → adapters when interactive and omitted', async () => {
     const prompt = new FakePrompt({
       shape: 'backend',
       language: 'java@jvm',
-      framework: 'quarkus',
       entrypoints: 'cli',
       buildSystem: 'gradle',
       moduleLayout: 'basic',
@@ -1361,7 +1297,7 @@ describe('keel.new-project stack selection', () => {
       ),
     );
     expect(report.subject).toBe('quarkus-cli');
-    expect(prompt.asked.slice(0, 4)).toEqual(['shape', 'language', 'framework', 'entrypoints']);
+    expect(prompt.asked.slice(0, 3)).toEqual(['shape', 'language', 'entrypoints']);
     expect(prompt.asked).not.toContain('stack');
     // The line it resolves on says each answer by name — the shape's,
     // not its gloss, and the framework as the product it is.
@@ -1377,7 +1313,6 @@ describe('keel.new-project stack selection', () => {
     const prompt = new FakePrompt({
       shape: 'backend',
       language: 'java@jvm',
-      framework: 'quarkus',
       entrypoints: 'spa',
     });
     const error = expectErr(
@@ -1386,9 +1321,7 @@ describe('keel.new-project stack selection', () => {
       ),
     );
     expect(error.code).toBe('keel.unknown-stack');
-    expect(error.message).toMatch(
-      /^no backend or tool preset scaffolds Java with .+ on Quarkus — /,
-    );
+    expect(error.message).toMatch(/^no backend or tool preset scaffolds Java with .+ — /);
     expect(await fs.readdir(cwd)).toEqual([]);
   });
 
@@ -1429,7 +1362,9 @@ describe('keel.new-project stack selection', () => {
   it('never asks for a framework where the language has only one', async () => {
     const prompt = new FakePrompt({
       shape: 'backend',
-      language: 'rust',
+      language: 'java@jvm',
+      buildSystem: 'gradle',
+      basePackage: 'com.acme.cli',
       entrypoints: 'cli',
       moduleLayout: 'basic',
       projectName: 'demo',
@@ -1446,7 +1381,7 @@ describe('keel.new-project stack selection', () => {
         newProjectCommand({ cwd, answers: {}, interactive: true, dryRun: true }),
       ),
     );
-    expect(report.subject).toBe('rust-cli');
+    expect(report.subject).toBe('quarkus-cli');
     expect(prompt.asked).not.toContain('framework');
   });
 
@@ -1968,34 +1903,6 @@ describe('keel.new-project extra verticals', () => {
       comesWith: ['quarkus-cli-rest'],
     });
     expect(STACKS['quarkus-cli-rest']?.verticals.map((own) => own.id)).toContain('observability');
-  });
-
-  it('names the missing entrypoint, not a framework swap, when both would do', async () => {
-    const error = expectErr(
-      await installMediator().dispatch(
-        newProjectCommand({
-          cwd,
-          stack: 'spring-cli',
-          answers: {},
-          interactive: false,
-          dryRun: true,
-          extraVerticals: ['distribution'],
-        }),
-      ),
-    );
-    expect(error.code).toBe('keel.uncoverable-vertical');
-    // A Spring CLI is one tag from Quarkus's native adapter (the
-    // framework) and one from the JVM image one (the HTTP
-    // entrypoint). The framework is the project itself; the entrypoint
-    // is what the sibling preset has — so that is the gap, and no
-    // framework swap is offered.
-    expect(error.message).toBe(
-      'Distribution needs an entrypoint this project does not have: HTTP server — a REST endpoint',
-    );
-    expect((error as RefusalError).refusal).toMatchObject({
-      missing: { entrypoint: ['arch.server-http'] },
-      carriedBy: ['spring-cli-rest'],
-    });
   });
 
   it('refuses it at the front door, before a single adapter question', async () => {
@@ -2659,6 +2566,7 @@ describe('keel.new-project interactive peer-context question', () => {
     const prompt = new FakePrompt({
       moduleLayout: 'modulith',
       withPeerContext: 'yes',
+      modulePath: 'example.com/shipper',
       projectName: 'shipper',
       remote: '',
       commitHook: 'yes',
@@ -2669,16 +2577,13 @@ describe('keel.new-project interactive peer-context question', () => {
     });
     const mediator = installMediator({
       prompt,
-      runDeferred: runActionsExcept([
-        'walking-skeleton/rust-bootstrap',
-        'walking-skeleton/cargo-check',
-      ]),
+      runDeferred: runActionsExcept(['walking-skeleton/go-mod-tidy']),
     });
     expectOk(
       await mediator.dispatch(
         newProjectCommand({
           cwd,
-          stack: 'rust-cli',
+          stack: 'go-cli',
           answers: {},
           interactive: true,
           dryRun: false,
@@ -2731,6 +2636,7 @@ describe('keel.new-project interactive peer-context question', () => {
       const prompt = new FakePrompt({
         moduleLayout: layout,
         withPeerContext: 'no',
+        modulePath: 'example.com/shipper',
         projectName: 'shipper',
         remote: '',
         commitHook: 'yes',
@@ -2743,7 +2649,7 @@ describe('keel.new-project interactive peer-context question', () => {
         await installMediator({ prompt }).dispatch(
           newProjectCommand({
             cwd,
-            stack: 'rust-cli',
+            stack: 'go-cli',
             answers: {},
             interactive: true,
             dryRun: true,
@@ -2755,7 +2661,7 @@ describe('keel.new-project interactive peer-context question', () => {
       const flagged = await installMediator().dispatch(
         newProjectCommand({
           cwd,
-          stack: 'rust-cli',
+          stack: 'go-cli',
           answers: {},
           interactive: false,
           dryRun: true,
@@ -2771,6 +2677,7 @@ describe('keel.new-project interactive peer-context question', () => {
   it('an explicit --with-peer-context suppresses the question even under an interactively-chosen modulith', async () => {
     const prompt = new FakePrompt({
       moduleLayout: 'modulith',
+      modulePath: 'example.com/shipper',
       projectName: 'shipper',
       remote: '',
       commitHook: 'yes',
@@ -2781,16 +2688,13 @@ describe('keel.new-project interactive peer-context question', () => {
     });
     const mediator = installMediator({
       prompt,
-      runDeferred: runActionsExcept([
-        'walking-skeleton/rust-bootstrap',
-        'walking-skeleton/cargo-check',
-      ]),
+      runDeferred: runActionsExcept(['walking-skeleton/go-mod-tidy']),
     });
     expectOk(
       await mediator.dispatch(
         newProjectCommand({
           cwd,
-          stack: 'rust-cli',
+          stack: 'go-cli',
           answers: {},
           interactive: true,
           dryRun: false,

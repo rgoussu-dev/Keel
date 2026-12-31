@@ -69,9 +69,8 @@ export function locate(finder, stackId) {
  * one an omitted `--stack` resolves to in a terminal.
  *
  * Read rather than recomposed from the facets' own defaults, which is
- * the version of this that was wrong: the framework facet is
- * alphabetical, so its first entry is `micronaut` where the default
- * preset is Quarkus.
+ * the version of this that was wrong: a facet is alphabetical, so its
+ * first entry need not be the default preset's.
  *
  * @param {Finder} finder
  * @returns {string | null}
@@ -217,9 +216,8 @@ function descend(finder, shape, from) {
  * The language a move onto `shape` lands on: `from`'s own where the
  * shape offers it, and otherwise the nearest kin it does —
  *
- *   1. one with `from`'s framework, so a JVM language the shape lacks
- *      lands on another on the same framework, as Kotlin on Spring did
- *      on Java's `fullstack-spring` before Kotlin had a product.
+ *   1. one with `from`'s framework, so a language the shape lacks lands
+ *      on another on the same framework, where a plugin adds one.
  *      "No framework" is not a framework: two languages sharing only
  *      the absence of one are not kin;
  *   2. then one on `from`'s runtime;
@@ -229,9 +227,8 @@ function descend(finder, shape, from) {
  * The shape's first language is the last resort, reached only where
  * the shape shares nothing with where the move came from nor with the
  * default — the frontend shape today, whose one language is the
- * browser's. It used to be the only resort, and languages sort by
- * label, which put a Kotlin backend moving to fullstack on Go, before
- * Kotlin had a product.
+ * browser's. It is never the first one: languages sort by label,
+ * which says nothing of kinship.
  */
 function languageIn(shape, from, home) {
   const framework = from?.framework.id ?? '';

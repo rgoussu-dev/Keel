@@ -10,8 +10,7 @@ keel modulith:
   and their report DTOs;
 - `core/` — the engine: the provider record model (`provider.ts`),
   one record per manager — two universal (`mise.ts`, `asdf.ts`) and
-  five ecosystem-shaped (`nvm.ts`, `corepack.ts`, `sdkman.ts`,
-  `rustup.ts`, and `go-native.ts`, the "no manager needed" answer) —
+  four ecosystem-shaped (`nvm.ts`, `corepack.ts`, `sdkman.ts`, and `go-native.ts`, the "no manager needed" answer) —
   the manager dial (`dial.ts`) that computes which of them are
   offered for a given needs set, and the two handlers.
 
@@ -29,7 +28,7 @@ already hold.
 
 The engine is an **orchestrator, never an installer**: it renders
 the chosen provider's _native_ file (`mise.toml`, `.tool-versions`,
-`.nvmrc`, `.sdkmanrc`, `rust-toolchain.toml`, `package.json`'s
+`.nvmrc`, `.sdkmanrc`, `package.json`'s
 `packageManager` field, `go.mod`'s `toolchain` directive) so IDEs
 and colleagues without keel see a plain ecosystem file, then shells
 out to that provider's own idempotent install through the

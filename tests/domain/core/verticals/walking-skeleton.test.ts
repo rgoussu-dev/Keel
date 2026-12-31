@@ -282,8 +282,7 @@ describe('walking-skeleton vertical (Quarkus CLI)', () => {
 /**
  * A tag set carrying both `arch.cli` and `arch.server-http` resolves
  * both JVM bootstrap adapters — the composable-entrypoint mechanism
- * `jvm-shared-root.ts` implements, mirroring what Go and Rust already
- * did. The regression this guards: before that mechanism, both
+ * `jvm-shared-root.ts` implements, mirroring what Go already did. The regression this guards: before that mechanism, both
  * bootstraps rendered their own whole-file copy of `settings.gradle.kts`
  * / `build.gradle.kts` / `gradle.properties` / `README.md`, so the
  * second adapter's `files` write threw `ContributionConflictError` on

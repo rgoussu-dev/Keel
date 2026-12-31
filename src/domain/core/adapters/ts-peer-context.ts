@@ -15,7 +15,7 @@
  *
  * **One package, not four.** A bounded context is a single workspace
  * package here — the ruling `tsLayout` records — so the peer costs
- * one manifest and one `exports` map against Rust's four crates.
+ * one manifest and one `exports` map.
  *
  * **What holds the wall is a lint, and the docs say so.** The
  * `exports` map is real enforcement for *depth*: a deep import of
@@ -28,8 +28,8 @@
  * nothing. So the peer rule is `peers-meet-at-the-service-seam` in
  * the emitted `.dependency-cruiser.cjs`, which the bootstrap already
  * ships and `npm run lint` already runs. TypeScript's seam is
- * therefore weaker than the JVM's and Go's in exactly the way Rust's
- * is, and for a different reason; stating that beats implying parity.
+ * therefore weaker than the JVM's and Go's; stating that beats
+ * implying parity.
  *
  * **A shell, and one wiring adapter per entrypoint.** The shell writes
  * the guestbook package, which no entrypoint shapes;
@@ -231,8 +231,7 @@ function assemblyDependencyPatch(
  * `main.ts` promises adding a bounded context costs.
  *
  * The wiring itself lives in `src/guestbook.ts` beside it rather than
- * inline, for the reason Rust puts it in its own module: something has
- * to be callable from a test if "the contexts are actually wired to
+ * inline, because something has to be callable from a test if "the contexts are actually wired to
  * each other" is to be more than an assertion about file contents.
  * `createGuestbookHandler()` is that something, and it is the same
  * function `main.ts` calls rather than a copy of it.

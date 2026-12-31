@@ -28,14 +28,7 @@ describe('listStacks', () => {
 
   it('includes the composable-entrypoint combo stacks', () => {
     const ids = listStacks(shippedRegistry).map((s) => s.id);
-    for (const id of [
-      'quarkus-cli-rest',
-      'spring-cli-rest',
-      'micronaut-cli-rest',
-      'go-cli-http',
-      'rust-cli-http',
-      'ts-cli-http',
-    ]) {
+    for (const id of ['quarkus-cli-rest', 'go-cli-http', 'ts-cli-http']) {
       expect(ids, `missing ${id}`).toContain(id);
     }
   });

@@ -42,24 +42,7 @@ const marked = (lines: readonly string[]): readonly string[] =>
 describe('keel new --list', () => {
   it('marks the presets best-effort at their default setting, and says what the mark means', async () => {
     const lines = await list(shippedSupport);
-    expect(marked(lines)).toEqual([
-      'fullstack',
-      'fullstack-cli',
-      'fullstack-cli-kotlin',
-      'fullstack-kotlin',
-      'fullstack-micronaut',
-      'fullstack-micronaut-cli',
-      'fullstack-micronaut-cli-kotlin',
-      'fullstack-micronaut-kotlin',
-      'fullstack-spring',
-      'fullstack-spring-cli',
-      'fullstack-spring-cli-kotlin',
-      'fullstack-spring-kotlin',
-      'micronaut-cli-rest-kotlin',
-      'quarkus-cli-rest-kotlin',
-      'spring-cli-rest',
-      'ts-cli-http',
-    ]);
+    expect(marked(lines)).toEqual(['fullstack', 'fullstack-cli', 'ts-cli-http']);
     expect(lines.some((line) => /^ {2}go-cli +Go CLI/.test(line))).toBe(true);
     expect(lines.at(-1)).toMatch(/^◻ best-effort at its default setting: .*no CI job builds it/);
   });

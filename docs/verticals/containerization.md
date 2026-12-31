@@ -19,15 +19,12 @@ containerization`), which its hint says where the project can.
 
 ## Dimensions & adapters
 
-| Stack                       | Adapter                | Image                                                                             |
-| --------------------------- | ---------------------- | --------------------------------------------------------------------------------- |
-| `quarkus-rest` (+ Kotlin)   | `quarkus-rest-image`   | Quarkus fast-jar layout onto `eclipse-temurin:25-jre`                             |
-| `spring-rest` (+ Kotlin)    | `spring-rest-image`    | Spring boot jar onto `eclipse-temurin:25-jre`                                     |
-| `micronaut-rest` (+ Kotlin) | `micronaut-rest-image` | Micronaut shadow/shaded jar onto `eclipse-temurin:25-jre`                         |
-| `go-http`                   | `go-http-image`        | Static binary onto a distroless base                                              |
-| `rust-http`                 | `rust-http-image`      | Release binary onto a distroless base                                             |
-| `ts-http`                   | `ts-http-image`        | The sources onto `node:24-alpine` — still no build step                           |
-| `web-components`            | `wc-spa-image`         | An **assets image**: the Vite bundle + a volume-populating entrypoint (see below) |
+| Stack            | Adapter              | Image                                                                             |
+| ---------------- | -------------------- | --------------------------------------------------------------------------------- |
+| `quarkus-rest`   | `quarkus-rest-image` | Quarkus fast-jar layout onto `eclipse-temurin:25-jre`                             |
+| `go-http`        | `go-http-image`      | Static binary onto a distroless base                                              |
+| `ts-http`        | `ts-http-image`      | The sources onto `node:24-alpine` — still no build step                           |
+| `web-components` | `wc-spa-image`       | An **assets image**: the Vite bundle + a volume-populating entrypoint (see below) |
 
 All cover the single `image` dimension; artifact paths follow the
 Gradle-or-Maven choice recorded in the manifest. Every image adapter
@@ -69,13 +66,8 @@ the registry-pushed image — comes from
 ## The JVM native flavor
 
 Every JVM backend asks a **sticky JVM-vs-native question**. Opting in
-promotes `runtime.graalvm-native`:
-
-- **Quarkus and Micronaut** already produce the GraalVM binary with no
-  build-file changes.
-- **Spring** gets the Native Build Tools wiring patched in — the
-  Gradle plugin, or a `native` Maven profile mirroring the starter
-  parent's.
+promotes `runtime.graalvm-native`. Quarkus already produces the GraalVM
+binary with no build-file changes.
 
 **The answer is recorded either way** — `runtime.graalvm-native` for
 native, `runtime.jvm-image` for JVM — so this is the whole project's

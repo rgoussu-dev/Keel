@@ -1,6 +1,6 @@
 /**
  * `dev-container/jvm-devcontainer` adapter — the Dev Container
- * definition for all twelve JVM stacks. One adapter serves them
+ * definition for all JVM stacks. One adapter serves them
  * all: the toolchain is the JDK the pin registry names via Temurin
  * (the distro that tracks new majors fastest) through the
  * devcontainers `java` feature, and the build tool matching the

@@ -25,8 +25,8 @@
  *   alone, the install whose report makes the proposal — but a pair
  *   whose `b` comes with `a`, where nothing arrives later;
  * - Q3.4's finding 2, the one cell family named here, since no pair
- *   rule reaches its re-render: on `quarkus-cli-rest` and its Kotlin
- *   twin under Gradle (`support/paths-families.ts`' `Q34_FINDING_2`),
+ *   rule reaches its re-render: on `quarkus-cli-rest`
+ *   under Gradle (`support/paths-families.ts`' `Q34_FINDING_2`),
  *   `keel new --with distribution`, then `keel add containerization`,
  *   which proposes the refresh, and `keel add containerization
  *   --refresh distribution`, which takes it; and `keel add

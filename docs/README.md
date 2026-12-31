@@ -19,9 +19,8 @@ prerequisites, the questions asked, the generated tree, and what to add
 next:
 
 - [Stack catalog & matrix](stacks/README.md)
-- [JVM — Quarkus, Spring Boot, Micronaut (Java & Kotlin)](stacks/jvm.md)
+- [JVM — Java with Quarkus](stacks/jvm.md)
 - [Go](stacks/go.md)
-- [Rust](stacks/rust.md)
 - [TypeScript backends (`ts-http`, `ts-cli`)](stacks/ts-http.md)
 - [Web-components SPA](stacks/web-components.md)
 - [Fullstack products](stacks/fullstack.md)

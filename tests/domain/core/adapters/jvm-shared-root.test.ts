@@ -70,9 +70,7 @@ function rootPatch(
   arch: JvmRootArch,
 ): ContributionPatch {
   const patches = (layout === 'basic' ? jvmSharedRootPatches : jvmModulithRootPatches)({
-    framework: 'quarkus',
     arch,
-    language: 'java',
     buildSystem,
     basePackage: 'com.example',
     projectName: 'demo',

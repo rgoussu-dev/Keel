@@ -271,18 +271,18 @@ describe.skipIf(skipE2E() || browserBinary === null)('keel ui — composing extr
       await until(async () => (await box(page, 'ci').count()) > 0, 'the extras to render');
       expect(await support.count()).toBe(0);
 
-      // quarkus-cli-rest-kotlin's basic suite builds it on Maven: on
-      // Gradle, its default, no CI job builds it as keel new leaves it.
-      await act(traffic, () => control(page, 'stack').selectOption('quarkus-cli-rest-kotlin'));
-      await stackIs(page, 'quarkus-cli-rest-kotlin');
-      expect(await valueOf(page, 'buildSystem')).toBe('gradle');
+      // ts-cli-http's basic suite builds it on pnpm: on npm, its
+      // default, no CI job builds it as keel new leaves it.
+      await act(traffic, () => control(page, 'stack').selectOption('ts-cli-http'));
+      await stackIs(page, 'ts-cli-http');
+      expect(await valueOf(page, 'buildSystem')).toBe('npm');
       await until(async () => (await support.count()) === 1, 'the best-effort line');
       expect(await support.textContent()).toBe(
         'Best-effort: no CI job builds this setting as keel new leaves it.',
       );
 
-      await act(traffic, () => control(page, 'buildSystem').selectOption('maven'));
-      await until(async () => (await support.count()) === 0, 'the line to go on Maven');
+      await act(traffic, () => control(page, 'buildSystem').selectOption('pnpm'));
+      await until(async () => (await support.count()) === 0, 'the line to go on pnpm');
     },
     E2E_TIMEOUT_MS,
   );

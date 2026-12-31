@@ -15,8 +15,6 @@ export const QUARKUS_CLI_BOOTSTRAP_ID = 'walking-skeleton/quarkus-cli-bootstrap'
 
 export const quarkusCliBootstrapAdapter = jvmBootstrapAdapter({
   id: QUARKUS_CLI_BOOTSTRAP_ID,
-  framework: 'quarkus',
   arch: 'cli',
-  language: 'java',
   templateDir: 'quarkus-cli-bootstrap',
 });

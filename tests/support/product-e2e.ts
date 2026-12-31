@@ -9,7 +9,7 @@
  * `fullstack.test.ts` builds it and fakes the backend's toolchain, and
  * the others build their backend and fake the frontend's install.
  * Which family's toolchain then runs, and how its server boots, stays
- * with that family's helper (`go-e2e.ts`, `rust-e2e.ts`, `web-e2e.ts`),
+ * with that family's helper (`go-e2e.ts`, `web-e2e.ts`),
  * as do the skip rules.
  *
  * No suite builds an image or runs `compose`: that is deployment glue,
@@ -167,7 +167,7 @@ export async function expectComposeBuildContexts(root: string): Promise<void> {
  *
  * The rejection's media type is compared exactly, as
  * `options.problemContentType`, `application/problem+json` unless
- * given. The Go and Rust backends send it bare; the TypeScript backend
+ * given. The Go backend sends it bare; the TypeScript backend
  * sends `application/problem+json; charset=utf-8`, and its suites pass
  * that.
  */

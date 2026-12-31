@@ -63,8 +63,8 @@ export const PROVIDER_QUESTION: Question = {
 
 /**
  * Every adapter that declares {@link PROVIDER_QUESTION}, by id — the
- * `ci` vertical's four pipeline adapters and the `distribution`
- * vertical's five container adapters.
+ * `ci` vertical's three pipeline adapters and the `distribution`
+ * vertical's four container adapters.
  *
  * The provider is one fact about a project (where the repository is
  * hosted), and sticky memory is keyed per adapter — so on a project
@@ -87,11 +87,9 @@ export const PROVIDER_QUESTION: Question = {
 export const PROVIDER_ASKER_IDS: readonly string[] = [
   'ci/jvm-pipeline',
   'ci/go-pipeline',
-  'ci/rust-pipeline',
   'ci/ts-pipeline',
   'distribution/jvm-container',
   'distribution/go-container',
-  'distribution/rust-container',
   'distribution/ts-container',
   'distribution/wc-container',
 ];

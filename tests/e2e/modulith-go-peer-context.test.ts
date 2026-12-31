@@ -21,8 +21,8 @@
  *     somewhere else;
  *   - the cross-context call really runs, by running it;
  *   - **and the forbidden import does not compile.** That last one is
- *     the assertion that actually proves a wall. Go's is stronger
- *     than Rust's here: a domain type cannot flow across this seam
+ *     the assertion that actually proves a wall. Go's is a
+ *     strong one: a domain type cannot flow across this seam
  *     because the package cannot be reached at all.
  */
 

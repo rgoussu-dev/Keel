@@ -28,8 +28,8 @@
  * adapter requiring its marker that renders otherwise, and a
  * re-rendered vertical an adapter that does. Today that is exactly the
  * family kits: a family that splits its context adapters into a shell
- * and one wiring adapter per entrypoint (R.3, Go's since R.3a, Rust's
- * since R.3b, TypeScript's since R.3c, the JVM's since R.3d) leaves
+ * and one wiring adapter per entrypoint (R.3, Go's since R.3a,
+ * TypeScript's since R.3c, the JVM's since R.3d) leaves
  * them rendering the same, and growth stops refusing it, with no edit
  * here.
  *

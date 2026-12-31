@@ -61,7 +61,7 @@
  *     from the root is there, its `README.md` has a `cd <service> && …`
  *     line for each context it builds, and each such line names what
  *     that service holds — a Gradle project, a Maven module, a Go
- *     package, an npm script, a Cargo manifest, a single Cargo binary.
+ *     package, an npm script.
  *     A runner it does not know, an HTML entity, or a character no
  *     plain run line holds (a control operator but `&&`, a
  *     substitution, a redirection, a quote, a backslash) fails it. A

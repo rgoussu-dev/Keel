@@ -23,7 +23,6 @@ import {
   JVM_BLOCK,
   MISE_ABSENT,
   PACKAGE_JSON,
-  RUST_BLOCK,
   TS_NPM_BLOCK,
   TS_PNPM_BLOCK,
   recordedBlock,
@@ -363,28 +362,6 @@ describe('keel toolchain install — the ecosystem records', () => {
     expect(s.tree.read('.sdkmanrc')?.toString()).toContain('java=25.0.4-tem');
     expect(report.unresolved).toEqual([]);
     expect(s.processes.ran('bash').at(-1)?.args[1]).toContain('sdk env install');
-  });
-
-  it('renders rust-toolchain.toml and installs the active toolchain', async () => {
-    const s = await scenario({ block: RUST_BLOCK });
-
-    const report = expectOk(await new ToolchainInstallHandler(s.deps).handle(pinned('rustup')));
-
-    expect(report.configs).toEqual([{ path: 'rust-toolchain.toml', changed: true }]);
-    expect(s.tree.read('rust-toolchain.toml')?.toString()).toContain('channel = "stable"');
-    expect(report.tools).toEqual([
-      {
-        tool: 'rust',
-        version: '1',
-        provider: 'rustup',
-        spelledName: 'rust',
-        spelledVersion: 'stable',
-      },
-    ]);
-    expect(s.processes.ran('rustup').map((p) => p.args.join(' '))).toEqual([
-      '--version',
-      'toolchain install',
-    ]);
   });
 
   it("merges go.mod's toolchain directive and runs nothing — the no-manager answer", async () => {

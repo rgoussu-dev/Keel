@@ -114,7 +114,7 @@ const rewriteActions =
  * gap, so three attempts have two gaps.
  *
  * Retrying immediately is barely retrying at all, which
- * `e2e (jvm-basic-spring)` demonstrated: a network fault took every
+ * one JVM shard demonstrated: a network fault took every
  * one of its four suites down inside 87 seconds, because each burned
  * all three attempts in the seconds the fault lasted. Every other JVM
  * shard passed on that same commit, against the same CDN, at the same

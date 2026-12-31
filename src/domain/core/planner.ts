@@ -915,11 +915,10 @@ function unmetOf(
  * adapter, two identity tags away from a Go CLI, as near as the Go
  * image one that needs only the HTTP entrypoint and an image some
  * vertical builds; the gap would then read as "no adapter for this
- * stack" where the truth is "no HTTP entrypoint". And a Spring CLI is
- * one tag from each of distribution's Quarkus-native adapter (the
- * framework) and its JVM image one (the entrypoint): the entrypoint is
- * the gap a sibling preset closes — `spring-cli-rest` — while the
- * framework is the project itself.
+ * stack" where the truth is "no HTTP entrypoint". And where a CLI is
+ * one identity tag from one adapter and an entrypoint from another,
+ * the entrypoint is the gap a sibling preset closes — `quarkus-cli-rest`
+ * beside `quarkus-cli` — while the identity tag is the project itself.
  *
  * Ahead of all that but an adapter keel could reach by adding
  * verticals, one only a dial away — a build system or a module

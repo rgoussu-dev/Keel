@@ -9,7 +9,7 @@ adapters are selected by predicate from the stack's tags.
 
 | Dimension      | Covered by                                                                                                                 |
 | -------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `entrypoint`   | one bootstrap adapter per stack shape — JVM picocli CLI or REST service, Go/Rust/TS CLI or HTTP, the SPA                   |
+| `entrypoint`   | one bootstrap adapter per stack shape — JVM picocli CLI or REST service, Go/TS CLI or HTTP, the SPA                        |
 | `port-example` | the sample `Clock` secondary port + canonical fake, rendered per language                                                  |
 | `build-tool`   | wrapper/workspace generation: `gradle wrapper` / `mvn -N wrapper:wrapper` / `npm install` / `pnpm install` per `pkg.*` tag |
 
@@ -23,8 +23,8 @@ project and its formatter configuration intact.
 The generated trees, questions, and prerequisites are documented per
 stack family:
 
-- [JVM — Quarkus, Spring Boot, Micronaut, Java & Kotlin](../stacks/jvm.md)
-- [Go](../stacks/go.md) · [Rust](../stacks/rust.md)
+- [JVM — Java with Quarkus](../stacks/jvm.md)
+- [Go](../stacks/go.md)
 - [TypeScript — `ts-http` & `ts-cli`](../stacks/ts-http.md) ·
   [web-components](../stacks/web-components.md)
 
@@ -32,7 +32,7 @@ Highlights that hold everywhere:
 
 - The **entrypoint shape is a predicate dimension**, not hard-coded:
   framework, language, and build system are ordinary tags, and the
-  domain trisection is shared per language across frameworks.
+  domain trisection carries no framework.
 - The **module layout is a second dial** on the JVM stacks:
   `layout.basic` (default) emits the flat trisection, `layout.modulith`
   emits one hexagon per bounded context under `modules/` composed by
@@ -40,8 +40,8 @@ Highlights that hold everywhere:
   a different shape. → [Module layout](../stacks/jvm.md#module-layout)
 - Entrypoints **compose** — a tag set carrying both `arch.cli` and
   `arch.server-http` ships both deployment units on one hexagon,
-  across every family: Go and Rust always did (one module/package,
-  no change needed), and the JVM and TypeScript stacks now do too
+  across every family: Go always did (one module, no change
+  needed), and the JVM and TypeScript stacks now do too
   (`quarkus-cli-rest`, …, `ts-cli-http` — see the [stack
   catalog](../stacks/README.md#the-matrix)), sharing one domain and
   upserting the root build files instead of writing them whole. This

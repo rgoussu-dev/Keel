@@ -64,9 +64,6 @@ import { persistenceDoc } from './persistence-doc.js';
 
 export const QUARKUS_PERSISTENCE_ID = 'persistence/quarkus-persistence';
 
-/** Adapter id of the Kotlin twin. */
-export const QUARKUS_PERSISTENCE_KOTLIN_ID = 'persistence/quarkus-persistence-kotlin';
-
 const TEMPLATE_ID = 'composition/persistence/quarkus-persistence/templates';
 const BUILD_TEMPLATE_ROOT = 'composition/persistence/quarkus-persistence/build';
 
@@ -171,65 +168,53 @@ function frameworkDepsPatch(
   };
 }
 
-function makeQuarkusPersistenceAdapter(language: 'java' | 'kotlin'): Adapter {
-  const kotlin = language === 'kotlin';
-  const id = kotlin ? QUARKUS_PERSISTENCE_KOTLIN_ID : QUARKUS_PERSISTENCE_ID;
-  const templateId = kotlin ? `${TEMPLATE_ID}-kotlin` : TEMPLATE_ID;
-  return {
-    id,
-    vertical: 'persistence',
-    covers: ['datasource', 'unit-of-work', 'repository-example'],
-    predicate: { requires: ['framework.quarkus', 'arch.server-http', `lang.${language}`] },
-    // The dials adapter must have asked its questions before this one
-    // reads them through sqlEngine().
-    after: [PERSISTENCE_DIALS_ID],
-    async contribute(ctx) {
-      const { basePackage, projectName } = jvmPersistenceBootstrapAnswers(
-        ctx.manifest,
-        id,
-        'quarkus',
-        language,
-      );
-      const engine = sqlEngine(ctx.manifest);
-      const layout = jvmLayout(ctx.manifest.tags);
-      const vars = jvmPersistenceVars(basePackage, projectName, layout, engine);
-      const buildSystem = jvmBuildSystem(ctx.manifest.tags);
-      const suffix = layoutSuffix(layout);
-      const [shared, sources, build] = await Promise.all([
-        jvmSharedPersistenceFiles(ctx, language, layout, vars),
-        ctx.templates.render(`${templateId}${suffix}`, '', vars),
-        ctx.templates.render(`${BUILD_TEMPLATE_ROOT}${suffix}/${buildSystem}`, '', vars),
-      ]);
-      const database = databaseName(ctx.manifest);
-      return {
-        files: [...shared, ...sources, ...build],
-        docs: [persistenceDoc(ctx.manifest.tags)],
-        patches: [
-          moduleRegistrationPatch(buildSystem, id, UOW_MODULE, layout),
-          frameworkDepsPatch(buildSystem, layout, engine),
-          executableProjectDepsPatch(buildSystem, basePackage, UOW_MODULE, layout),
-          coreTestDepsPatch(buildSystem, basePackage, layout),
-          {
-            target: propertiesTarget(layout),
-            apply: eolAware((existing) => {
-              if (existing.includes(PROPERTIES_GUARD)) return existing;
-              return `${existing.trimEnd()}\n\n${persistencePropertiesBlock(
-                database,
-                observabilityInstalled(ctx.manifest),
-                layout,
-                engine,
-              ).trim()}\n`;
-            }),
-          },
-          persistenceReadmePatch(layout, engine, ctx.manifest.tags),
-        ],
-        tagsAdd: [engine.tag],
-      };
-    },
-  };
-}
-
-export const quarkusPersistenceAdapter: Adapter = makeQuarkusPersistenceAdapter('java');
-
-/** The Kotlin twin — same slice, Kotlin trees and patchers. */
-export const quarkusPersistenceKotlinAdapter: Adapter = makeQuarkusPersistenceAdapter('kotlin');
+export const quarkusPersistenceAdapter: Adapter = {
+  id: QUARKUS_PERSISTENCE_ID,
+  vertical: 'persistence',
+  covers: ['datasource', 'unit-of-work', 'repository-example'],
+  predicate: { requires: ['framework.quarkus', 'arch.server-http', 'lang.java'] },
+  // The dials adapter must have asked its questions before this one
+  // reads them through sqlEngine().
+  after: [PERSISTENCE_DIALS_ID],
+  async contribute(ctx) {
+    const { basePackage, projectName } = jvmPersistenceBootstrapAnswers(
+      ctx.manifest,
+      QUARKUS_PERSISTENCE_ID,
+    );
+    const engine = sqlEngine(ctx.manifest);
+    const layout = jvmLayout(ctx.manifest.tags);
+    const vars = jvmPersistenceVars(basePackage, projectName, layout, engine);
+    const buildSystem = jvmBuildSystem(ctx.manifest.tags);
+    const suffix = layoutSuffix(layout);
+    const [shared, sources, build] = await Promise.all([
+      jvmSharedPersistenceFiles(ctx, layout, vars),
+      ctx.templates.render(`${TEMPLATE_ID}${suffix}`, '', vars),
+      ctx.templates.render(`${BUILD_TEMPLATE_ROOT}${suffix}/${buildSystem}`, '', vars),
+    ]);
+    const database = databaseName(ctx.manifest);
+    return {
+      files: [...shared, ...sources, ...build],
+      docs: [persistenceDoc(ctx.manifest.tags)],
+      patches: [
+        moduleRegistrationPatch(buildSystem, QUARKUS_PERSISTENCE_ID, UOW_MODULE, layout),
+        frameworkDepsPatch(buildSystem, layout, engine),
+        executableProjectDepsPatch(buildSystem, basePackage, UOW_MODULE, layout),
+        coreTestDepsPatch(buildSystem, basePackage, layout),
+        {
+          target: propertiesTarget(layout),
+          apply: eolAware((existing) => {
+            if (existing.includes(PROPERTIES_GUARD)) return existing;
+            return `${existing.trimEnd()}\n\n${persistencePropertiesBlock(
+              database,
+              observabilityInstalled(ctx.manifest),
+              layout,
+              engine,
+            ).trim()}\n`;
+          }),
+        },
+        persistenceReadmePatch(layout, engine, ctx.manifest.tags),
+      ],
+      tagsAdd: [engine.tag],
+    };
+  },
+};

@@ -1,7 +1,7 @@
 /**
- * The **module name** — one piece of user input that becomes six
- * different kinds of identifier, validated once here rather than five
- * times in five adapters.
+ * The **module name** — one piece of user input that becomes five
+ * different kinds of identifier, validated once here rather than once per
+ * adapter.
  *
  * `keel add module <name>` takes a word and every stack family spends
  * it differently:
@@ -10,34 +10,32 @@
  * | ---------------- | ------------------------------------------------------- |
  * | all              | a directory, `modules/<name>/`                          |
  * | Go               | a `package` clause, and Go package clauses take no dash |
- * | Rust             | a Cargo package name, its `use` identifier, and a       |
- * |                  | workspace `members` entry                               |
  * | TypeScript       | an npm package name, `@<scope>/<name>`                  |
  * | JVM              | a package segment, `<basePackage>.<name>`               |
  * | web-components   | a custom-element tag prefix, `<scope>-<name>-<element>`, |
  * |                  | and a context-key string, `<scope>.<name>.<port>`       |
  *
- * **Validation belongs at the front door, not per adapter.** Five
- * near-identical regexes in five adapters is five chances to drift,
+ * **Validation belongs at the front door, not per adapter.** A
+ * near-identical regex in every adapter is as many chances to drift,
  * and the failure mode is not a clean rejection — it is a project that
  * scaffolds and then does not compile, with the diagnostic coming from
- * `cargo` or `go vet` rather than from keel. So the accepted set is
- * the **intersection** of what all six spellings accept, checked once,
+ * `tsc` or `go vet` rather than from keel. So the accepted set is
+ * the **intersection** of what all five spellings accept, checked once,
  * and every family renders its own spelling off the validated name via
  * the helpers below.
  *
  * **The intersection is `^[a-z][a-z0-9]*$`, and each exclusion is load
- * bearing.** A dash is legal in a directory, a Cargo package and an
+ * bearing.** A dash is legal in a directory and an
  * npm package, and illegal in a Go `package` clause — allowing it
  * would mean the Go directory and its package clause stop matching,
  * which is precisely the divergence the rest of the Go layout resolver
- * exists to avoid. An underscore is legal in Go, Rust and the JVM, and
+ * exists to avoid. An underscore is legal in Go and on the JVM, and
  * conventionally wrong in npm and illegal in a custom-element tag. An
  * uppercase letter is illegal in an npm package name and in an element
  * tag. A leading digit is illegal in every identifier spelling. What
  * survives is the lowercase alphanumeric word, and it is the same
- * string in all six places — `modules/ordering`, `package ordering`,
- * `ordering-domain-contract`, `@acme/ordering`, `com.acme.ordering`,
+ * string in all five places — `modules/ordering`, `package ordering`,
+ * `@acme/ordering`, `com.acme.ordering`,
  * `acme-ordering-view`, `acme.ordering.service`.
  *
  * That is deliberately stricter than any single family. A user who
@@ -54,8 +52,8 @@ const MODULE_NAME_PATTERN = /^[a-z][a-z0-9]*$/;
 /**
  * Longest accepted name.
  *
- * No single family imposes this — npm allows 214 characters and Cargo
- * more. It exists because the name is a *path segment repeated at
+ * No single family imposes this — npm allows 214 characters.
+ * It exists because the name is a *path segment repeated at
  * every layer*: the JVM spends it as
  * `modules/<name>/domain/contract/src/main/java/<pkgPath>/<name>/domain/contract/`,
  * so a long name is paid for once per file rather than once per
@@ -70,14 +68,14 @@ const MAX_MODULE_NAME_LENGTH = 32;
  * otherwise admit.
  *
  * **One list per language rather than one merged list**, because the
- * claim this file makes — "reserved in at least one of Go, Rust, Java
- * or Kotlin" — is only checkable if each language's list can be read
+ * claim this file makes — "reserved in at least one of Go, Java or
+ * TypeScript" — is only checkable if each language's list can be read
  * against its own grammar. Merged, a missing word is invisible; here
  * it is a gap in a list somebody can diff against a spec.
  *
  * Words reserved *for future use* are included on the same footing as
- * the ones in use: Rust rejects `become` as an identifier today, and
- * the emitted code does not care why.
+ * the ones in use: Java rejects `goto` as an identifier today, and the
+ * emitted code does not care why.
  */
 const JAVA_KEYWORDS: readonly string[] = [
   'abstract',
@@ -137,38 +135,6 @@ const JAVA_KEYWORDS: readonly string[] = [
   'while',
 ];
 
-/** Kotlin's hard keywords — the ones no context makes an identifier. */
-const KOTLIN_KEYWORDS: readonly string[] = [
-  'as',
-  'break',
-  'class',
-  'continue',
-  'do',
-  'else',
-  'false',
-  'for',
-  'fun',
-  'if',
-  'in',
-  'interface',
-  'is',
-  'null',
-  'object',
-  'package',
-  'return',
-  'super',
-  'this',
-  'throw',
-  'true',
-  'try',
-  'typealias',
-  'typeof',
-  'val',
-  'var',
-  'when',
-  'while',
-];
-
 /** Go's twenty-five, all of which a `package` clause rejects. */
 const GO_KEYWORDS: readonly string[] = [
   'break',
@@ -198,58 +164,55 @@ const GO_KEYWORDS: readonly string[] = [
   'var',
 ];
 
-/** Rust's keywords, strict and reserved alike. */
-const RUST_KEYWORDS: readonly string[] = [
-  'abstract',
-  'as',
-  'async',
+/** What a strict-mode ES module — every module keel emits — refuses as a binding name. */
+const TYPESCRIPT_KEYWORDS: readonly string[] = [
+  'arguments',
   'await',
-  'become',
-  'box',
   'break',
+  'case',
+  'catch',
+  'class',
   'const',
   'continue',
-  'crate',
+  'debugger',
+  'default',
+  'delete',
   'do',
-  'dyn',
   'else',
   'enum',
-  'extern',
+  'eval',
+  'export',
+  'extends',
   'false',
-  'final',
-  'fn',
+  'finally',
   'for',
+  'function',
   'if',
-  'impl',
+  'implements',
+  'import',
   'in',
+  'instanceof',
+  'interface',
   'let',
-  'loop',
-  'macro',
-  'match',
-  'mod',
-  'move',
-  'mut',
-  'override',
-  'priv',
-  'pub',
-  'ref',
+  'new',
+  'null',
+  'package',
+  'private',
+  'protected',
+  'public',
   'return',
-  'self',
   'static',
-  'struct',
   'super',
-  'trait',
+  'switch',
+  'this',
+  'throw',
   'true',
   'try',
-  'type',
   'typeof',
-  'union',
-  'unsafe',
-  'unsized',
-  'use',
-  'virtual',
-  'where',
+  'var',
+  'void',
   'while',
+  'with',
   'yield',
 ];
 
@@ -259,13 +222,13 @@ const RUST_KEYWORDS: readonly string[] = [
  * - **Directories the layouts already own** — `modules`, `platform`,
  *   `application`, `domain`, `contract`, `infra`, `service`, `kernel`,
  *   `src`, `build`, `target`, `dist`, `node`. A context named
- *   `platform` would land its crates beside the shared kernel and read
+ *   `platform` would land its packages beside the shared kernel and read
  *   as though it were one.
  * - **Compiler-enforced directory meanings** — `internal` is the
  *   sharpest: not a Go keyword, but a directory whose contents are
  *   unreachable from outside its parent, so a context named `internal`
  *   would make its own modules unimportable. `main` is the package a
- *   Go or Rust entry point must be, `test` and `core` are directory
+ *   Go entry point must be, `test` and `core` are directory
  *   segments of the layouts, and `std` and `module` name things the
  *   toolchains already do.
  *
@@ -295,7 +258,7 @@ const RESERVED_DIRECTORIES: readonly string[] = [
 ];
 
 /**
- * Every name rejected regardless of shape: the union of the four
+ * Every name rejected regardless of shape: the union of the three
  * keyword lists and the structural one.
  *
  * The user is told which *kind* of collision they hit, not which
@@ -305,9 +268,8 @@ const RESERVED_DIRECTORIES: readonly string[] = [
  */
 const RESERVED_MODULE_NAMES: ReadonlySet<string> = new Set([
   ...JAVA_KEYWORDS,
-  ...KOTLIN_KEYWORDS,
   ...GO_KEYWORDS,
-  ...RUST_KEYWORDS,
+  ...TYPESCRIPT_KEYWORDS,
   ...RESERVED_DIRECTORIES,
 ]);
 
@@ -353,7 +315,7 @@ export function parseModuleName(raw: string): Result<ModuleName> {
   if (!MODULE_NAME_PATTERN.test(name)) {
     return err(
       new DomainError(
-        `module name '${name}' is not a lowercase word. A bounded-context name becomes a directory, a Go package clause, a Cargo package, an npm package, a JVM package segment and a custom-element tag prefix, and only [a-z][a-z0-9]* is legal in all six — no dashes (illegal in a Go package clause), no underscores (illegal in an element tag), no uppercase (illegal in an npm package name), and not leading with a digit${
+        `module name '${name}' is not a lowercase word. A bounded-context name becomes a directory, a Go package clause, an npm package, a JVM package segment and a custom-element tag prefix, and only [a-z][a-z0-9]* is legal in all five — no dashes (illegal in a Go package clause), no underscores (illegal in an element tag), no uppercase (illegal in an npm package name), and not leading with a digit${
           suggest(name) === null ? '' : `. Try '${suggest(name)}'`
         }`,
         'keel.invalid-module-name',
@@ -363,7 +325,7 @@ export function parseModuleName(raw: string): Result<ModuleName> {
   if (RESERVED_MODULE_NAMES.has(name)) {
     return err(
       new DomainError(
-        `module name '${name}' is reserved: it is either a keyword in one of Go, Rust, Java or Kotlin, or a directory the module layouts already own. Pick a word from your domain instead`,
+        `module name '${name}' is reserved: it is either a keyword in one of Go, Java or TypeScript, or a directory the module layouts already own. Pick a word from your domain instead`,
         'keel.invalid-module-name',
       ),
     );
@@ -394,7 +356,7 @@ function suggest(raw: string): string | null {
  * with: `<scope>-<name>-<element>`.
  *
  * Here rather than in `wc-module-layout.ts` for the reason the whole
- * file exists — the tag is one of the six spellings the name has to
+ * file exists — the tag is one of the five spellings the name has to
  * survive, so the proof that it does belongs beside the rule that
  * makes it true.
  */

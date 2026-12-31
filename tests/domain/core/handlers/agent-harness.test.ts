@@ -370,9 +370,9 @@ describe('harness realization at the end of the run', () => {
  * The same provenance on keel's own presets, one per family whose
  * persistence writes a section into a directory document the family's
  * kit seeds: the kit's pre-commit hook takes code-style's format step
- * after it is staged (JVM, Rust, TypeScript), `keel add persistence`
+ * after it is staged (JVM, TypeScript), `keel add persistence`
  * writes into a document the first run tracked, and `keel add module`
- * re-indexes the root map after its harness pass (all four).
+ * re-indexes the root map after its harness pass (all three).
  */
 describe('harness provenance on the shipped presets', () => {
   const mediator = installMediator({
@@ -417,7 +417,7 @@ describe('harness provenance on the shipped presets', () => {
       }),
     );
 
-  it.each(['quarkus-rest', 'go-http', 'rust-http', 'ts-http'])(
+  it.each(['quarkus-rest', 'go-http', 'ts-http'])(
     'records every harness file of %s as it lands, persistence arriving in one run or in two',
     async (stack) => {
       const one = await install(stack, ['persistence']);
@@ -440,7 +440,7 @@ describe('harness provenance on the shipped presets', () => {
     },
   );
 
-  it.each(['quarkus-rest', 'go-http', 'rust-http', 'ts-http'])(
+  it.each(['quarkus-rest', 'go-http', 'ts-http'])(
     'records the root map keel add module re-indexes on %s as it leaves it, and nothing it did not write',
     async (stack) => {
       const at = await install(stack, [], 'modulith');

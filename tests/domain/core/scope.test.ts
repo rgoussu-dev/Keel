@@ -356,8 +356,8 @@ describe('provisionsFor', () => {
     ]);
   });
 
-  it.each(['spring-rest-kotlin', 'quarkus-cli-rest', 'go-cli-http'])(
-    'builds the image of %s, a preset of a family the root builds, though no product ships it',
+  it.each(['quarkus-cli-rest', 'go-cli-http'])(
+    'builds the image of %s, a preset of a family the root builds',
     (stack) => {
       expect(
         provisionsFor(shippedRegistry, root, stack).map(({ vertical, by }) => [vertical.id, by]),

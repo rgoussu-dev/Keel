@@ -57,7 +57,6 @@ const MISE_TOOL_FOR_PROBE: Record<string, string | null> = {
   gradle: 'gradle',
   mvn: 'maven',
   go: 'go',
-  cargo: 'rust',
   // node and pnpm are what runs vitest, so every shard seeds them
   // (`tools="node pnpm"`, asserted below) and the arms add nothing.
   npm: null,

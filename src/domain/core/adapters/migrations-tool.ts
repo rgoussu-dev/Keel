@@ -8,7 +8,7 @@
  *
  * Flyway is the default on every HTTP stack. Liquibase (YAML
  * changelog over the same SQL) is served where nothing in-process
- * depends on the tool: the Go/Rust/TS stacks, whose emitted contract
+ * depends on the tool: the Go/TS stacks, whose emitted contract
  * tests replay `migrations/sql/*.sql` directly. The JVM stacks'
  * `%dev`/`%test` replay is wired through each framework's Flyway
  * integration today, so the `liquibase` choice excludes `runtime.jvm`
@@ -53,7 +53,7 @@ export const MIGRATIONS_TOOL_QUESTION: Question = {
     {
       value: 'liquibase',
       label: 'Liquibase — a YAML changelog over the same plain SQL',
-      doc: 'Go/Rust/TS today — the JVM dev/test replay is Flyway-wired; see the roadmap.',
+      doc: 'Go/TS today — the JVM dev/test replay is Flyway-wired; see the roadmap.',
       predicate: { excludes: ['runtime.jvm'] },
     },
   ],

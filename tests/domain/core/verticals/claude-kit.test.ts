@@ -109,26 +109,26 @@ describe('claude-kit on the JVM family', () => {
     );
   });
 
-  it('spells Maven commands and the modulith assembly path (Spring REST, modulith)', async () => {
+  it('spells Maven commands and the modulith assembly path (Quarkus REST, modulith)', async () => {
     const tree = await install(
       [
         'lang.java',
         'runtime.jvm',
-        'framework.spring',
+        'framework.quarkus',
         'arch.hexagonal',
         'arch.server-http',
         'pkg.maven',
         'layout.modulith',
       ],
-      { 'walking-skeleton/spring-rest-bootstrap': { projectName: 'demo', basePackage: 'x.y' } },
+      { 'walking-skeleton/quarkus-rest-bootstrap': { projectName: 'demo', basePackage: 'x.y' } },
     );
 
     const agents = read(tree, 'AGENTS.md');
-    expect(agents).toContain('## Stack — Spring Boot REST on Maven (modulith)');
-    expect(agents).toContain('`./mvnw -am -pl application/api spring-boot:run`');
+    expect(agents).toContain('## Stack — Quarkus REST on Maven (modulith)');
+    expect(agents).toContain('`./mvnw -am -pl application/api quarkus:dev`');
     expect(agents).toContain('`platform/kernel/`');
     expect(agents).toContain(
-      '`application/api/` — the REST assembly (package `application.api`): `MediatorConfig` builds the mediator, `<Ctx>Wiring` wires each context’s service and gateways into it.',
+      '`application/api/` — the REST assembly (package `application.api`): `MediatorProducer` builds the mediator, `<Ctx>Wiring` wires each context’s service and gateways into it.',
     );
     expect(agents).toContain('`modules/<ctx>/infra/<peer>-gateway/` — `<Peer>Gateway`');
     expect(agents).toContain('`migrations/sql/V<n>__<name>.sql`');
@@ -143,11 +143,11 @@ describe('claude-kit on the JVM family', () => {
     );
   });
 
-  it('names the skeleton’s driving adapters alone on a modulith (Micronaut CLI, then CLI + REST)', async () => {
+  it('names the skeleton’s driving adapters alone on a modulith (Quarkus CLI, then CLI + REST)', async () => {
     const tags = [
       'lang.java',
       'runtime.jvm',
-      'framework.micronaut',
+      'framework.quarkus',
       'arch.hexagonal',
       'arch.cli',
       'pkg.gradle',
@@ -160,7 +160,7 @@ describe('claude-kit on the JVM family', () => {
       '`modules/greeting/user-side/api/{contract,adapters}/` — the skeleton’s REST DTOs and resources, which the REST assembly mounts; no other context has any until you write them.';
 
     const cli = read(
-      await install(tags, { 'walking-skeleton/micronaut-cli-bootstrap': answers }),
+      await install(tags, { 'walking-skeleton/quarkus-cli-bootstrap': answers }),
       'AGENTS.md',
     );
     expect(cli).toContain(cliRow);
@@ -168,8 +168,8 @@ describe('claude-kit on the JVM family', () => {
 
     const both = read(
       await install([...tags, 'arch.server-http'], {
-        'walking-skeleton/micronaut-cli-bootstrap': answers,
-        'walking-skeleton/micronaut-rest-bootstrap': answers,
+        'walking-skeleton/quarkus-cli-bootstrap': answers,
+        'walking-skeleton/quarkus-rest-bootstrap': answers,
       }),
       'AGENTS.md',
     );
@@ -207,21 +207,18 @@ describe('claude-kit on the JVM family', () => {
     expect(skill).toContain('4. Run the CLI and read its output');
   });
 
-  it('documents the CLI run per framework (Micronaut CLI, Gradle)', async () => {
+  it('documents the CLI run and no REST module (Quarkus CLI, Gradle)', async () => {
     const tree = await install(
-      [
-        'lang.java',
-        'runtime.jvm',
-        'framework.micronaut',
-        'arch.hexagonal',
-        'arch.cli',
-        'pkg.gradle',
-      ],
-      { 'walking-skeleton/micronaut-cli-bootstrap': { projectName: 'tool', basePackage: 'x.y' } },
+      ['lang.java', 'runtime.jvm', 'framework.quarkus', 'arch.hexagonal', 'arch.cli', 'pkg.gradle'],
+      { 'walking-skeleton/quarkus-cli-bootstrap': { projectName: 'tool', basePackage: 'x.y' } },
     );
     const agents = read(tree, 'AGENTS.md');
-    expect(agents).toContain('`./gradlew :application:cli:run --args="hello --name World"`');
-    expect(agents).toContain('`application/cli/` — picocli commands, `Main` and `MediatorFactory`');
+    expect(agents).toContain(
+      '`./gradlew :application:cli:quarkusDev --quarkus-args="hello --name World"`',
+    );
+    expect(agents).toContain(
+      '`application/cli/` — picocli commands, `Main` and `MediatorProducer`',
+    );
     expect(agents).not.toContain('application/rest');
   });
 });
@@ -263,29 +260,6 @@ describe('claude-kit on the other families', () => {
     expect(agents).toContain(
       'Binaries build to `bin/`: `go build -o bin/shipper-http ./cmd/http` and `go build -o bin/shipper ./cmd/cli`.',
     );
-  });
-
-  it('names the Rust bins and carries the seam rule under the modulith', async () => {
-    const tree = await install(
-      [
-        'lang.rust',
-        'pkg.cargo',
-        'arch.hexagonal',
-        'arch.server-http',
-        'layout.modulith',
-        'modules.peer-context',
-      ],
-      { 'walking-skeleton/rust-bootstrap': { projectName: 'ledger' } },
-    );
-    expect(read(tree, '.claude/skills/run/SKILL.md')).toContain('cargo run --bin ledger-http');
-    const agents = read(tree, 'AGENTS.md');
-    expect(agents).toContain('only its own DTOs');
-    expect(agents).toContain('exported_private_dependencies');
-    expect(agents).toContain('**Dispatch.** Per-use-case driving-port traits');
-    expect(agents).toContain(
-      '`application/<unit>/` — the bin crates (`http`; bins `ledger-http`): `src/main.rs` assembles, `src/<ctx>.rs` wires one context’s service and gateways into it.',
-    );
-    expect(read(tree, '.claude/hooks/pre-commit-format.sh')).toContain('cargo fmt');
   });
 
   it('resolves the package manager for ts-http and the SPA', async () => {
@@ -362,13 +336,6 @@ describe('claude-kit per-layer docs', () => {
       basic: ['internal/domain', 'internal/app', 'internal/infra'],
       modulith: ['internal/platform', 'internal/modules', 'cmd'],
       port: ['internal/domain', '`Clock`'],
-    },
-    {
-      family: 'Rust',
-      stack: 'rust-http',
-      basic: ['src/domain', 'src/infra', 'tests'],
-      modulith: ['platform', 'modules', 'application'],
-      port: ['src/domain', '`Clock`'],
     },
     {
       family: 'TypeScript',

@@ -61,7 +61,7 @@ Conventions for coding agents working in this repo are in
   cell it proves in `src/domain/core/support-tier.json`.
 - A sibling **adapter** filling a `⛔` cell of the
   [compatibility matrix](docs/verticals/README.md#compatibility-matrix)
-  (e.g. distribution for Go/Rust CLIs).
+  (e.g. distribution for Go CLIs).
 - A [roadmap](docs/roadmap.md) item.
 
 When in doubt, open an issue first and sketch the tags, predicate, and

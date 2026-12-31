@@ -1,6 +1,6 @@
 /**
  * Shared machinery for the JVM **peer context** adapters — the
- * `walking-skeleton/<framework>-peer-context` family scaffolding a
+ * `walking-skeleton/quarkus-peer-context` family scaffolding a
  * second bounded context beside the skeleton's own, opted into with
  * `keel new --module-layout=modulith --with-peer-context`.
  *
@@ -39,46 +39,30 @@
  *   application still starts.
  *
  * Everything above is framework-independent, and so is everything in
- * this file: the guestbook sources (one tree per language), its build
+ * this file: the guestbook sources, its build
  * files (one tree per build system), and the registration of its three
- * modules with the root build. What each framework brings is the
+ * modules with the root build. What Quarkus brings is the
  * **binding** — how its container is told that `Welcome` is answered
  * by `GreetingWelcome` — and that is the {@link JvmPeerContextSpec.bind}
- * hook, implemented once per (framework, language) in
- * `quarkus-peer-context.ts`, `spring-peer-context.ts` and
- * `micronaut-peer-context.ts`.
+ * hook, implemented in `quarkus-peer-context.ts`.
  *
  * **A shell, and one wiring adapter per entrypoint.** The shell writes
  * the guestbook modules and registers them with the root build, none
  * of which an entrypoint shapes; `<id>-cli` and `<id>-rest` each write
  * one assembly's `GuestbookWiringTest`, give that assembly its
- * dependencies on the peer and apply the framework's binding to it,
+ * dependencies on the peer and apply Quarkus' binding to it,
  * and require that entrypoint's tag. A project carrying both matches
  * both, so which assemblies the context is wired into is read off the
  * predicates, never off the tags inside `contribute()`, and
  * `keel add entrypoint` wires it into the new assembly by installing
- * the one that newly matches (roadmap R.3d). The bindings anchor on
- * what the bootstrap rendered — Spring's one-line `basePackages`,
- * Micronaut's single `packages = …` and its one-line mediator — which
- * a context `keel add module` adds rewrites into a list, so the peer
- * is wired first: `walking-skeleton` installs its wiring adapter beside
- * the bootstrap that wrote those lines, under `keel new` and
- * `keel add entrypoint` alike.
+ * the one that newly matches (roadmap R.3d).
  *
- * Two rules every binding obeys, both learned from a container that
- * did not:
- *
- * - **Resolve the peer lazily.** A composition root materialises every
- *   handler to build the mediator, so a handler whose port reaches
- *   back through the dispatch seam closes a construction cycle:
- *   mediator → SignHandler → Welcome → GreetingService → mediator.
- *   Every binding takes the peer as its container's deferred handle
- *   (CDI `Instance`, Spring `ObjectProvider`, Micronaut `BeanProvider`)
- *   and hands the gateway a supplier.
- * - **Say the new context's name wherever the container needs it
- *   spelled.** Spring's `@ComponentScan` and Micronaut's `@Import`
- *   both take explicit package lists; a context missing from one is
- *   simply never discovered, with no error and no bean.
+ * **The binding resolves the peer lazily.** A composition root
+ * materialises every handler to build the mediator, so a handler whose
+ * port reaches back through the dispatch seam closes a construction
+ * cycle: mediator → SignHandler → Welcome → GreetingService → mediator.
+ * The binding takes the peer as the container's deferred handle (CDI
+ * `Instance`) and hands the gateway a supplier.
  *
  * Covers no dimension deliberately: the family is additive, selected
  * purely by the `modules.peer-context` tag, so the walking skeleton
@@ -86,7 +70,7 @@
  */
 
 import { jvmBuildSystem } from './jvm-build-system.js';
-import { ARCH_TAG, type JvmArch, type JvmLanguage } from './jvm-bootstrap.js';
+import { ARCH_TAG, type JvmArch } from './jvm-bootstrap.js';
 import {
   MODULITH_LAYOUT_TAG,
   PEER_CONTEXT_TAG,
@@ -117,7 +101,7 @@ const peerModules = (): readonly string[] => [
 ];
 
 /**
- * What a framework's binding needs to know about the assembly it is
+ * What the binding needs to know about the assembly it is
  * patching. Everything here is derived from the layout resolver and
  * the bootstrap's answers — no binding computes a path itself.
  */
@@ -134,35 +118,29 @@ export interface PeerBinding {
   readonly assemblyPkg: string;
   /**
    * Path of a source file in the assembly's own package, e.g.
-   * `sourceFile('MediatorConfig')` →
-   * `application/api/src/main/java/com/example/application/api/MediatorConfig.java`.
-   * The language's source root and extension come from the spec, so a
-   * binding never spells `src/main/kotlin` by hand.
+   * `sourceFile('MediatorProducer')` →
+   * `application/api/src/main/java/com/example/application/api/MediatorProducer.java`.
    */
   sourceFile(className: string): string;
 }
 
-/** Declaration of one JVM peer-context combination. */
+/** Declaration of one JVM peer-context family. */
 export interface JvmPeerContextSpec {
   /**
-   * The shell's adapter id, e.g. `walking-skeleton/spring-peer-context`;
+   * The shell's adapter id, e.g. `walking-skeleton/quarkus-peer-context`;
    * each wiring adapter's is this with its entrypoint after it,
    * `…-cli` or `…-rest`.
    */
   readonly id: string;
-  /** Framework tag suffix: `quarkus`, `spring`, `micronaut`. */
-  readonly framework: string;
-  readonly language: JvmLanguage;
   /**
-   * The bootstrap of each entrypoint of the same framework and
-   * language: the shell runs after both, since either may be the one
+   * The bootstrap of each entrypoint: the shell runs after both, since either may be the one
    * present and holds the `basePackage` / `projectName` answers, and
    * each wiring adapter after its own, whose assembly it lands in.
    */
   readonly bootstrapIds: Readonly<Record<JvmArch, string>>;
   /**
    * Template subtrees under `jvm-peer-context/` rendered on top of the
-   * language sources — Quarkus' bean-archive marker is the only one
+   * sources — Quarkus' bean-archive marker is the only one
    * so far.
    */
   readonly frameworkTemplates?: readonly string[];
@@ -178,18 +156,14 @@ export interface JvmPeerContextSpec {
  * for a context `keel add module` adds.
  */
 export interface JvmContextAdapters {
-  /** The context's modules and their registration, e.g. `walking-skeleton/spring-peer-context`. */
+  /** The context's modules and their registration, e.g. `walking-skeleton/quarkus-peer-context`. */
   readonly shell: Adapter;
-  /** Each entrypoint's wiring adapter, e.g. `walking-skeleton/spring-peer-context-rest`. */
+  /** Each entrypoint's wiring adapter, e.g. `walking-skeleton/quarkus-peer-context-rest`. */
   readonly wiring: Readonly<Record<JvmArch, Adapter>>;
 }
 
-const SOURCE_ROOT: Readonly<Record<JvmLanguage, string>> = { java: 'java', kotlin: 'kotlin' };
-const EXTENSION: Readonly<Record<JvmLanguage, string>> = { java: 'java', kotlin: 'kt' };
-
 /**
- * Builds the peer-context adapters for one JVM (framework, language)
- * combination: the shell, and a wiring adapter for each entrypoint
+ * Builds the peer-context adapters: the shell, and a wiring adapter for each entrypoint
  * requiring that entrypoint's tag — so a stack composing `arch.cli`
  * and `arch.server-http` gets the peer wired into *both* assemblies,
  * each by an adapter of its own, not into whichever one an if/else
@@ -198,8 +172,8 @@ const EXTENSION: Readonly<Record<JvmLanguage, string>> = { java: 'java', kotlin:
 export function jvmPeerContextAdapters(spec: JvmPeerContextSpec): JvmContextAdapters {
   const requires = [
     'runtime.jvm',
-    `lang.${spec.language}`,
-    `framework.${spec.framework}`,
+    'lang.java',
+    'framework.quarkus',
     MODULITH_LAYOUT_TAG,
     PEER_CONTEXT_TAG,
   ];
@@ -212,7 +186,7 @@ export function jvmPeerContextAdapters(spec: JvmPeerContextSpec): JvmContextAdap
     async contribute(ctx) {
       const { vars, buildSystem } = peerOf(ctx.manifest, spec, spec.id);
       const trees = [
-        `${SOURCE_TEMPLATE_ROOT}/${SOURCE_ROOT[spec.language]}`,
+        `${SOURCE_TEMPLATE_ROOT}/java`,
         ...(spec.frameworkTemplates ?? []).map((t) => `${SOURCE_TEMPLATE_ROOT}/${t}`),
         `${SOURCE_TEMPLATE_ROOT}/build/${buildSystem}`,
       ];
@@ -239,7 +213,7 @@ export function jvmPeerContextAdapters(spec: JvmPeerContextSpec): JvmContextAdap
         // package are both layout decisions — so it renders under the
         // assembly rather than at a path of its own.
         const files = await ctx.templates.render(
-          `${SOURCE_TEMPLATE_ROOT}/wiring/${spec.framework}/${spec.language}`,
+          `${SOURCE_TEMPLATE_ROOT}/wiring/quarkus/java`,
           assembly.dir,
           { ...vars, assemblyPkg: assembly.pkg, assemblyPkgPath: assembly.pkg.replace(/\./g, '/') },
         );
@@ -250,7 +224,7 @@ export function jvmPeerContextAdapters(spec: JvmPeerContextSpec): JvmContextAdap
           assembly: assembly.dir,
           assemblyPkg: assembly.pkg,
           sourceFile: (className) =>
-            `${assembly.dir}/src/main/${SOURCE_ROOT[spec.language]}/${packageToPath(basePackage)}/${assembly.pkg.replace(/\./g, '/')}/${className}.${EXTENSION[spec.language]}`,
+            `${assembly.dir}/src/main/java/${packageToPath(basePackage)}/${assembly.pkg.replace(/\./g, '/')}/${className}.java`,
         };
         return {
           files,
@@ -406,14 +380,11 @@ export interface PeerNames {
   readonly gateway: string;
   /** The peer's in-process API the gateway calls through. */
   readonly serviceAdapter: string;
-  /** Guestbook's handler, and the package a container must be told to look in. */
-  readonly handler: string;
-  readonly handlerPkg: string;
 }
 
 /**
- * Derives those names once, so no framework module spells a package
- * by hand. The `infra.<ctx>gateway` segment in particular is a
+ * Derives those names once, so the binding spells no package by
+ * hand. The `infra.<ctx>gateway` segment in particular is a
  * directory (`infra/greeting-gateway`) spelled differently from its
  * package — exactly the kind of drift a second copy invites.
  */
@@ -422,8 +393,6 @@ export function peerNames(basePackage: string): PeerNames {
     welcome: `${basePackage}.${PEER_MODULE}.domain.contract.signing.Welcome`,
     gateway: `${basePackage}.${PEER_MODULE}.infra.${SKELETON_MODULE}gateway.GreetingWelcome`,
     serviceAdapter: `${basePackage}.${SKELETON_MODULE}.userside.service.GreetingServiceAdapter`,
-    handler: `${basePackage}.${PEER_MODULE}.domain.core.signing.SignHandler`,
-    handlerPkg: `${basePackage}.${PEER_MODULE}.domain.core.signing`,
   };
 }
 
@@ -436,7 +405,7 @@ export const STALE_SERVICE_DOC =
   '     * Nothing consumes it yet — the second bounded context is the\n     * first thing that will, through a driven port of its own.';
 
 /**
- * Its replacement, in Javadoc (`{@link}`) or KDoc (`[…]`) spelling.
+ * Its replacement, in Javadoc spelling.
  *
  * Parameterised by which context consumes the seam, through which
  * port, and where the binding lives, because two doors reach this
@@ -452,14 +421,9 @@ export const STALE_SERVICE_DOC =
  * @param port the simple name of the driven port it reaches through
  * @param boundIn the class holding the binding, or `null` for this one
  */
-export function freshServiceDoc(
-  language: JvmLanguage,
-  consumer: string,
-  port: string,
-  boundIn: string | null,
-): string {
-  const link = (name: string): string => (language === 'java' ? `{@link ${name}}` : `[${name}]`);
-  const code = (name: string): string => (language === 'java' ? `{@code ${name}}` : `\`${name}\``);
+export function freshServiceDoc(consumer: string, port: string, boundIn: string | null): string {
+  const link = (name: string): string => `{@link ${name}}`;
+  const code = (name: string): string => `{@code ${name}}`;
   // Linked when the binding is in this class, because then the port is
   // one of its imports; spelled as code otherwise, since a wiring class
   // of its own leaves the port unimported here — and two contexts

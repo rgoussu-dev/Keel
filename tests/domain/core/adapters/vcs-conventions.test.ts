@@ -2,7 +2,7 @@
  * The two `vcs` convention adapters (#143), exercised the only way
  * that proves anything about them: by **running what they emit**.
  *
- * Both ship POSIX shell, deliberately — a scaffolded Go, Rust or JVM
+ * Both ship POSIX shell, deliberately — a scaffolded Go or JVM
  * project cannot assume Node, so commitlint and a Node cut script are
  * both out. A test that asserted the script's *text* would pass over
  * a script with a syntax error in it, so these spawn `sh` against the

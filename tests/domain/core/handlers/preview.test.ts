@@ -247,16 +247,16 @@ describe('keel.preview', () => {
     );
     // A front end with a stack picker sends `stack` and never gets
     // here — `keel ui` does exactly that. One that does not gets the
-    // wizard's own four steps, each an ordinary answer it can send
+    // wizard's own steps, less the framework where the default
+    // language has one alone, each an ordinary answer it can send
     // back, and the defaults compose to the same preset an omitted
     // `--stack` has always meant.
-    expect(preview.questions.slice(0, 4).map((q) => q.id)).toEqual([
+    expect(preview.questions.slice(0, 3).map((q) => q.id)).toEqual([
       'shape',
       'language',
-      'framework',
       'entrypoints',
     ]);
-    expect(preview.questions[3]).toMatchObject({ kind: 'multi-select' });
+    expect(preview.questions[2]).toMatchObject({ kind: 'multi-select' });
     expect(preview.questions[0]?.binding).toEqual({
       kind: 'answer',
       adapter: 'keel.new-project',

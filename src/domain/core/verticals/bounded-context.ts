@@ -51,34 +51,10 @@ import {
   goContextHttpAdapter,
 } from '../adapters/go-context.js';
 import {
-  micronautContextAdapter,
-  micronautContextCliAdapter,
-  micronautContextKotlinAdapter,
-  micronautContextKotlinCliAdapter,
-  micronautContextKotlinRestAdapter,
-  micronautContextRestAdapter,
-} from '../adapters/micronaut-context.js';
-import {
   quarkusContextAdapter,
   quarkusContextCliAdapter,
-  quarkusContextKotlinAdapter,
-  quarkusContextKotlinCliAdapter,
-  quarkusContextKotlinRestAdapter,
   quarkusContextRestAdapter,
 } from '../adapters/quarkus-context.js';
-import {
-  rustContextAdapter,
-  rustContextCliAdapter,
-  rustContextHttpAdapter,
-} from '../adapters/rust-context.js';
-import {
-  springContextAdapter,
-  springContextCliAdapter,
-  springContextKotlinAdapter,
-  springContextKotlinCliAdapter,
-  springContextKotlinRestAdapter,
-  springContextRestAdapter,
-} from '../adapters/spring-context.js';
 import {
   tsContextAdapter,
   tsContextCliAdapter,
@@ -93,9 +69,6 @@ export const boundedContextVertical: Vertical = {
   description: 'One named bounded context under the modulith, and its optional consumer edge.',
   dimensions: [],
   adapters: [
-    rustContextAdapter,
-    rustContextCliAdapter,
-    rustContextHttpAdapter,
     goContextAdapter,
     goContextCliAdapter,
     goContextHttpAdapter,
@@ -106,21 +79,6 @@ export const boundedContextVertical: Vertical = {
     quarkusContextAdapter,
     quarkusContextCliAdapter,
     quarkusContextRestAdapter,
-    quarkusContextKotlinAdapter,
-    quarkusContextKotlinCliAdapter,
-    quarkusContextKotlinRestAdapter,
-    springContextAdapter,
-    springContextCliAdapter,
-    springContextRestAdapter,
-    springContextKotlinAdapter,
-    springContextKotlinCliAdapter,
-    springContextKotlinRestAdapter,
-    micronautContextAdapter,
-    micronautContextCliAdapter,
-    micronautContextRestAdapter,
-    micronautContextKotlinAdapter,
-    micronautContextKotlinCliAdapter,
-    micronautContextKotlinRestAdapter,
   ],
   conflicts: [CONTEXT_NEEDS_MODULITH],
 };

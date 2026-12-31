@@ -268,9 +268,9 @@ describe('keel.catalog — the stack finder', () => {
     expect(only?.combinations.map((combination) => combination.stack)).toEqual(['web-components']);
   });
 
-  it('carries the framework menu only where the JVM has one', async () => {
+  it('carries the framework only where the language has one', async () => {
     const java = await language('backend', 'java@jvm');
-    expect(java.frameworks.map((node) => node.id)).toEqual(['micronaut', 'quarkus', 'spring']);
+    expect(java.frameworks.map((node) => node.id)).toEqual(['quarkus']);
     const quarkus = java.frameworks.find((node) => node.id === 'quarkus');
     expect(quarkus?.combinations.map((combination) => combination.stack)).toEqual([
       'quarkus-cli',
@@ -283,16 +283,12 @@ describe('keel.catalog — the stack finder', () => {
     expect(go.frameworks[0]?.id).toBe('');
   });
 
-  it('puts a product’s framework choice under its backend’s language', async () => {
+  it('puts a product’s framework under its backend’s language', async () => {
     const java = await language('fullstack', 'java@jvm');
-    expect(java.frameworks.map((node) => node.id)).toEqual(['micronaut', 'quarkus', 'spring']);
+    expect(java.frameworks.map((node) => node.id)).toEqual(['quarkus']);
     expect(
       java.frameworks.map((node) => node.combinations.map((combination) => combination.stack)),
-    ).toEqual([
-      ['fullstack-micronaut', 'fullstack-micronaut-cli'],
-      ['fullstack', 'fullstack-cli'],
-      ['fullstack-spring', 'fullstack-spring-cli'],
-    ]);
+    ).toEqual([['fullstack', 'fullstack-cli']]);
     // Two combinations each, a backend with and without a CLI beside
     // its HTTP server, so a JVM product asks for its entrypoints.
     for (const node of java.frameworks) {
@@ -317,8 +313,7 @@ describe('keel.catalog — the stack finder', () => {
 
   it('names the runtime a language targets, so a page never takes an id apart', async () => {
     // What the page's shape move reads to tell kin from strangers:
-    // Kotlin and Java share the JVM, TypeScript on Node and in the
-    // browser do not, and a native binary has no runtime at all.
+    // TypeScript on Node and in the browser do not share one, and a native binary has no runtime at all.
     const runtimes = new Map(
       (await catalog()).finder.shapes.flatMap((node) =>
         node.languages.map((child) => [child.id, child.runtime] as const),
@@ -327,8 +322,6 @@ describe('keel.catalog — the stack finder', () => {
     expect(Object.fromEntries(runtimes)).toEqual({
       go: null,
       'java@jvm': 'jvm',
-      'kotlin@jvm': 'jvm',
-      rust: null,
       'typescript@node': 'node',
       'typescript@browser': 'browser',
     });
@@ -367,32 +360,15 @@ describe('keel.catalog — the tier of each leaf (T.2e)', () => {
     agentHarness: true,
   };
 
-  it('marks the 16 presets best-effort at their default setting, as keel ships them', async () => {
+  it('marks the 3 presets best-effort at their default setting, as keel ships them', async () => {
     const shipped = await tiers(shippedSupport);
     expect(
       Object.entries(shipped)
         .filter(([, tier]) => tier === 'best-effort')
         .map(([stack]) => stack)
         .sort(),
-    ).toEqual([
-      'fullstack',
-      'fullstack-cli',
-      'fullstack-cli-kotlin',
-      'fullstack-kotlin',
-      'fullstack-micronaut',
-      'fullstack-micronaut-cli',
-      'fullstack-micronaut-cli-kotlin',
-      'fullstack-micronaut-kotlin',
-      'fullstack-spring',
-      'fullstack-spring-cli',
-      'fullstack-spring-cli-kotlin',
-      'fullstack-spring-kotlin',
-      'micronaut-cli-rest-kotlin',
-      'quarkus-cli-rest-kotlin',
-      'spring-cli-rest',
-      'ts-cli-http',
-    ]);
-    expect(Object.values(shipped).filter((tier) => tier === 'first-class')).toHaveLength(30);
+    ).toEqual(['fullstack', 'fullstack-cli', 'ts-cli-http']);
+    expect(Object.values(shipped).filter((tier) => tier === 'first-class')).toHaveLength(13);
   });
 
   it('reads the facts it is handed, not keel’s', async () => {
@@ -427,7 +403,7 @@ describe('keel.catalog — the tier of each leaf (T.2e)', () => {
     ]);
     const read = await tiers(shippedSupport, registry);
     expect(read).toHaveProperty('acme-widget', null);
-    expect(read['spring-cli-rest']).toBe('best-effort');
+    expect(read['ts-cli-http']).toBe('best-effort');
     expect(read['go-cli']).toBe('first-class');
   });
 

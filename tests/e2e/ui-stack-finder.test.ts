@@ -1,9 +1,10 @@
 /**
  * The `keel ui` stepper, driven in a real browser.
  *
- * The page asks the same four narrowing questions the `keel new`
- * wizard does — what you are building, the language, the framework,
- * the way in — one step at a time. Their narrowing is already
+ * The page asks the same narrowing questions the `keel new` wizard
+ * does — what you are building, the language, the way in — one step
+ * at a time, and a framework where a language has several, which none
+ * keel ships has. Their narrowing is already
  * unit-tested (`tests/application/web/finder.test.ts`), which steps
  * exist is unit-tested next to it (`steps.test.ts`), and the tree
  * they walk is tested where it is built
@@ -146,7 +147,6 @@ describe.skipIf(skipE2E() || browserBinary === null)('keel ui — the guided ste
         'directory',
         'shape',
         'language',
-        'framework',
         'entrypoints',
         'options',
         'questions',
@@ -161,14 +161,15 @@ describe.skipIf(skipE2E() || browserBinary === null)('keel ui — the guided ste
   );
 
   it(
-    'walks the four narrowing steps and shows what each one settled',
+    'walks the narrowing steps and shows what each one settled',
     async () => {
       await goToStep(traffic, page, 'shape');
       expect(await picked(page, 'shape', 'backend')).toBe(true);
       await goToStep(traffic, page, 'language');
       expect(await picked(page, 'language', 'java@jvm')).toBe(true);
-      await goToStep(traffic, page, 'framework');
-      expect(await picked(page, 'framework', 'quarkus')).toBe(true);
+      // Java answers the framework question by having one, so the
+      // step is gone rather than showing one disabled option.
+      expect(await hasStep(page, 'framework')).toBe(false);
       await goToStep(traffic, page, 'entrypoints');
       expect(await adapter(page, 'cli').isChecked()).toBe(true);
       expect(await adapter(page, 'server-http').isChecked()).toBe(false);
@@ -177,24 +178,24 @@ describe.skipIf(skipE2E() || browserBinary === null)('keel ui — the guided ste
   );
 
   it(
-    'keeps the language and framework when the shape moves to a product',
+    'keeps the language when the shape moves to a product',
     async () => {
-      await goToStep(traffic, page, 'framework');
-      await act(traffic, () => choice(page, 'framework', 'spring').check());
-      await stackIs(page, 'spring-cli');
+      await goToStep(traffic, page, 'language');
+      await act(traffic, () => choice(page, 'language', 'go').check());
+      await stackIs(page, 'go-cli');
 
       await goToStep(traffic, page, 'shape');
       await act(traffic, () => choice(page, 'shape', 'fullstack').check());
-      // Java + Spring carried across, and the CLI with them: Spring's
-      // product with a CLI beside its server.
-      await stackIs(page, 'fullstack-spring-cli');
+      // Go carried across, and the CLI with it: Go's product
+      // with a CLI beside its server.
+      await stackIs(page, 'fullstack-go-cli');
 
       // A product is two services, so the repository-layout dial is
       // there; the adapters step is a choice of the two products.
       await goToStep(traffic, page, 'entrypoints');
       expect(await picked(page, 'entrypoints', 'cli,server-http,spa')).toBe(true);
       await act(traffic, () => choice(page, 'entrypoints', 'server-http,spa').check());
-      await stackIs(page, 'fullstack-spring');
+      await stackIs(page, 'fullstack-go');
       await goToStep(traffic, page, 'options');
       expect(await rendered(page, 'layout')).toBe(true);
     },
@@ -202,44 +203,18 @@ describe.skipIf(skipE2E() || browserBinary === null)('keel ui — the guided ste
   );
 
   it(
-    'keeps the entrypoints and the framework when the language moves',
+    'carries a non-default entrypoint set across the language move',
     async () => {
-      await goToStep(traffic, page, 'language');
-      await act(traffic, () => choice(page, 'language', 'kotlin@jvm').check());
-      await stackIs(page, 'quarkus-cli-kotlin');
-
-      // The two steps below the one that moved are the assertion: a
-      // wizard that restarted its drill-down would show micronaut
-      // here, the first framework alphabetically.
-      await goToStep(traffic, page, 'framework');
-      expect(await picked(page, 'framework', 'quarkus')).toBe(true);
-      await goToStep(traffic, page, 'entrypoints');
-      expect(await adapter(page, 'cli').isChecked()).toBe(true);
-      expect(await adapter(page, 'server-http').isChecked()).toBe(false);
-    },
-    E2E_TIMEOUT_MS,
-  );
-
-  it(
-    'carries a non-default entrypoint set and framework across the language move',
-    async () => {
-      // The case above moves off the finder's own defaults, where a
-      // language change lands on the same preset whether it carried
-      // anything or not — dropping the carry-over silently passes it.
-      // Moving both steps first is what makes the carry visible.
+      // Off the finder's own defaults, where a language change lands on
+      // the same preset whether it carried anything or not: moving the
+      // entrypoints first is what makes the carry visible.
       await goToStep(traffic, page, 'entrypoints');
       await act(traffic, () => adapter(page, 'server-http').click());
       await stackIs(page, 'quarkus-cli-rest');
-      await goToStep(traffic, page, 'framework');
-      await act(traffic, () => choice(page, 'framework', 'micronaut').check());
-      await stackIs(page, 'micronaut-cli-rest');
-
       await goToStep(traffic, page, 'language');
-      await act(traffic, () => choice(page, 'language', 'kotlin@jvm').check());
-      await stackIs(page, 'micronaut-cli-rest-kotlin');
+      await act(traffic, () => choice(page, 'language', 'go').check());
+      await stackIs(page, 'go-cli-http');
 
-      await goToStep(traffic, page, 'framework');
-      expect(await picked(page, 'framework', 'micronaut')).toBe(true);
       await goToStep(traffic, page, 'entrypoints');
       expect(await adapter(page, 'cli').isChecked()).toBe(true);
       expect(await adapter(page, 'server-http').isChecked()).toBe(true);
@@ -264,17 +239,14 @@ describe.skipIf(skipE2E() || browserBinary === null)('keel ui — the guided ste
       expect(await valueOf(page, 'moduleLayout')).toBe('modulith');
       expect(await page.locator('[data-role="preset-notice"]').textContent()).toBe('');
 
-      // No front end is written in Kotlin: the shape move lands on the
+      // No front end is written in Java: the shape move lands on the
       // browser's one preset, and the line under the preset says both
       // that and which dial it has no room for.
-      await goToStep(traffic, page, 'language');
-      await act(traffic, () => choice(page, 'language', 'kotlin@jvm').check());
-      await stackIs(page, 'quarkus-cli-rest-kotlin');
       await goToStep(traffic, page, 'shape');
       await act(traffic, () => choice(page, 'shape', 'frontend').check());
       await stackIs(page, 'web-components');
       expect(await page.locator('[data-role="preset-notice"]').textContent()).toBe(
-        'Kotlin has no frontend preset, so the language is now TypeScript (browser). ' +
+        'Java has no frontend preset, so the language is now TypeScript (browser). ' +
           'Moving to web-components did not keep build system maven.',
       );
 
@@ -290,12 +262,12 @@ describe.skipIf(skipE2E() || browserBinary === null)('keel ui — the guided ste
     'composes both entrypoints into one preset, never a two-service product',
     async () => {
       await goToStep(traffic, page, 'language');
-      await act(traffic, () => choice(page, 'language', 'kotlin@jvm').check());
-      await stackIs(page, 'quarkus-cli-kotlin');
+      await act(traffic, () => choice(page, 'language', 'go').check());
+      await stackIs(page, 'go-cli');
 
       await goToStep(traffic, page, 'entrypoints');
       await act(traffic, () => adapter(page, 'server-http').click());
-      await stackIs(page, 'quarkus-cli-rest-kotlin');
+      await stackIs(page, 'go-cli-http');
 
       expect(await adapter(page, 'cli').isChecked()).toBe(true);
       expect(await adapter(page, 'server-http').isChecked()).toBe(true);
@@ -326,18 +298,18 @@ describe.skipIf(skipE2E() || browserBinary === null)('keel ui — the guided ste
       );
       expect(await badge('shape', 'backend').count()).toBe(0);
 
-      // On Kotlin, ticking HTTP lands on quarkus-cli-rest-kotlin, which
-      // its basic suite builds on Maven, not on Gradle, its default.
+      // On TypeScript, ticking HTTP lands on ts-cli-http, which its
+      // basic suite builds on pnpm, not on npm, its default.
       await goToStep(traffic, page, 'language');
-      await act(traffic, () => choice(page, 'language', 'kotlin@jvm').check());
-      await stackIs(page, 'quarkus-cli-kotlin');
+      await act(traffic, () => choice(page, 'language', 'typescript@node').check());
+      await stackIs(page, 'ts-cli');
       await goToStep(traffic, page, 'entrypoints');
       expect(await badge('entrypoints', 'server-http').textContent()).toBe('best-effort');
       expect(await badge('entrypoints', 'cli').count()).toBe(0);
 
       // Ticked, both boxes stand for the preset the form is on.
       await act(traffic, () => adapter(page, 'server-http').click());
-      await stackIs(page, 'quarkus-cli-rest-kotlin');
+      await stackIs(page, 'ts-cli-http');
       expect(await badge('entrypoints', 'cli').textContent()).toBe('best-effort');
       expect(await badge('entrypoints', 'server-http').textContent()).toBe('best-effort');
 
@@ -346,10 +318,10 @@ describe.skipIf(skipE2E() || browserBinary === null)('keel ui — the guided ste
       // TypeScript cards, on fullstack-go and fullstack-ts, do not.
       await goToStep(traffic, page, 'shape');
       await act(traffic, () => choice(page, 'shape', 'fullstack').check());
-      await stackIs(page, 'fullstack-cli-kotlin');
+      await stackIs(page, 'fullstack-ts-cli');
       await goToStep(traffic, page, 'entrypoints');
       await act(traffic, () => choice(page, 'entrypoints', 'server-http,spa').check());
-      await stackIs(page, 'fullstack-kotlin');
+      await stackIs(page, 'fullstack-ts');
       await goToStep(traffic, page, 'language');
       expect(await badge('language', 'java@jvm').textContent()).toBe('best-effort');
       expect(await badge('language', 'typescript@node').count()).toBe(0);
@@ -379,25 +351,6 @@ describe.skipIf(skipE2E() || browserBinary === null)('keel ui — the guided ste
   );
 
   it(
-    'drops the framework step for a language that has no frameworks',
-    async () => {
-      await goToStep(traffic, page, 'language');
-      await act(traffic, () => choice(page, 'language', 'go').check());
-      await stackIs(page, 'go-cli');
-
-      // Go answers the framework question by existing, so the step is
-      // gone rather than showing one disabled option — and the rail is
-      // one shorter for it.
-      expect(await hasStep(page, 'framework')).toBe(false);
-      expect(await hasStep(page, 'entrypoints')).toBe(true);
-      await goToStep(traffic, page, 'entrypoints');
-      expect(await adapter(page, 'cli').isChecked()).toBe(true);
-      expect(await adapter(page, 'server-http').count()).toBe(1);
-    },
-    E2E_TIMEOUT_MS,
-  );
-
-  it(
     'asks a frontend nothing past the shape, there being one preset under it',
     async () => {
       await goToStep(traffic, page, 'shape');
@@ -420,13 +373,13 @@ describe.skipIf(skipE2E() || browserBinary === null)('keel ui — the guided ste
   it(
     'moves back onto the nearest surviving step when one vanishes underneath',
     async () => {
-      // Standing on Framework and picking a language that has none is
-      // a step back to Language, not a trip to the start.
-      await goToStep(traffic, page, 'framework');
+      // Standing on Language and picking, by id, a preset whose shape
+      // asks for none is a step back to the shape, not a trip to the
+      // start.
       await goToStep(traffic, page, 'language');
-      await act(traffic, () => choice(page, 'language', 'rust').check());
-      await stackIs(page, 'rust-cli');
-      expect(await page.locator('[data-role="step-title"]').textContent()).toBe('Language');
+      await act(traffic, () => control(page, 'stack').selectOption('web-components'));
+      await stackIs(page, 'web-components');
+      expect(await page.locator('[data-role="step-title"]').textContent()).toBe('What to build');
     },
     E2E_TIMEOUT_MS,
   );

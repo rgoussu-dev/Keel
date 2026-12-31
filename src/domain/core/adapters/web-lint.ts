@@ -4,7 +4,7 @@
  * The one family with **no** zero-dependency subset of this
  * vertical's scope. TypeScript has no wildcard-import syntax to
  * forbid (`import * as ns` is a namespace import, not the
- * bring-everything-into-scope kind Java/Kotlin/Rust have), which
+ * bring-everything-into-scope kind Java has), which
  * removes one leg outright — but naming case and doc comments on
  * exported API both need a rule engine; `tsc` alone checks neither.
  * Checkstyle, detekt and golangci-lint are staged as a
@@ -21,8 +21,8 @@
  * `@typescript-eslint/naming-convention` and `jsdoc/require-jsdoc`
  * both fire on a violating file and both exit clean on a compliant
  * one. `naming-convention` is deliberately unrestricted to exported
- * symbols — it applies repo-wide, the same reach Java/Kotlin/Rust's
- * naming rules have via the compiler — while `require-jsdoc` is
+ * symbols — it applies repo-wide, as naming rules do for the
+ * other families — while `require-jsdoc` is
  * `publicOnly: true`, matching the binding spec's "public API only"
  * comments policy (`assets/project/AGENTS.md` §8).
  *

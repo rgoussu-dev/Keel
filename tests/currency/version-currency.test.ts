@@ -18,7 +18,7 @@
  *
  * Comparison policy is per check type: `exact` feeds compare outright,
  * `major` feeds compare majors (image tags, action refs), range pins
- * (npm carets, Cargo requirements) drift only when the latest stable
+ * (npm carets) drift only when the latest stable
  * escapes the range — a caret that still covers the latest needs no
  * bump.
  */
@@ -82,7 +82,7 @@ const major = (version: string): number => {
 };
 
 /**
- * Caret compatibility, npm and Cargo alike: the latest is covered when
+ * npm's caret compatibility: the latest is covered when
  * it agrees with the requirement up to its leftmost nonzero component
  * and is not older than it.
  */
@@ -166,13 +166,6 @@ const latestFor = (check: Exclude<PinCheck, { type: 'none' }>): Promise<string> 
         )) as { 'dist-tags': { latest: string } };
         return packument['dist-tags'].latest;
       });
-    case 'crate':
-      return memoized(`crate:${check.crate}`, async () => {
-        const info = (await fetchJson(`https://crates.io/api/v1/crates/${check.crate}`, {
-          'user-agent': 'keel-version-currency (https://github.com/rgoussu-dev/keel)',
-        })) as { crate: { max_stable_version: string } };
-        return info.crate.max_stable_version;
-      });
     case 'node-lts':
       return memoized('node-lts', async () => {
         const releases = (await fetchJson('https://nodejs.org/dist/index.json')) as {
@@ -233,7 +226,6 @@ const current = (pin: Pin, latest: string): boolean => {
         ? major(latest) === major(pin.value)
         : compareVersions(latest, pin.value) === 0;
     case 'npm':
-    case 'crate':
       return rangeSatisfies(latest, pin.value);
     case 'node-lts':
     case 'jdk-lts':

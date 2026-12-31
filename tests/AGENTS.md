@@ -196,8 +196,7 @@ suites, split so vitest runs them in parallel:
   relative directory inside the root, not the root itself, and each
   step after it, split on `&&` with any leading `VAR=value` dropped,
   names what its runner needs there — a Gradle project, a Maven
-  module, a Go package, an npm script, a Cargo manifest, a single
-  Cargo binary, built by a debug `cargo build` earlier on the line. A runner
+  module, a Go package, an npm script. A runner
   it does not know, an HTML entity, or a character no plain run line
   holds fails the line: `;`, `|`, `&` but in `&&`, a backtick, `$(`,
   `<`, `>`, a quote, a backslash. A polyrepo root has no
@@ -232,12 +231,12 @@ suites, split so vitest runs them in parallel:
   over the monitoring stack answered away from its default). Each
   twin, scaffolded once for every cell that grows into it, is held to
   I11 as well, its whole re-render staging nothing (`fixed:` and the
-  twin's command lines: 160 twins, 64 with a module history, whose
+  twin's command lines, those with a module history included, whose
   contexts' wiring the re-render replays): I10 makes each grown
-  project its twin's bytes, so the twin carries the grown cell. All 192
-  grow, and all 128 with a history: epic R's R.3 lifted
+  project its twin's bytes, so the twin carries the grown cell. All
+  grow, those with a history included: epic R's R.3 lifted
   `keel.contexts-need-rewiring` family by family (Go's with R.3a,
-  Rust's with R.3b, TypeScript's with R.3c, the JVM's with R.3d), so
+  TypeScript's with R.3c, the JVM's with R.3d), so
   the axis reads no refused cell on keel's presets now, though it
   still reads the growth golden for any.
 
@@ -337,11 +336,10 @@ again with the agent harness left out wherever that is allowed.
   to a preview, which must be Ok, and to a dry-run install, which must
   stage the same changes (I1, I2, I9). It is also named backwards, in
   every order for up to three extras, and in every order its boxes can
-  be ticked in for up to three boxes (I8). It is four of the six
-  files: one per JVM framework, and one for every other family, since a file runs in one worker and the
-  products' sets are most of the lane: `extras.quarkus.test.ts`,
-  `extras.spring.test.ts` and `extras.micronaut.test.ts` each take one
-  framework's presets and the products whose backend is one of them,
+  be ticked in for up to three boxes (I8). It is two files, since a
+  file runs in one worker and the products' sets are most of the lane:
+  `extras.quarkus.test.ts` takes Quarkus' presets and the products
+  whose backend is one of them,
   and `extras.test.ts` every preset whose family has no file. A
   preset's family is its `framework.` tag's word, else its `lang.`
   tag's, and a product's is its backend's (`sweepFamilyOf`). Each file
@@ -377,7 +375,7 @@ end of the preset — all but the blank preview a product's repository
 layouts are read from, which the composite grid holds in `verify`.
 `KEEL_SWEEP_STACKS=go-http,ts-cli` narrows a run, and a run that
 includes `extras.test.ts`, `arrival` or `choices` fails on an id the
-catalog lacks. A family file such as `extras.spring.test.ts` run alone
+catalog lacks. A family file such as `extras.quarkus.test.ts` run alone
 does not check the filter: narrowed to none of its family, it passes
 having swept nothing. What a full run
 costs, and how to read one, is in `docs/development.md` → The
@@ -420,8 +418,8 @@ the install through preview.
 
 **The shared-file byte golden.** `domain/core/shared-files.golden.json`
 records the sha256 of each file more than one adapter writes into —
-the root `README.md`, `settings.gradle.kts`, `pom.xml`, `package.json`,
-`Cargo.toml` and `.devcontainer/devcontainer.json` — on every
+the root `README.md`, `settings.gradle.kts`, `pom.xml`, `package.json`
+and `.devcontainer/devcontainer.json` — on every
 single-service preset, every dial setting `keel.dials` offers it
 (`support/dial-walk.ts`), and three extras sets: none, the whole menu,
 and `dev-env` alone where it is an extra. On each preset's opening
@@ -446,20 +444,17 @@ the rule and an append write the same bytes, so it cannot see a writer
 that stopped going through the rule; `domain/core/rank-arrival.test.ts`
 holds each README writer, and the JVM and TypeScript build-file lists,
 where they differ — a section a later `keel add` brings, or an entry
-`--reapply` puts back, against one run. Two writers no later run
-reaches before epic R's growth are held by their own suites: the
-basic Rust crate's CLI `[[bin]]`, in a `Cargo.toml` a reapply writes
-afresh (`domain/core/adapters/rust-cli-bootstrap.test.ts`), and the
+`--reapply` puts back, against one run. One writer no later run
+reaches before epic R's growth is held by its own suite: the
 dev container's attach on an HTTP project, which every preset
 installs with its dev environment
 (`domain/core/verticals/dev-container.test.ts`).
-On a Rust modulith it records each assembly's `Cargo.toml` and
-`src/main.rs` too, on a TypeScript project each assembly's
-`package.json` and `src/main.ts`, and on a JVM modulith each
+On a TypeScript project it records each assembly's
+`package.json` and `src/main.ts` too, and on a JVM modulith each
 assembly's build file, composition root and boot class (and the basic
 CLI assembly's build file, at the same path), which the bootstrap and
 the peer's and each context's wiring write into, observability too on
-Rust and TypeScript: R.3b, R.3c and R.3d split that wiring per
+TypeScript: R.3c and R.3d split that wiring per
 entrypoint, and those entries were recorded on the code before each,
 so they hold R.3 as the root files hold R.1 — the order of the
 wiring's lines included, which I10 cannot see, since it compares a
@@ -505,7 +500,7 @@ that renders otherwise must be one growth re-renders or one whose
 context it refuses — and each refusal and re-render must rest on such
 an adapter. Today those are exactly the family kits: every back-end
 family's peer-context and context adapters are split into a shell and
-one wiring adapter per entrypoint (Go's with R.3a, Rust's with R.3b,
+one wiring adapter per entrypoint (Go's with R.3a,
 TypeScript's with R.3c, the JVM's with R.3d), so none renders
 otherwise and growth refuses no context of keel's. Both run their
 scaffolds in a `beforeAll`, so mutation testing leaves them out;
@@ -560,7 +555,7 @@ the converge golden (below) enumerates the same cells:
 Cells come from `keel.catalog`, `keel.dials` and `keel.project-status`
 (and a preview's questions and proposals), never from a hand list, but
 for the one family named for what it pins: Q3.4's finding 2, on
-`quarkus-cli-rest` and its Kotlin twin under Gradle —
+`quarkus-cli-rest` under Gradle —
 `keel new --with distribution`, then `keel add containerization`,
 which proposes the refresh, and
 `keel add containerization --refresh distribution`, which takes it;

@@ -2,12 +2,10 @@
  * `code-style/jvm-lint` adapter — the JVM family's `linter` dimension,
  * in name only.
  *
- * The free-tier check this vertical adds for Java and Kotlin —
+ * The free-tier check this vertical adds for Java —
  * forbidding wildcard imports — already lives in `jvm-format.ts`'s
- * Spotless block, both for Kotlin (`ktlint`'s default ruleset ships
- * `standard:no-wildcard-imports`, true since #103, no change needed)
- * and for Java (`forbidWildcardImports()`, added alongside it). See
- * that module's docs for why: Spotless allows one `java`/`kotlin`
+ * Spotless block (`forbidWildcardImports()`). See
+ * that module's docs for why: Spotless allows one `java`
  * block per project, so a second lint-only block is not an option, and
  * folding the check into the existing one means it rides the build
  * `jvm-format` already patches at zero marginal cost — no second

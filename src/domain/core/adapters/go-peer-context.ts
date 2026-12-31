@@ -12,22 +12,18 @@
  * `modules/guestbook/infra/` whose import block names greeting's seam
  * and nothing else of greeting's.
  *
- * **What the gateway proves in Go is not what it proves in Rust.**
- * There the claim is "the consumer depends only on the seam crate",
- * held by the crate graph. Go has no such lever: `internal/` is
+ * **What the gateway proves in Go is not what it proves on the JVM.**
+ * There the claim is "the consumer depends only on the seam module",
+ * held by the build graph. Go has no such lever: `internal/` is
  * scoped to the project root, so every package under it may import
  * every other and no declaration narrows that. What Go enforces is
  * *placement* — greeting's domain sits behind
  * `modules/greeting/internal/`, so the gateway naming a greeting
- * domain type does not compile at all. On that one point Go's wall is
- * stronger than Rust's, where a domain type can still *flow* across
- * the seam because inference supplies the name the consumer cannot
- * write. Here there is nothing to flow: the package is unreachable.
+ * domain type does not compile at all: the package is unreachable.
  *
  * **Binding is Go's other difference, and it removes a patch rather
- * than adding one.** Rust's peer-context wiring adapters patch
- * `mod guestbook;` into each assembly root and the JVM family tells
- * its container to scan the new package, because both languages can
+ * than adding one.** The JVM family tells its container to scan the
+ * new package and TypeScript's assembly imports it, because both can
  * emit a context that compiles and is wired into nothing. A file in a
  * `cmd/` directory joins that directory's package by existing, so
  * there is no declaration to forget and these adapters emit **no
@@ -47,7 +43,7 @@
  * wires it into the new assembly by installing the one that newly
  * matches (roadmap R.3a).
  *
- * Five packages, one more than the Rust peer's four: the context's
+ * Five packages: the context's
  * contract face and core, its facade, the gateway under `infra/`, and
  * a `userside/signing` driving adapter. That last one is not padding.
  * A `cmd/` main cannot name `domain.SignCommand` — the context's

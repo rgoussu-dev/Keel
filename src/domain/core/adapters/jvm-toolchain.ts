@@ -1,6 +1,6 @@
 /**
  * `toolchain/jvm-toolchain` adapter — the declared toolchain needs
- * for all twelve JVM stacks: the JDK the scaffold targets, plus the
+ * for all JVM stacks: the JDK the scaffold targets, plus the
  * build system the manifest's `pkg.*` tag names. Only the tagged
  * build system is a need — the other one is not installed, so it is
  * not required. Versions and shape come from the shared machinery in

@@ -6,7 +6,7 @@
  * context names, the selectable options — is language-neutral and
  * lives in [`module-layout.ts`](./module-layout.ts). This file is one
  * of its per-language resolvers, and the first: `jvmLayout` maps a
- * manifest's tags to the twelve JVM stacks' module paths, package
+ * manifest's tags to the JVM stacks' module paths, package
  * segments, Gradle project paths and Maven artifact ids.
  *
  * Under **`basic`** that is one `domain/` (kernel + contract + core)

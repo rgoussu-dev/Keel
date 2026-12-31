@@ -3,10 +3,10 @@
  * framework → user-side adapters**, resolving to a stack id the
  * ordinary `--stack` path already knows how to install.
  *
- * The 46-entry stack list is a fine reference and a poor menu. A
- * newcomer knows they want "a backend, in Kotlin, on Spring, with a
+ * The 16-entry stack list is a fine reference and a poor menu. A
+ * newcomer knows they want "a backend, in Java, on Quarkus, with a
  * CLI and an HTTP endpoint" long before they know that spelling is
- * `spring-cli-rest-kotlin`. This module turns the catalog inside out
+ * `quarkus-cli-rest`. This module turns the catalog inside out
  * so those four facts can be asked one at a time, widest first.
  *
  * **Derived, never composed.** Every node here comes from reading the
@@ -33,7 +33,7 @@
  *   which is the honest place for that distinction to land.
  * - _Framework_ is the `framework.*` tag, or none. Asked only where
  *   the chosen shape and language leave more than one open, which
- *   today means the JVM's Quarkus/Spring/Micronaut and nothing else.
+ *   today none of keel's own does and a plugin's may.
  * - _User-side adapters_ are the `arch.*` tags naming an entrypoint,
  *   registered in {@link ENTRYPOINTS}. This is the multi-select step,
  *   and picking more than one resolves to the **composed** stack —
@@ -197,9 +197,7 @@ export const SHAPES: readonly ShapeRecord[] = [
  */
 const LANGUAGE_LABELS: Readonly<Record<string, string>> = {
   'java@jvm': 'Java',
-  'kotlin@jvm': 'Kotlin',
   go: 'Go',
-  rust: 'Rust',
   'typescript@node': 'TypeScript (Node)',
   'typescript@browser': 'TypeScript (browser)',
 };
@@ -213,8 +211,6 @@ const LANGUAGE_LABELS: Readonly<Record<string, string>> = {
  */
 const FRAMEWORK_LABELS: Readonly<Record<string, string>> = {
   quarkus: 'Quarkus',
-  spring: 'Spring',
-  micronaut: 'Micronaut',
   'web-components': 'Web Components',
 };
 
@@ -526,7 +522,7 @@ export function languageLabel(language: string): string {
 
 /**
  * The runtime half of a language node key — `jvm` of `java@jvm` — or
- * null for a language that names none, Go and Rust compiling to a
+ * null for a language that names none, Go compiling to a
  * native binary. The inverse of how {@link WizardPath.language} is
  * spelled, kept beside it so the key's format stays this module's.
  */

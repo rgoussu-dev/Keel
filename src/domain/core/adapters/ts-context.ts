@@ -6,8 +6,8 @@
  *
  * **One workspace package, plus a `./service` export the peer context
  * has not got.** `tsLayout` rules that a bounded context is a single
- * package, so an added one costs one manifest and one `exports` map
- * against Rust's four crates. The entry that is new here is
+ * package, so an added one costs one manifest and one `exports`
+ * map. The entry that is new here is
  * `./service`: the `--with-peer-context` context publishes none —
  * nothing consumes it — and an added context always does, so
  * `keel add module <other> --consumes <name>` has an entry point to
@@ -54,8 +54,8 @@
  * publishes `<name>For(subject)`, so a gateway computes the call from
  * the name; the skeleton predates the convention with an agent verb no
  * rule derives. Hence {@link TS_SKELETON_SEAM_METHOD}, one constant
- * rather than a table. Rust and Go need no equivalent — their
- * skeleton seams are already the shape an added context follows.
+ * rather than a table. Go needs no equivalent — its
+ * skeleton seam is already the shape an added context follows.
  *
  * **It also installs.** A workspace package the root manifest now
  * lists but the store has never seen is not resolvable — nothing

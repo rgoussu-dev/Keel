@@ -40,18 +40,18 @@ describe('IDENTITY_BOOTSTRAPS', () => {
 });
 
 describe('bootstrapAnswers', () => {
-  const spring = ['framework.spring', 'arch.server-http', 'lang.java', 'runtime.jvm'];
+  const rest = ['framework.quarkus', 'arch.server-http', 'lang.java', 'runtime.jvm'];
 
   it('reads the bootstrap the tags say ran, whatever else the manifest records', () => {
-    const recorded = manifest(spring, {
+    const recorded = manifest(rest, {
       'walking-skeleton/quarkus-cli-bootstrap': { basePackage: 'org.foreign' },
-      'walking-skeleton/spring-rest-bootstrap': { basePackage: 'org.own' },
+      'walking-skeleton/quarkus-rest-bootstrap': { basePackage: 'org.own' },
     });
     expect(bootstrapAnswers(recorded, IDENTITY_BOOTSTRAPS)).toEqual({ basePackage: 'org.own' });
   });
 
   it('reads nothing where the bootstrap that ran has not answered yet', () => {
-    const recorded = manifest(spring, {
+    const recorded = manifest(rest, {
       'walking-skeleton/quarkus-cli-bootstrap': { basePackage: 'org.foreign' },
     });
     expect(bootstrapAnswers(recorded, IDENTITY_BOOTSTRAPS)).toBeUndefined();

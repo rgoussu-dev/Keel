@@ -10,10 +10,10 @@
  * understand — and names the manager's own idempotent invocations.
  * keel never owns downloads, checksums, or platform matrices.
  *
- * Seven records today. Two are universal — mise (`mise.ts`, the
- * default) and asdf (`asdf.ts`) — and five are ecosystem-shaped: nvm
+ * Six records today. Two are universal — mise (`mise.ts`, the
+ * default) and asdf (`asdf.ts`) — and four are ecosystem-shaped: nvm
  * (`nvm.ts`) and corepack (`corepack.ts`) for Node, sdkman
- * (`sdkman.ts`) for the JVM, rustup (`rustup.ts`) for Rust, and
+ * (`sdkman.ts`) for the JVM, and
  * go-native (`go-native.ts`), the "no manager needed" answer whose
  * declaration is `go.mod`'s own `toolchain` directive. Which of them
  * — alone or in a curated combination — is offered for a given
@@ -55,8 +55,7 @@ export type ConfigReader = (path: string) => string | undefined;
  * its native file demands.
  *
  * Optional, and most records have none: mise's resolver takes a
- * prefix natively, rustup's `stable` is a channel rather than a
- * version, and nvm, corepack and go-native are handed something
+ * prefix natively, and nvm, corepack and go-native are handed something
  * concrete (or a floor) by the block. Two records do need one, and
  * for the same reason — their native file is documented as naming an
  * exact version, while the block pins a *major* for the JDK and for

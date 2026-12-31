@@ -24,7 +24,6 @@
 
 import { goPipelineAdapter } from '../adapters/go-pipeline.js';
 import { jvmPipelineAdapter } from '../adapters/jvm-pipeline.js';
-import { rustPipelineAdapter } from '../adapters/rust-pipeline.js';
 import { tsPipelineAdapter } from '../adapters/ts-pipeline.js';
 import { CI_PROVIDER_TAGS } from '../adapters/ci-pipeline.js';
 import type { Vertical } from '../../contract/composition.js';
@@ -44,5 +43,5 @@ export const ciVertical: Vertical = {
     because:
       'its pipeline is read only at the repository root, which in a monorepo is the product root — per-service pipelines need the polyrepo layout',
   },
-  adapters: [jvmPipelineAdapter, goPipelineAdapter, rustPipelineAdapter, tsPipelineAdapter],
+  adapters: [jvmPipelineAdapter, goPipelineAdapter, tsPipelineAdapter],
 };

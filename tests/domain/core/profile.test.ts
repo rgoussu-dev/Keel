@@ -30,7 +30,7 @@ const fact = (profile: ReturnType<typeof projectProfile>, label: string): string
 
 describe('projectProfile', () => {
   it('reads every single preset back as itself, on every setting of its dials', () => {
-    expect(singles.length).toBeGreaterThan(20);
+    expect(singles.length).toBeGreaterThan(9);
     for (const stack of singles) {
       for (const build of stack.buildSystems ?? [null]) {
         for (const layout of stack.moduleLayouts ?? [null]) {

@@ -94,76 +94,12 @@
       }
     },
     {
-      "id": "quarkus-{entrypoints}-kotlin",
-      "words": { "http": "rest" },
-      "tags": ["lang.kotlin", "runtime.jvm", "framework.quarkus"],
-      "buildSystems": ["gradle", "maven"],
-      "cells": {
-        "cli": "Quarkus 3 CLI (Kotlin, JVM 25), hexagonal layout; Gradle or Maven.",
-        "http": "Quarkus 3 REST service (Kotlin, JVM 25), hexagonal layout; Gradle or Maven.",
-        "cli+http": "Quarkus 3 CLI + REST service (Kotlin, JVM 25), one hexagon with both entrypoints; Gradle or Maven; basic or modulith layout."
-      }
-    },
-    {
-      "id": "spring-{entrypoints}",
-      "words": { "http": "rest" },
-      "tags": ["lang.java", "runtime.jvm", "framework.spring"],
-      "buildSystems": ["gradle", "maven"],
-      "cells": {
-        "cli": "Spring Boot 4 CLI (Java 25, picocli), hexagonal layout; Gradle or Maven.",
-        "http": "Spring Boot 4 REST service (Java 25), hexagonal layout; Gradle or Maven.",
-        "cli+http": "Spring Boot 4 CLI + REST service (Java 25), one hexagon with both entrypoints; Gradle or Maven; basic or modulith layout."
-      }
-    },
-    {
-      "id": "spring-{entrypoints}-kotlin",
-      "words": { "http": "rest" },
-      "tags": ["lang.kotlin", "runtime.jvm", "framework.spring"],
-      "buildSystems": ["gradle", "maven"],
-      "cells": {
-        "cli": "Spring Boot 4 CLI (Kotlin, JVM 25, picocli), hexagonal layout; Gradle or Maven.",
-        "http": "Spring Boot 4 REST service (Kotlin, JVM 25), hexagonal layout; Gradle or Maven.",
-        "cli+http": "Spring Boot 4 CLI + REST service (Kotlin, JVM 25), one hexagon with both entrypoints; Gradle or Maven; basic or modulith layout."
-      }
-    },
-    {
-      "id": "micronaut-{entrypoints}",
-      "words": { "http": "rest" },
-      "tags": ["lang.java", "runtime.jvm", "framework.micronaut"],
-      "buildSystems": ["gradle", "maven"],
-      "cells": {
-        "cli": "Micronaut 4 CLI (Java 25, picocli), hexagonal layout; Gradle or Maven.",
-        "http": "Micronaut 4 REST service (Java 25), hexagonal layout; Gradle or Maven.",
-        "cli+http": "Micronaut 4 CLI + REST service (Java 25), one hexagon with both entrypoints; Gradle or Maven; basic or modulith layout."
-      }
-    },
-    {
-      "id": "micronaut-{entrypoints}-kotlin",
-      "words": { "http": "rest" },
-      "tags": ["lang.kotlin", "runtime.jvm", "framework.micronaut"],
-      "buildSystems": ["gradle", "maven"],
-      "cells": {
-        "cli": "Micronaut 4 CLI (Kotlin, JVM 25, picocli), hexagonal layout; Gradle or Maven.",
-        "http": "Micronaut 4 REST service (Kotlin, JVM 25), hexagonal layout; Gradle or Maven.",
-        "cli+http": "Micronaut 4 CLI + REST service (Kotlin, JVM 25), one hexagon with both entrypoints; Gradle or Maven; basic or modulith layout."
-      }
-    },
-    {
       "id": "go-{entrypoints}",
       "tags": ["lang.go", "pkg.go-modules"],
       "cells": {
         "cli": "Go CLI on the stdlib, hexagonal layout, no mediator object.",
         "http": "Go HTTP service on stdlib net/http, hexagonal layout, no mediator object.",
         "cli+http": "Go CLI + HTTP service on the stdlib, one shared module with both entrypoints, hexagonal layout, no mediator object."
-      }
-    },
-    {
-      "id": "rust-{entrypoints}",
-      "tags": ["lang.rust", "pkg.cargo"],
-      "cells": {
-        "cli": "Rust CLI on the stdlib, hexagonal layout, no mediator object.",
-        "http": "Rust HTTP service on axum + tokio, hexagonal layout, no mediator object.",
-        "cli+http": "Rust CLI + HTTP service on axum + tokio, one shared package with both entrypoints, hexagonal layout, no mediator object."
       }
     },
     {
@@ -196,23 +132,11 @@
           "path": "backend",
           "stacks": [
             "quarkus-rest",
-            "spring-rest",
-            "micronaut-rest",
             "go-http",
             "ts-http",
-            "rust-http",
-            "quarkus-rest-kotlin",
             "quarkus-cli-rest",
-            "quarkus-cli-rest-kotlin",
-            "spring-rest-kotlin",
-            "spring-cli-rest",
-            "spring-cli-rest-kotlin",
-            "micronaut-rest-kotlin",
-            "micronaut-cli-rest",
-            "micronaut-cli-rest-kotlin",
             "go-cli-http",
-            "ts-cli-http",
-            "rust-cli-http"
+            "ts-cli-http"
           ],
           "extraVerticals": ["gateway"]
         },

@@ -38,8 +38,6 @@ const CELLS = [
   { stack: 'quarkus-rest', layout: 'modulith' },
   { stack: 'go-http', layout: 'basic' },
   { stack: 'go-http', layout: 'modulith' },
-  { stack: 'rust-http', layout: 'basic' },
-  { stack: 'rust-http', layout: 'modulith' },
   { stack: 'ts-http', layout: 'basic' },
   { stack: 'ts-http', layout: 'modulith' },
   { stack: 'web-components', layout: 'basic' },

@@ -16,11 +16,11 @@
  * healthcheck.
  *
  * Served on the stacks whose emitted dev/test replay is
- * tool-agnostic — Go, Rust and TS apply `migrations/sql/*.sql`
+ * tool-agnostic — Go and TS apply `migrations/sql/*.sql`
  * directly in their contract tests. The JVM stacks replay through
  * their framework's Flyway integration, so the dial does not offer
  * `liquibase` there (the choice's predicate excludes `runtime.jvm`);
- * wiring quarkus/spring/micronaut Liquibase replay is a roadmap
+ * wiring Quarkus' Liquibase replay is a roadmap
  * item. When the dial picks Flyway this adapter contributes nothing.
  */
 

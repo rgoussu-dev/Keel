@@ -20,7 +20,7 @@
  *
  * **The cut rides POSIX `sh`, not keel and not Node.** keel's own cut
  * is `scripts/cut-changelog.mjs`, which is fine for a Node
- * repository; a scaffolded Go, Rust or JVM project has no Node, and
+ * repository; a scaffolded Go or JVM project has no Node, and
  * cutting a release is the one moment you least want a missing
  * runtime. `npx @rgoussu.dev/keel` would have the same problem and
  * add a network round trip to a release. So the scaffold carries its

@@ -81,7 +81,6 @@ attached definition as it is.
 | ------------ | --------------------------------- | ----------------- | ------------------------------------------------------------------------------------------------ |
 | `definition` | `dev-container/jvm-devcontainer`  | `runtime.jvm`     | the pinned JDK (Temurin) + the build system the manifest's `pkg.*` tag names (Gradle or Maven)   |
 | `definition` | `dev-container/go-devcontainer`   | `lang.go`         | the pinned Go minor — the same one `go.mod` directs                                              |
-| `definition` | `dev-container/rust-devcontainer` | `lang.rust`       | latest stable Rust (clippy, rustfmt)                                                             |
 | `definition` | `dev-container/node-devcontainer` | `lang.typescript` | the pinned Node major; `postCreateCommand` installs dependencies with the tagged package manager |
 
 ### Single-source versions
@@ -98,11 +97,6 @@ entry each tool's version comes from — the same entry the
 scaffolded project's dev container and its recorded needs disagree,
 so a dev container cannot provision a JDK the project does not
 declare.
-
-Rust is the one family whose feature is deliberately versionless: its
-pin is a major-only tag that tracks latest stable by construction, so
-every Rust surface takes the current stable rather than naming a
-version.
 
 ## Prerequisites
 

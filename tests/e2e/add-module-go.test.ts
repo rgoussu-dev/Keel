@@ -23,7 +23,7 @@
  * is on every one of them.
  *
  * The negative is `modulith-go-peer-context`'s, re-aimed at an added
- * context: Go's wall is stronger than Rust's, because the consumed
+ * context: Go's wall is the strongest keel emits: the consumed
  * domain sits behind `internal/` and cannot be named at all.
  */
 

@@ -1,8 +1,5 @@
 /**
- * Shared machinery for the JVM persistence adapters.
- *
- * Every JVM persistence adapter — Quarkus, Spring, Micronaut, in
- * Java or Kotlin — layers the same slice onto the REST walking
+ * The JVM half of the persistence slice layered onto the REST walking
  * skeleton: the `UnitOfWork` and `GreetingLog` secondary ports in the
  * hexagon's contract face, the greeting-log handlers in its
  * implementation face (writes demarcated by the unit of work), the
@@ -10,12 +7,9 @@
  * engine via Testcontainers) and the canonical fakes beside it, and
  * the `POST|GET /greetings` pair on the REST channel.
  *
- * What varies per framework is the transactional adapter behind the
- * `UnitOfWork` port (JTA on Quarkus, `TransactionTemplate` on
- * Spring, Micronaut's transaction operations), the runtime
- * configuration dialect, and the composition-root wiring — each
- * framework adapter owns those. This module owns everything the
- * frameworks share: the language-keyed template trees under
+ * `quarkus-persistence.ts` owns what is Quarkus': the JTA adapter
+ * behind the `UnitOfWork` port and the runtime configuration dialect.
+ * This module owns the rest: the template trees under
  * `assets/composition/persistence/jvm-persistence/`, the
  * build-registration patches (module includes, assembly project
  * dependencies, domain-core test dependencies on the fakes), the
@@ -30,15 +24,10 @@
 
 import { jvmBuildSystem, type JvmBuildSystem } from './jvm-build-system.js';
 import type { JvmLayoutPaths } from './jvm-module-layout.js';
-import {
-  IMPORT_ANCHOR,
-  MEDIATOR_ANCHOR,
-  widenImportPackages,
-  widenKotlinMediator,
-} from './micronaut-root.js';
 import type { SqlEngineSpec } from './persistence-engine.js';
 import { placeReadmeSection } from '../rank.js';
 import { eolAware, eolOf, packageToPath, withEol } from '../util.js';
+import { QUARKUS_REST_BOOTSTRAP_ID } from './quarkus-rest-bootstrap.js';
 import { PathConflictError } from '../../contract/refusal.js';
 import type { Tag } from '../../contract/tags.js';
 import type {
@@ -47,12 +36,6 @@ import type {
   Ctx,
   ManifestV2,
 } from '../../contract/composition.js';
-
-/** JVM frameworks the persistence vertical ships adapters for. */
-export type JvmPersistenceFramework = 'quarkus' | 'spring' | 'micronaut';
-
-/** Languages the shared template trees exist in. */
-export type JvmPersistenceLanguage = 'java' | 'kotlin';
 
 const SHARED_TEMPLATE_ROOT = 'composition/persistence/jvm-persistence';
 
@@ -109,18 +92,15 @@ a Testcontainers ${engine.name}, and the REST test boots one too.
 `;
 
 /**
- * Reads the answers the matching REST bootstrap recorded at skeleton
+ * Reads the answers the REST bootstrap recorded at skeleton
  * time. Throws with the bootstrap's id when the walking skeleton has
  * not run.
  */
 export function jvmPersistenceBootstrapAnswers(
   manifest: ManifestV2,
   adapterId: string,
-  framework: JvmPersistenceFramework,
-  language: JvmPersistenceLanguage,
 ): { basePackage: string; projectName: string } {
-  const suffix = language === 'kotlin' ? '-rest-kotlin-bootstrap' : '-rest-bootstrap';
-  const bootstrapId = `walking-skeleton/${framework}${suffix}`;
+  const bootstrapId = QUARKUS_REST_BOOTSTRAP_ID;
   const answers = manifest.answers[bootstrapId];
   const basePackage = answers?.basePackage;
   const projectName = answers?.projectName;
@@ -133,21 +113,17 @@ export function jvmPersistenceBootstrapAnswers(
 }
 
 /**
- * Renders the language-keyed shared sources plus the matching
+ * Renders the shared sources plus the matching
  * build-system module files, both from the layout's tree.
  */
 export async function jvmSharedPersistenceFiles(
   ctx: Ctx,
-  language: JvmPersistenceLanguage,
   layout: JvmLayoutPaths,
   vars: Readonly<Record<string, string>>,
 ): Promise<ContributionFile[]> {
-  // The module build files are language-agnostic: the Kotlin roots
-  // apply the Kotlin plugin (Gradle) / source directories (Maven) to
-  // every subproject, so `java-library` modules compile Kotlin too.
   const suffix = layoutSuffix(layout);
   const [sources, build] = await Promise.all([
-    ctx.templates.render(`${SHARED_TEMPLATE_ROOT}/${language}${suffix}`, '', vars),
+    ctx.templates.render(`${SHARED_TEMPLATE_ROOT}/java${suffix}`, '', vars),
     ctx.templates.render(
       `${SHARED_TEMPLATE_ROOT}/build${suffix}/${jvmBuildSystem(ctx.manifest.tags)}`,
       '',
@@ -314,129 +290,9 @@ export function persistenceReadmePatch(
   };
 }
 
-/**
- * Names a new domain package in a Micronaut composition root's
- * `@Import` list.
- *
- * Quarkus and Spring need no patch at all: their handlers carry
- * `@DomainHandler` and their ports are already container beans, so
- * discovery picks the greeting-log slice up untouched. Micronaut
- * resolves DI at compile time and `@Import` does not scan
- * sub-packages, so each new core aggregate package must be named —
- * the one framework where a vertical still edits the composition
- * root.
- *
- * The walking skeleton's single string becomes a one-line pair, as it
- * always has. A list that has grown since — the peer context's, or one
- * `keel add module` re-emitted — is read as it is and widened
- * (`micronaut-root.ts`), so the greeting log joins every package
- * already there. A root with no list it can read is refused as a file
- * in the way — `target`, and what it lacks — rather than left with a
- * silently unwired slice.
- */
-export function patchMicronautImportPackages(
-  adapterId: string,
-  basePackage: string,
-  layout: JvmLayoutPaths,
-  target: string,
-): (existing: string) => string {
-  const corePkg = `${basePackage}.${layout.domainCorePkg}`;
-  const anchor = `    packages = "${corePkg}.greet",`;
-  const wiring = `    packages = {"${corePkg}.greet", "${corePkg}.greetinglog"},`;
-  return eolAware((existing) => {
-    if (existing.includes(`${corePkg}.greetinglog`)) return existing;
-    if (existing.includes(anchor)) return existing.replace(anchor, wiring);
-    const widened = widenImportPackages(existing, `"${corePkg}.greetinglog"`);
-    if (widened === null) throw new PathConflictError(target, adapterId, IMPORT_ANCHOR);
-    return widened;
-  });
-}
-
-/**
- * Rewires the Micronaut Kotlin composition root: `mediator()` takes
- * the persistence ports as parameters and registers the greeting-log
- * handlers by hand.
- *
- * This is the only composition root still rewired. Micronaut Kotlin
- * cannot discover `@DomainHandler` — that would need its KSP
- * processor over the domain's implementation face — and the
- * `@Import` escape hatch its Java sibling uses is documented as
- * Java-only.
- *
- * The walking skeleton's one-liner is replaced as it always has been.
- * A mediator that has grown since — the peer context's, or one `keel
- * add module` re-emitted — is read as it is and widened
- * (`micronaut-root.ts`): the three ports join its parameters and the
- * two handlers its list, after everything already there. Either way
- * the imports land under the greeting handler's. A root lacking that
- * import or a mediator it can read is refused as a file in the way,
- * `target` and what it lacks; so is one whose mediator already gives
- * one of the ports' names to another parameter — a context named
- * `clock` — naming it. Either is refused rather than left with a slice
- * that is silently unwired or does not compile.
- */
-export function patchKotlinCompositionRoot(
-  adapterId: string,
-  basePackage: string,
-  layout: JvmLayoutPaths,
-  target: string,
-): (existing: string) => string {
-  const corePkg = `${basePackage}.${layout.domainCorePkg}`;
-  const contractPkg = `${basePackage}.${layout.domainContractPkg}`;
-  const importAnchor = `import ${corePkg}.greet.GreetHandler`;
-  const imports = `import ${corePkg}.greetinglog.ListGreetingsHandler
-import ${corePkg}.greetinglog.RecordGreetingHandler
-import ${contractPkg}.Clock
-import ${contractPkg}.UnitOfWork
-import ${contractPkg}.greetinglog.GreetingLog`;
-  const bodyAnchor = '    fun mediator(): Mediator = RegistryMediator(listOf(GreetHandler()))';
-  const bodyWiring = `    fun mediator(greetingLog: GreetingLog, clock: Clock, unitOfWork: UnitOfWork): Mediator =
-        RegistryMediator(
-            listOf(
-                GreetHandler(),
-                RecordGreetingHandler(greetingLog, clock, unitOfWork),
-                ListGreetingsHandler(greetingLog),
-            ),
-        )`;
-  return eolAware((existing) => {
-    if (existing.includes('RecordGreetingHandler')) return existing;
-    if (!existing.includes(importAnchor)) {
-      throw new PathConflictError(target, adapterId, `'${importAnchor}' line`);
-    }
-    const wired = existing.includes(bodyAnchor)
-      ? existing.replace(bodyAnchor, bodyWiring)
-      : widenKotlinMediator(
-          existing,
-          ['greetingLog: GreetingLog', 'clock: Clock', 'unitOfWork: UnitOfWork'],
-          [
-            'RecordGreetingHandler(greetingLog, clock, unitOfWork)',
-            'ListGreetingsHandler(greetingLog)',
-          ],
-        );
-    if (wired === null) throw new PathConflictError(target, adapterId, MEDIATOR_ANCHOR);
-    if (typeof wired !== 'string') {
-      throw new PathConflictError(target, adapterId, undefined, wired.taken);
-    }
-    return wired.replace(importAnchor, `${importAnchor}\n${imports}`);
-  });
-}
-
 /** True when the observability vertical is recorded on the manifest. */
 export function observabilityInstalled(manifest: ManifestV2): boolean {
   return manifest.verticals.some((v) => v.id === 'observability');
-}
-
-/**
- * The source root of the assembly's own composition-root package,
- * where each framework's persistence wiring and boot tests land.
- */
-export function assemblySourceRoot(
-  layout: JvmLayoutPaths,
-  language: JvmPersistenceLanguage,
-  basePackage: string,
-  scope: 'main' | 'test',
-): string {
-  return `${layout.restRuntime}/src/${scope}/${language}/${packageToPath(basePackage)}/${packageToPath(layout.restRuntimePkg)}`;
 }
 
 /** Template vars every JVM persistence tree renders with. */
@@ -466,7 +322,6 @@ export function jvmPersistenceVars(
     tcArtifact: engine.testcontainers.artifactId,
     dsClass: engine.testDataSource.className,
     dsFqcn: engine.testDataSource.fqcn,
-    dbFixture: engine.testFixtureClass,
     truncateGreetingSql: engine.sql.truncateGreeting,
     jdbcDriverGroupId: engine.jdbcDriver.groupId,
     jdbcDriverArtifactId: engine.jdbcDriver.artifactId,

@@ -55,7 +55,7 @@
  *      (`actionsOnly`), in its place in the run, so the grown project
  *      queues what its twin queues: the JVM's build wrapper and
  *      formatter (`gradle wrapper` and `spotlessApply`, or Maven's),
- *      `go mod tidy`, `pnpm install`, `cargo check`. No dev container
+ *      `go mod tidy`, `pnpm install`. No dev container
  *      is re-rendered: the dev environment's in-place upgrade writes
  *      the twin's definition on the grown tags. Then each context `keel
  *      add module` added is wired into the new assembly, in the order

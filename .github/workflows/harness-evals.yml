@@ -1,8 +1,8 @@
 # Harness evals, lane B — report-only, never a gate.
 #
 # The `mutation.yml` precedent, for the same reason and then some: a
-# task campaign spawns fifteen real agent sessions, each ending in a
-# real Gradle/cargo/npm build, and no fast gate absorbs that. There is
+# task campaign spawns twelve real agent sessions, each ending in a
+# real Gradle/Go/npm build, and no fast gate absorbs that. There is
 # also nothing to gate on — a harness delta is a finding to read, not
 # a threshold to fail, and a lane that could turn a PR red would end
 # up measured for its greenness rather than for what it says.
@@ -78,7 +78,7 @@ jobs:
       - name: Setup toolchain
         uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c # v4.3.0
         with:
-          install_args: node pnpm java gradle maven go rust
+          install_args: node pnpm java gradle maven go
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -103,7 +103,7 @@ jobs:
       - name: Setup toolchain
         uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c # v4.3.0
         with:
-          install_args: node pnpm java gradle maven go rust
+          install_args: node pnpm java gradle maven go
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile

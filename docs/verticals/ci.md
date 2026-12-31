@@ -63,12 +63,11 @@ One adapter per stack family covers the single `pipeline` dimension —
 the build-system choice is read from the manifest tags, never a
 second adapter:
 
-| Stacks                                | Adapter         | Pipeline                                                                                                     |
-| ------------------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------ |
-| all twelve JVM stacks                 | `jvm-pipeline`  | the pinned JDK (temurin) + the wrapper: `./gradlew build` or `./mvnw verify` per `pkg.*`                     |
-| `go-cli`, `go-http`                   | `go-pipeline`   | toolchain per `go.mod` on GitHub, the pinned Go image on GitLab; `go build ./...` + `go test ./...`          |
-| `rust-cli`, `rust-http`               | `rust-pipeline` | latest stable; `cargo build --workspace` + `cargo test --workspace`                                          |
-| `ts-cli`, `ts-http`, `web-components` | `ts-pipeline`   | the pinned Node major; `npm ci`/`pnpm install --frozen-lockfile`, typecheck, lint/build `--if-present`, test |
+| Stacks                                | Adapter        | Pipeline                                                                                                     |
+| ------------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------ |
+| all three Quarkus stacks              | `jvm-pipeline` | the pinned JDK (temurin) + the wrapper: `./gradlew build` or `./mvnw verify` per `pkg.*`                     |
+| `go-cli`, `go-http`                   | `go-pipeline`  | toolchain per `go.mod` on GitHub, the pinned Go image on GitLab; `go build ./...` + `go test ./...`          |
+| `ts-cli`, `ts-http`, `web-components` | `ts-pipeline`  | the pinned Node major; `npm ci`/`pnpm install --frozen-lockfile`, typecheck, lint/build `--if-present`, test |
 
 Both TypeScript installs run from the **committed lockfile**, so the
 pipeline fails loudly on dependency drift instead of resolving
@@ -90,9 +89,8 @@ edit moves all three, and `tests/toolchain-pins.test.ts` runs in
 `verify` and fails if a scaffolded project's pipeline and its
 recorded needs disagree.
 
-Three of the surfaces deliberately carry no version at all, and stay
-that way: GitHub's Go setup reads `go-version-file: go.mod`, the Rust
-workflow runs `rustup update stable`, and pnpm is corepack-provisioned
+Two of the surfaces deliberately carry no version at all, and stay
+that way: GitHub's Go setup reads `go-version-file: go.mod`, and pnpm is corepack-provisioned
 from the workspace's own `packageManager` field. The guard lists them
 as absences, so a template quietly growing a version of its own is as
 red as one stating the wrong one.
@@ -104,7 +102,7 @@ convergence is about the values, not the provisioning mechanism.
 ## Module layout
 
 Nothing moves with the layout: the JVM wrappers build every module
-from the root, `--workspace` spans the Rust crates, `go build ./...`
+from the root, `go build ./...`
 walks the tree, and the TypeScript root scripts already fan out
 across the workspace. One pipeline per provider serves `basic` and
 `modulith` unchanged.

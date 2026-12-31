@@ -15,8 +15,8 @@ mise install
 
 That is Node 22 and pnpm 10 for the package itself, plus what the e2e
 suites scaffold and build with: **JDK 25** (`temurin-25`, the spelling
-keel's own toolchain vertical emits), **Gradle 9.7.0**, Maven, Go and
-Rust. The JVM three are coupled and none of them is arbitrary — see
+keel's own toolchain vertical emits), **Gradle 9.7.0**, Maven and
+Go. The JVM three are coupled and none of them is arbitrary — see
 [End-to-end tests](#end-to-end-tests). The same file provisions every
 CI shard (`jdx/mise-action`, installing the subset the shard probes
 for) and a Claude Code web session, so a workstation, a runner and a
@@ -146,7 +146,7 @@ mkdir -p /tmp/keel-scratch && cd /tmp/keel-scratch
 ```
 
 Then prove the result on its own terms — the emitted project's own
-gates, per stack (`npm test`, `./gradlew build`, `cargo test`,
+gates, per stack (`npm test`, `./gradlew build`,
 `go test ./...`):
 
 ```sh
@@ -191,7 +191,7 @@ src/
                           # its origin), RegistryMediator
     toolchain/            # the provisioning bounded context (own
       contract/ core/     # hexagon): provider records (mise, asdf,
-                          # nvm, corepack, sdkman, rustup,
+                          # nvm, corepack, sdkman,
                           # go-native) + the manager dial that
                           # computes which cover a needs set whole +
                           # the keel toolchain install|check engine;
@@ -344,14 +344,9 @@ CI runs them too, in a second job — the `verify` matrix stays the fast
 gate. That job is **sharded by toolchain**, so each shard provisions
 only what its suites probe for and a failure names the stack in the
 check title. The JVM is sharded again along the grid its suites
-populate, and the two typologies take different shapes because their
-volumes differ. `e2e (jvm-basic-quarkus)`, `e2e (jvm-basic-spring)`
-and `e2e (jvm-basic-micronaut)` each take that framework's four
-`basic` stacks (CLI and REST, Java and Kotlin). The modulith is 25
-files and splits by framework **and language** —
-`e2e (jvm-modulith-quarkus-java)`, `…-quarkus-kotlin`,
-`…-spring-java`, and so on, four cells each. `e2e (go)`,
-`e2e (rust)` and `e2e (web)` are unchanged.
+populate: `e2e (jvm-basic-quarkus)` takes the `basic` stacks and
+`e2e (jvm-modulith-quarkus)` the modulith's four cells and two
+non-cell variants. `e2e (go)` and `e2e (web)` are one shard each.
 
 `e2e (dev-compose)` is the odd one out: it compiles nothing and
 probes for `docker` alone. Its single suite is the only place an
@@ -369,42 +364,31 @@ pull the mirror cannot serve falls back to Docker Hub and counts
 against it. A local run pulls from Docker Hub directly, and the same
 limit can stop it with `toomanyrequests`; `docker login` raises it.
 
-`keel add module` populates that same 24-cell grid a second time, and
-there the split goes all the way down: **one cell, one file, one
+`keel add module` populates the modulith's four cells a second time,
+and there the split goes all the way down: **one cell, one file, one
 shard**, named `e2e (jvm-add-module-<stack>-<build>)`. Typology is a
 real axis on this half — it picks the assembly the wiring class
-renders into and the build file the new dependencies anchor in, and
-on Spring it moves `@ComponentScan` between `Main` and `Application`.
+renders into and the build file the new dependencies anchor in.
 The failure these name is the silent one: a container that never
 discovered a handler compiles clean and starts clean, so only a build
-of that exact framework, in that exact language, in that exact
-assembly catches it. The cost is runner minutes rather than wall
+of that exact assembly catches it. The cost is runner minutes rather than wall
 clock — each shard pays its own provisioning and its own cold
 dependency resolve, and they run in parallel.
 
 The composed-entrypoint stacks — the ones pairing `arch.cli` with
 `arch.server-http`, so one hexagon ships two deployment units — get a
-grid of their own, `e2e (jvm-combo-<framework>-<language>)` plus `e2e
+grid of their own, `e2e (jvm-combo-quarkus)` plus `e2e
 (web-combo)`. Its two halves are covered to different depths on
-purpose: `modulith` is exhausted (6 JVM stacks × Gradle and Maven,
+purpose: `modulith` is exhausted (`quarkus-cli-rest` × Gradle and Maven,
 plus `ts-cli-http` × npm and pnpm), `basic` is sampled at one build
 per stack. The asymmetry is not laziness — `basic` shipped with its
 whole half built by hand, `modulith` shipped with none of it built at
 all, and the modulith cells re-exercise the shared seed builders on
-every run anyway. Go's and Rust's one cell each, `basic` `go-cli-http`
-and `rust-cli-http`, ride the `go` and `rust` shards instead. Shards
+every run anyway. Go's one cell, `basic` `go-cli-http`, rides the `go` shard
+instead. Shards
 follow the `jvm-modulith-*` convention rather than the job-per-cell
 one above: a combo cell builds two assemblies, and three per shard
 still finish inside the matrix floor, so they cost no wall clock.
-
-Language is an axis on the modulith half only, and the grid is what
-made it one. A shard that runs nothing is worse than no shard, since
-the check name asserts coverage that does not exist — and before the
-modulith's Kotlin cells were built, `jvm-modulith-*-kotlin` would
-have been precisely that. On the `basic` half it stays out: those
-shards already sit near their longest-file floor, so splitting them
-by language would buy attribution and no wall clock, at the price of
-three more JDK provisionings.
 
 Sharding buys much less than the shard count suggests, because each
 Gradle build is itself parallel and concurrent ones contend. The
@@ -565,9 +549,8 @@ artifact, and losing the cache costs a full run, not correctness.
 
 ### Version currency
 
-The emitted templates pin framework and tool versions (Quarkus /
-Spring / Micronaut BOMs, the Gradle wrapper, Node majors, Cargo
-requirements, image tags, …), and the binding spec says "always latest
+The emitted templates pin framework and tool versions (the Quarkus
+BOM, the Gradle wrapper, Node majors, image tags, …), and the binding spec says "always latest
 stable" — so those pins rot silently. Two pieces keep that honest
 (roadmap [#75](https://github.com/rgoussu-dev/keel/issues/75)):
 
@@ -601,7 +584,7 @@ stable" — so those pins rot silently. Two pieces keep that honest
   `devcontainer.json`, `ci.yml` and `.gitlab-ci.yml`, and fails in
   `verify` when any of them departs from the recorded needs. It also
   lists the surfaces that deliberately state **no** version (GitHub's
-  `go-version-file`, `rustup update stable`, corepack's
+  `go-version-file`, corepack's
   `packageManager`), so one quietly growing a literal is equally red.
 - **The report.** The suite under `tests/currency/` fetches each
   entry's upstream latest stable and fails per pin on drift. It is
@@ -610,7 +593,7 @@ stable" — so those pins rot silently. Two pieces keep that honest
   release must not turn unrelated PRs red. A red run there is the
   report, not a build failure: bumping stays a human-reviewed change
   that updates the template(s) and the registry together, proved by
-  the e2e grid. Range pins (npm carets, Cargo requirements) only count
+  the e2e grid. Range pins (npm carets) only count
   as drifted when the latest stable escapes the range.
 
 ```sh
@@ -680,18 +663,16 @@ preset:
 **`extras` is split by family.** A file runs in one worker, and as one
 file `extras` was the long pole of every run, while two of the
 runner's three workers sat idle once `arrival` and `choices` were
-done. `extras.quarkus.test.ts`, `extras.spring.test.ts` and
-`extras.micronaut.test.ts` each take one framework's presets, Kotlin's
-included, and the products whose backend is one of them.
+done. `extras.quarkus.test.ts` takes Quarkus' presets and the
+products whose backend is one of them.
 `extras.test.ts` takes every preset whose family has no file of its
-own: Go, Rust, TypeScript and the web components today. A preset's
+own: Go, TypeScript and the web components today. A preset's
 family is the framework its catalog tags name, else its language, and
 a product's is its backend's. The directory is the list: a new
 platform falls into `extras.test.ts` with no edit, and a file
-`extras.<family>.test.ts` gives its family a file of its own. That is
-not a worker of its own: the lane is six heavy files, and CI's runner
-has three vitest workers, which take the four `extras` files in turn
-alongside `arrival` and `choices`. All four files run one body,
+`extras.<family>.test.ts` gives its family a file of its own. CI's
+runner has three vitest workers, which take the `extras` files in turn
+alongside `arrival` and `choices`. Every `extras` file runs one body,
 `tests/support/extras-sweep.ts`.
 
 Opt-in (`KEEL_RUN_SWEEP=1`); every suite self-skips otherwise, so
@@ -707,10 +688,10 @@ or `choices`, a name the catalog lacks, or a list that names none,
 fails the run rather than sweeping nothing:
 
 ```sh
-KEEL_RUN_SWEEP=1 pnpm vitest run tests/sweep                                   # every preset: 29–48 min on CI at 34 presets; unmeasured at 46
+KEEL_RUN_SWEEP=1 pnpm vitest run tests/sweep                                   # every preset: 29–48 min on CI at 34 presets; unmeasured at 16
 KEEL_RUN_SWEEP=1 KEEL_SWEEP_STACKS=go-http,ts-cli pnpm vitest run tests/sweep  # two presets, about half a minute
 KEEL_RUN_SWEEP=1 KEEL_SWEEP_STACKS=fullstack pnpm vitest run tests/sweep/arrival.test.ts
-KEEL_RUN_SWEEP=1 pnpm vitest run tests/sweep/extras.spring.test.ts             # one family's extras
+KEEL_RUN_SWEEP=1 pnpm vitest run tests/sweep/extras.quarkus.test.ts            # one family's extras
 ```
 
 A family file run alone, as in the last line, does not check the
@@ -738,12 +719,8 @@ speed varied by 1.6 times. Each run swept the same counts, with
 - `choices` took 6.2 to 9.3 minutes: 6,418 answers to 4,022
   questions.
 
-Split by family, the four `extras` files share the lane, and the
-twelve products registered since have grown it to 46 presets, 428
-settings, 75,072 sets and 347,624 dispatches. Each framework's file
-holds ten presets and 104 settings: 90,008 dispatches for Quarkus and
-85,120 each for Spring and Micronaut. `extras.test.ts` holds 16
-presets, 116 settings and 87,376 dispatches. The split's wall time has
+Those runs swept the 34 presets keel had then, `extras` as one file.
+The catalog has 16 now, and two `extras` files; their wall time has
 yet to be measured on CI. The workflow's limit is three hours. Swept alone, a
 preset takes from seconds to some eleven minutes —
 `KEEL_SWEEP_STACKS=fullstack`, a product with a build-system dial in
@@ -889,14 +866,14 @@ CLI would validate one consumer.
 - **Lane B, tasks** (`tasks`): SWE-bench shape. The setup injects a
   failing test into a scaffolded project; the agent has to make it
   pass; the oracle is `check.sh` — **the injected test passes AND the
-  project's own build stays green**. One case per family, five in
+  project's own build stays green**. One case per family, four in
   all, each the same change carried through every ring of that
   family's hexagon, so a campaign compares harnesses rather than
   languages. Each ships a reference `solve.sh`, and the rig proves it
   (see [Proving the cases solvable](#proving-the-cases-solvable)).
 
-  A task run is heavy — fifteen agent sessions, each ending in a real
-  Gradle, cargo or npm build — which is why the campaign is
+  A task run is heavy — twelve agent sessions, each ending in a real
+  Gradle, Go or npm build — which is why the campaign is
   dispatch-only and never scheduled against an agent.
 
 ### A/B: what a harness change was worth
@@ -1156,8 +1133,7 @@ the operator's machine would report it as a harness finding.
   single-service stack, or a vertical one installs or offers, also
   adds or moves cells of `tests/domain/core/shared-files.golden.json`,
   the byte golden of the files several adapters write into
-  (`README.md`, the build files, `devcontainer.json`, a Rust modulith
-  assembly's `main.rs`, a TypeScript assembly's `main.ts`, a JVM
+  (`README.md`, the build files, `devcontainer.json`, a TypeScript assembly's `main.ts`, a JVM
   modulith assembly's composition root and boot class), as does any
   template or pin change that reaches one of those files — a
   bounded context's registration in them included, which its

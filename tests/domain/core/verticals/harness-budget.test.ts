@@ -66,7 +66,6 @@ interface Audit {
 const STANCE_MARKERS: Readonly<Record<string, { tag: string; marker: string }>> = {
   jvm: { tag: 'runtime.jvm', marker: '`@DomainHandler`' },
   go: { tag: 'lang.go', marker: 'No mediator object' },
-  rust: { tag: 'lang.rust', marker: 'exhaustive `match`' },
   ts: { tag: 'runtime.node', marker: 'erasableSyntaxOnly' },
   wc: { tag: 'framework.web-components', marker: 'typed context keys' },
 };

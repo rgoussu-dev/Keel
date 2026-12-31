@@ -17,17 +17,17 @@ flowchart LR
 ```
 
 The same frontend gateway adapter fires for **any** backend projecting
-`peer.api.rest` — Quarkus, Spring, Micronaut, Go, Rust, or `ts-http` —
+`peer.api.rest` — Quarkus, Go, or `ts-http` —
 because the seam is driven by the projection, not the language. The
 wire itself is pinned by an OpenAPI document the backend owns.
 
 ## Adapters
 
-| Side     | Adapter                                                                                                                                       | Fires on                                     |
-| -------- | --------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
-| Frontend | `gateway/wc-gateway-rest`                                                                                                                     | `framework.web-components` + `peer.api.rest` |
-| Backend  | `gateway/quarkus-cors`, `gateway/spring-cors` (+ Kotlin), `gateway/micronaut-cors`, `gateway/go-cors`, `gateway/rust-cors`, `gateway/ts-cors` | the matching stack tags + `peer.ui.spa`      |
-| Backend  | `gateway/rest-api-contract` — emits the seam's OpenAPI document                                                                               | `arch.server-http` + `peer.ui.spa`           |
+| Side     | Adapter                                                         | Fires on                                     |
+| -------- | --------------------------------------------------------------- | -------------------------------------------- |
+| Frontend | `gateway/wc-gateway-rest`                                       | `framework.web-components` + `peer.api.rest` |
+| Backend  | `gateway/quarkus-cors`, `gateway/go-cors`, `gateway/ts-cors`    | the matching stack tags + `peer.ui.spa`      |
+| Backend  | `gateway/rest-api-contract` — emits the seam's OpenAPI document | `arch.server-http` + `peer.ui.spa`           |
 
 ## How to get it
 

@@ -1,5 +1,11 @@
 # Roadmap — growing the scaffold surface
 
+> **Since most of this was written, keel dropped Kotlin, Spring Boot,
+> Micronaut and Rust**: the catalog is Go, TypeScript and Java with
+> Quarkus (see `CHANGELOG.md`). The sections below record work done while
+> those families shipped and are left as they were; an open item that is
+> about one of them alone is void.
+
 Two waves have landed since this roadmap was first written. The
 composition engine itself (gradle-wrapper, the `distribution`
 vertical, `keel add`, legacy retirement) shipped in v0.4.0-alpha, and

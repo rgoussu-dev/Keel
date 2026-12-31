@@ -56,7 +56,6 @@ per the per-service precedent.
 | --------- | -------------------------- | ----------------- | ------------------------------------------------------------------------------------------------- |
 | `needs`   | `toolchain/jvm-toolchain`  | `runtime.jvm`     | `jdk`, plus the build system the manifest's `pkg.*` tag names (`gradle` or `maven`, wrapper pins) |
 | `needs`   | `toolchain/go-toolchain`   | `lang.go`         | `go` — the toolchain minor `go.mod` directs                                                       |
-| `needs`   | `toolchain/rust-toolchain` | `lang.rust`       | `rust` — the major the scaffold's build images pin (tracks latest stable by construction)         |
 | `needs`   | `toolchain/node-toolchain` | `lang.typescript` | `node`; plus `pnpm` under `pkg.pnpm` (npm rides with Node, so `pkg.npm` adds no need of its own)  |
 
 ## Which manager satisfies it
@@ -70,7 +69,6 @@ ecosystem-native ones cover the declaration whole:
 | ------- | -------------------------------------------------- |
 | JVM     | `sdkman` (`.sdkmanrc`)                             |
 | Go      | `go-native` — no manager, `go.mod`'s own directive |
-| Rust    | `rustup` (`rust-toolchain.toml`)                   |
 | Node    | `nvm`, or `nvm+corepack` under `pkg.pnpm`          |
 
 An ecosystem manager is offered only where its ecosystem is the

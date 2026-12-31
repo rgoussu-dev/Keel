@@ -120,15 +120,13 @@ const installWith = async (tags: string[], extra?: Record<string, string>) => {
 
 const JVM_GRADLE = ['lang.java', 'runtime.jvm', 'pkg.gradle'];
 const JVM_MAVEN = ['lang.java', 'runtime.jvm', 'pkg.maven'];
-const JVM_KOTLIN = ['lang.kotlin', 'runtime.jvm', 'pkg.gradle'];
 const GO = ['lang.go', 'pkg.go-modules'];
-const RUST = ['lang.rust', 'pkg.cargo'];
 const TS = ['lang.typescript', 'runtime.node', 'pkg.npm'];
 const WC = ['lang.typescript', 'runtime.browser', 'framework.web-components', 'pkg.pnpm'];
 
 describe('code-style vertical — the universal baseline', () => {
   it('emits the editor contract on every family', async () => {
-    for (const tags of [JVM_GRADLE, GO, RUST, TS, WC]) {
+    for (const tags of [JVM_GRADLE, GO, TS, WC]) {
       const { tree } = await installWith(tags);
       expect(tree.read('.editorconfig'), `no .editorconfig for ${tags[0]}`).not.toBeNull();
       expect(tree.read('.gitattributes'), `no .gitattributes for ${tags[0]}`).not.toBeNull();
@@ -144,7 +142,7 @@ describe('code-style vertical — the universal baseline', () => {
   });
 
   it('records style.managed so `keel add ci` knows to gate on format', async () => {
-    const { result } = await installWith(RUST);
+    const { result } = await installWith(GO);
     expect(result.manifest.tags).toContain(STYLE_MANAGED_TAG);
   });
 
@@ -171,7 +169,6 @@ describe('code-style vertical — the pre-commit hook', () => {
       [JVM_GRADLE, './gradlew spotlessApply'],
       [JVM_MAVEN, './mvnw --batch-mode spotless:apply'],
       [GO, 'gofmt -w .'],
-      [RUST, 'cargo fmt --all'],
       [TS, 'npm run format'],
       [WC, 'pnpm run format'],
     ];
@@ -197,13 +194,6 @@ describe('code-style vertical — JVM', () => {
     expect(build).toContain('isEnforceCheck = false');
   });
 
-  it('uses ktlint rather than prince-of-space on the Kotlin stacks', async () => {
-    const { tree } = await installWith(JVM_KOTLIN);
-    const build = tree.read('build.gradle.kts')?.toString() ?? '';
-    expect(build).toContain('ktlint("1.8.0")');
-    expect(build).not.toContain('princeOfSpace');
-  });
-
   it('creates a <plugins> block in a POM that has only pluginManagement', async () => {
     const { tree } = await installWith(JVM_MAVEN);
     const pom = tree.read('pom.xml')?.toString() ?? '';
@@ -219,14 +209,14 @@ describe('code-style vertical — JVM', () => {
   it('inserts into an existing direct <plugins> rather than adding a second', async () => {
     const withPlugins = MAVEN_ROOT.replace(
       '  </build>',
-      '    <plugins>\n      <plugin><artifactId>kotlin-maven-plugin</artifactId></plugin>\n    </plugins>\n  </build>',
+      '    <plugins>\n      <plugin><artifactId>quarkus-maven-plugin</artifactId></plugin>\n    </plugins>\n  </build>',
     );
-    const { tree } = await installWith(JVM_KOTLIN.map((t) => t).concat('pkg.maven'), {
+    const { tree } = await installWith(JVM_MAVEN, {
       'pom.xml': withPlugins,
     });
     const pom = tree.read('pom.xml')?.toString() ?? '';
     expect(pom).toContain('spotless-maven-plugin');
-    expect(pom).toContain('kotlin-maven-plugin');
+    expect(pom).toContain('quarkus-maven-plugin');
     expect(pom.match(/<plugins>/g)).toHaveLength(2);
   });
 
@@ -238,16 +228,7 @@ describe('code-style vertical — JVM', () => {
   });
 });
 
-describe('code-style vertical — Rust, Go and the web stacks', () => {
-  it('emits rustfmt.toml pinned to an explicit style edition', async () => {
-    const { tree } = await installWith(RUST);
-    const cfg = tree.read('rustfmt.toml')?.toString() ?? '';
-    expect(cfg).toContain('style_edition = "2024"');
-    expect(cfg).toContain('max_width = 100');
-    expect(cfg).toContain('tab_spaces = 4');
-    expect(cfg).toContain('hard_tabs = false');
-  });
-
+describe('code-style vertical — Go and the web stacks', () => {
   it('emits no config for Go, because gofmt has no options', async () => {
     const { tree } = await installWith(GO);
     expect(tree.read('.golangci.yml')).toBeNull();
@@ -296,13 +277,13 @@ describe('code-style vertical — Rust, Go and the web stacks', () => {
 
 describe('code-style vertical — the linter dimension', () => {
   it('covers every family without a refusal, and records the tag', async () => {
-    for (const tags of [JVM_GRADLE, JVM_MAVEN, JVM_KOTLIN, GO, RUST, TS, WC]) {
+    for (const tags of [JVM_GRADLE, JVM_MAVEN, GO, TS, WC]) {
       const { result } = await installWith(tags);
       expect(result.manifest.tags, tags.join(',')).toContain(LINT_MANAGED_TAG);
     }
   });
 
-  it('adds forbidWildcardImports() to the Java Spotless block, for parity with Kotlin', async () => {
+  it('adds forbidWildcardImports() to the Java Spotless block', async () => {
     const { tree } = await installWith(JVM_GRADLE);
     const build = tree.read('build.gradle.kts')?.toString() ?? '';
     expect(build).toContain('forbidWildcardImports()');
@@ -314,18 +295,9 @@ describe('code-style vertical — the linter dimension', () => {
     expect(pom).toContain('<forbidWildcardImports/>');
   });
 
-  it('adds nothing extra for Kotlin — ktlint’s default ruleset already forbids it', async () => {
-    const { tree } = await installWith(JVM_KOTLIN);
-    const build = tree.read('build.gradle.kts')?.toString() ?? '';
-    expect(build).not.toContain('forbidWildcardImports');
-  });
-
-  it('contributes no files for Go or Rust — go vet and clippy need no config', async () => {
-    for (const tags of [GO, RUST]) {
-      const { tree } = await installWith(tags);
-      expect(tree.read('.golangci.yml')).toBeNull();
-      expect(tree.read('clippy.toml')).toBeNull();
-    }
+  it('contributes no files for Go — go vet needs no config', async () => {
+    const { tree } = await installWith(GO);
+    expect(tree.read('.golangci.yml')).toBeNull();
   });
 
   it('adds eslint.config.js and the three devDependencies for the web family', async () => {

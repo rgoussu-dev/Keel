@@ -22,7 +22,7 @@ keel new --stack=<id> [options]
 
 | Option                    | Meaning                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `-s, --stack <id>`        | Stack preset id (see the [stack catalog](stacks/README.md)), or its facets' words in any order — `kotlin-spring-http` is `spring-rest-kotlin` (see _A preset named by its facets_ below). Omitted interactively, the wizard **drills down to it** — what you are building → language → framework → user-side adapters (see below) — instead of asking for an id. Defaults to `quarkus-cli` non-interactively.                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `-s, --stack <id>`        | Stack preset id (see the [stack catalog](stacks/README.md)), or its facets' words in any order — `java-quarkus-http` is `quarkus-rest` (see _A preset named by its facets_ below). Omitted interactively, the wizard **drills down to it** — what you are building → language → framework → user-side adapters (see below) — instead of asking for an id. Defaults to `quarkus-cli` non-interactively.                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | `--layout <layout>`       | Composite stacks only: `monorepo` (default) or `polyrepo`. Prompted when interactive and omitted.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | `--build-system <choice>` | Stacks offering a choice: `gradle` (default) or `maven` on the JVM stacks, `npm` (default) or `pnpm` on the TypeScript stacks. On composite stacks the choice is per service, named as `path=id` pairs, comma-separated: `--build-system backend=maven,frontend=pnpm`. Services left unnamed are prompted when interactive and take their stack's default otherwise.                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | `--module-layout <id>`    | Every single-service stack: `basic` (default, the flat trisection) or `modulith` (one hexagon per bounded context). Prompted when interactive and omitted. Distinct from `--layout`, which is about repositories.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
@@ -40,28 +40,27 @@ Examples:
 keel new --list                                     # every stack id + description
 keel new                                            # interactive: the wizard drills down to a stack
 keel new --stack=quarkus-rest                       # interactive, stack already decided
-keel new --stack=spring-rest --build-system maven   # pin the build system
+keel new --stack=quarkus-rest --build-system maven   # pin the build system
 keel new --stack=fullstack --layout polyrepo        # one repo per service
 keel new --stack=fullstack --build-system backend=maven,frontend=pnpm  # per-service build systems
 keel new --stack=quarkus-rest --module-layout modulith  # modules/ + platform/ + application/
 keel new --stack=go-http --yes                      # all defaults, no prompts
-keel new --stack=rust-cli --dry-run                 # inspect the plan first
+keel new --stack=go-cli --dry-run                   # inspect the plan first
 keel new --stack=quarkus-cli-rest                   # one hexagon, a CLI and a REST entrypoint both
 keel new --stack=quarkus-rest --with persistence,ci # layer extra verticals in the same run
-keel new --stack=kotlin-spring-http                 # a preset named by its facets: spring-rest-kotlin
+keel new --stack=java-quarkus-http                  # a preset named by its facets: quarkus-rest
 ```
 
 **A preset named by its facets.** `--stack` takes a preset's id, or
 its facets' words in any order: its language, framework and
 entrypoints, and `fullstack` for a product, which is named by its
 backend. Preset ids grew family by family, so the spelling a user
-types is often the right preset in the family's other word: the JVM
-presets say `rest` where Go, Rust and TypeScript say `http`, an id
-leaves its family's default unsaid (Java under Quarkus, Spring and
-Micronaut; Quarkus, Java and the HTTP server in a product), and the
+types is often the right preset in the family's other word: the
+Quarkus presets say `rest` where Go and TypeScript say `http`, an id
+leaves its family's default unsaid (Java under Quarkus; Quarkus, Java and the HTTP server in a product), and the
 Quarkus product is plain `fullstack`. Where the words name exactly one
 preset, that is the preset: `quarkus-cli-http` is `quarkus-cli-rest`,
-`kotlin-quarkus-rest` is `quarkus-rest-kotlin`, `go-rest` is
+`java-rest` is `quarkus-rest`, `go-rest` is
 `go-http`, `fullstack-go-http` is `fullstack-go`,
 `fullstack-quarkus-cli-rest` is `fullstack-cli`, whatever their case
 and the spaces around them. The run goes on under the preset's id —
@@ -90,14 +89,14 @@ Available stacks:
   …
   fullstack-go                      Fullstack product: go-http backend + web-components frontend, …
   …
-  spring-cli-rest ◻                 Spring Boot 4 CLI + REST service (Java 25), …
+    ts-cli-http ◻                     TypeScript CLI + HTTP service on Node (22.18+ …
 
 ◻ best-effort at its default setting: no CI job builds it as keel new leaves it (see docs/stacks/README.md#support-tiers).
 ```
 
-The mark is the default setting's alone: `quarkus-cli-rest-kotlin` is
-marked, being best-effort on Gradle, its default, and is first-class
-with `--build-system maven`. A plugin's preset is never marked, since
+The mark is the default setting's alone: `ts-cli-http` is marked, being
+best-effort on npm, its default, and is first-class with
+`--build-system pnpm`. A plugin's preset is never marked, since
 keel's CI vouches only for keel's presets. The run's own report carries
 no tier. `keel ui` shows the same tiers on its cards and its Options
 step (see [`keel ui`](ui.md#how-far-keel-vouches-for-a-preset)).
@@ -106,7 +105,7 @@ step (see [`keel ui`](ui.md#how-far-keel-vouches-for-a-preset)).
 word no facet answers to, or words that name several presets or none
 — is refused as `keel.unknown-stack` with every id there is, and,
 first, the one it most likely meant: _"unknown stack
-'quarkus-cli-kotin' — did you mean 'quarkus-cli-kotlin'? Available:
+'quarkus-cli-rst' — did you mean 'quarkus-cli-rest'? Available:
 …"_. The nearest id is read by **facet words first** — what an id
 spells, then what its tags and the entrypoint's words say, then what a
 product's services say. A word that runs several of the ids' words
@@ -265,10 +264,10 @@ order they resolve.
 
 #### Finding a stack: the drill-down
 
-There are 46 presets. Knowing you want "a backend, in Kotlin, on
-Spring, with a CLI and an HTTP endpoint" is easy; knowing that is
-spelled `spring-cli-rest-kotlin` is not, though its facets in any
-order — `--stack=kotlin-spring-cli-http` — name it too (see _A preset
+There are 16 presets. Knowing you want "a backend, in Java, with a
+CLI and an HTTP endpoint" is easy; knowing that is spelled
+`quarkus-cli-rest` is not, though its facets in any order —
+`--stack=java-cli-http` — name it too (see _A preset
 named by its facets_). With no `--stack` at all, the wizard asks for the stack in **up to four narrowing questions**
 instead of one wide one, widest first, and it says so before it
 starts:
@@ -282,13 +281,14 @@ starts:
    is never listed under a shape by hand. The last entry, _Other —
    pick a preset by id_, falls through to the flat list for someone
    who already knows the id they want.
-2. **Language** — Java, Kotlin, Go, Rust, TypeScript. Each choice
+2. **Language** — Java, Go, TypeScript. Each choice
    names the presets it leads to. On the fullstack shape this is the
    **backend's** language: the front end is the browser either way.
    Skipped where the shape reaches only one, as the frontend does.
-3. **Framework** — Quarkus, Spring or Micronaut. Asked only where the
-   shape and language chosen leave more than one open, which today
-   means the JVM: Go, Rust and TypeScript are never asked.
+3. **Framework** — asked only where the shape and language chosen
+   leave more than one open. None of keel's own do today: Java's one
+   framework is Quarkus, so the question takes a plugin's preset on
+   another.
 4. **User-side adapters** — a **multi-select**: CLI, HTTP server, or
    (in the browser) a SPA. Picking more than one resolves to the
    **composed** preset — one project, one domain, both entrypoints
@@ -327,8 +327,7 @@ the preset it resolved to before staging it:
 keel new: no --stack, so let us find one — what you are building, then the language, the framework, and the way in. Each answer narrows the next, and a step with one answer is skipped.
 ? Step 1 · What are you building? Backend or tool — no front end (command line, HTTP service, or both)
 ? Step 2 · Language Java
-? Step 3 · Framework Quarkus
-? Step 4 · User-side adapters (Java) CLI, HTTP server
+? Step 3 · User-side adapters (Java) CLI, HTTP server
 keel new: Backend or tool · Java · Quarkus · CLI + HTTP server → quarkus-cli-rest
 ```
 
@@ -623,15 +622,13 @@ same way: the JVM's `settings.gradle.kts` includes and root `pom.xml`
 modules — the seed's, then the CLI's, then REST's, each entrypoint's
 in its own order, then everything after them, such as the port fake,
 the peer context or persistence — the TypeScript root `package.json`
-scripts, in the order the formatter sorts them, and the basic Rust
-crate's CLI `[[bin]]`, above the HTTP unit's tables. So
+scripts, in the order the formatter sorts them. So
 `keel add walking-skeleton --reapply` puts an include, a module or a
 script you deleted back where it was, one of an entrypoint's several
 included, and an entry already there never moves. Only the lines keel
 reads as entries rank: an include or a module on a line of its own,
 outside a comment, and in `pom.xml` only the root's own `<modules>`,
-never a profile's; in `Cargo.toml`, a table header on a line of its
-own. Where none ranks, the entry goes at the end of its list, as
+never a profile's. Where none ranks, the entry goes at the end of its list, as
 before.
 
 | Option            | Meaning                                                                                                                                                             |
@@ -1031,25 +1028,17 @@ exist, is the context being added, or publishes no seam; or the
 project's stack has no bounded-context adapter, in which case the
 command would otherwise scaffold nothing at all and report success.
 
-On Micronaut and on `ts-cli`, `ts-http` and `ts-cli-http`, keel adds
-the context to the list its assembly's composition root registers
-handlers in — `@Import(packages = …)` or the hand-wired `mediator(…)`
-on Micronaut, `createRegistryMediator([…])` in `main.ts` — read as it
-finds it, after the peer context or persistence. A root there that no
+On `ts-cli`, `ts-http` and `ts-cli-http`, keel adds the context to the
+list its assembly's composition root registers handlers in,
+`createRegistryMediator([…])` in `main.ts`, read as it finds it, after the peer context or persistence. A root there that no
 longer holds that list is refused as `keel.path-conflict`, naming the
 file and what it lacks, before anything is written, as `keel add`
-refuses one — and so, on Micronaut, is a list keel cannot read back
-as one: a comment among its entries, or a Kotlin mediator with a block
-body. (On the TypeScript stacks the entry is spliced in after the
-array's last one rather than the list rewritten, so a comment there
-stays where it is.) So is a Micronaut Kotlin mediator that already
-takes a parameter of the context's name (`clock`, where persistence
-injects its `Clock`; `welcome`, beside the peer context), naming it:
-rename that parameter, or give the context another name.
+refuses one. The entry is spliced in after the array's last one rather
+than the list rewritten, so a comment there stays where it is.
 
-Supported on every stack that ships a modulith: the twelve JVM stacks,
-`go-cli`/`go-http`/`go-cli-http`, `rust-cli`/`rust-http`/`rust-cli-http`,
-`ts-cli`/`ts-http` and `web-components`.
+Supported on every stack that ships a modulith:
+`quarkus-cli`/`quarkus-rest`/`quarkus-cli-rest`,
+`go-cli`/`go-http`/`go-cli-http`, `ts-cli`/`ts-http`/`ts-cli-http` and `web-components`.
 
 ## `keel add entrypoint`
 
@@ -1083,8 +1072,8 @@ preset to it on every dial setting, both ways (invariant I10,
 What it adds, and nothing else:
 
 - **The other entrypoint's bootstrap**, and only it: on the basic
-  layout a CLI project gains `application/rest/` (JVM and TypeScript),
-  `cmd/http/` (Go) or `src/bin/http/` (Rust). keel never reads the
+  layout a CLI project gains `application/rest/` (JVM and TypeScript)
+  or `cmd/http/` (Go). keel never reads the
   files of the entrypoint already there, let alone writes them — an
   edited `Main` stays as you left it, but for one thing: on the JVM the
   queued formatter (`./gradlew spotlessApply`, or `./mvnw
@@ -1116,19 +1105,15 @@ spotless:apply` on Maven) formats the whole project, as the
   `--with-peer-context` scaffolded, and each context
   [`keel add module`](#keel-add-module) added, are wired into the new
   assembly — on Go `cmd/http/<context>.go` and its test, or
-  `cmd/cli/`; on Rust `application/http/src/<context>.rs`, its `mod`
-  line in that crate's `main.rs` and the context's crates in its
-  `Cargo.toml`, or `application/cli/`; on TypeScript
+  `cmd/cli/`; on TypeScript
   `application/rest/src/<context>.ts` (the peer's with its wiring
   test), the context on that assembly's `package.json` and its handler
   on the mediator in its `main.ts`, or `application/cli/`; on the JVM
   the context's `<Context>Wiring` class and its test in
   `application/api/` (the peer's `GuestbookWiringTest` alone, its
   `Welcome` bound on the composition root), or `application/cli/`,
-  the context's modules in that assembly's `build.gradle.kts` or
-  `pom.xml`, and the context on the lists its container reads — the
-  boot class's `@ComponentScan` on Spring, `@Import` on Micronaut, the
-  hand-wired mediator on Micronaut Kotlin — as the twin given the same
+  and the context's modules in that assembly's `build.gradle.kts` or
+  `pom.xml` — as the twin given the same
   `keel add module` history has them, in the order they were added, a
   consumer's wiring calling the one it consumes. The wiring already
   there is never read, and an edit to it stays.
@@ -1142,8 +1127,7 @@ spotless:apply` on Maven) formats the whole project, as the
   written.
 - **The shared files**, each entry where one run puts it: the README's
   sections, `settings.gradle.kts` includes and `pom.xml` modules, the
-  root `package.json` scripts, the basic Rust crate's `[[bin]]`
-  tables. The dev container's definition is attached to the new dev
+  root `package.json` scripts. The dev container's definition is attached to the new dev
   environment in the shape the twin's has.
 - **The manifest**: the entrypoint's tag, and what the project now
   offers a linked one (`projects`: `peer.api.rest` once it serves
@@ -1153,7 +1137,7 @@ spotless:apply` on Maven) formats the whole project, as the
   wrapper and the formatter (`gradle wrapper` and `./gradlew
 spotlessApply`, or `mvn -N wrapper:wrapper` and `./mvnw
 spotless:apply` on Maven), `go mod tidy`, `pnpm install` or
-  `npm install`, `cargo check` — the twin's, run again, since the new
+  `npm install` — the twin's, run again, since the new
   entrypoint's dependencies are not fetched yet.
 
 The word is `cli` or `http`; `server-http`, as the stack finder prints
@@ -1242,10 +1226,8 @@ below `### Dev container` in its README, and its manifest's verticals
 as they were recorded. Such a project is not byte for byte `keel new`
 of the twin with the same extra; the grid's I10 covers no extras.
 
-Supported on every single-entrypoint backend preset: the twelve JVM
-stacks (Quarkus, Spring and Micronaut, in Java and Kotlin, CLI and
-REST), `go-cli`/`go-http`, `rust-cli`/`rust-http` and `ts-cli`/`ts-http`
-— on either module layout, the modulith with the peer context and with
+Supported on every single-entrypoint backend preset: `quarkus-cli`/`quarkus-rest`, `go-cli`/`go-http` and
+`ts-cli`/`ts-http` — on either module layout, the modulith with the peer context and with
 the bounded contexts `keel add module` added alike. The grid holds
 each modulith again after `keel add module orders --consumes greeting`
 and `keel add module shipping --consumes orders` to the twin given the
@@ -1431,13 +1413,11 @@ vertical's "no half-installs" rule, applied to choices.
 | `nvm`          | `.nvmrc`                           | `node` (and `npm`, which ships with it) |
 | `corepack`     | `packageManager` in `package.json` | `pnpm`                                  |
 | `sdkman`       | `.sdkmanrc`                        | `jdk`, `gradle`, `maven`                |
-| `rustup`       | `rust-toolchain.toml`              | `rust`                                  |
 | `go-native`    | `toolchain` directive in `go.mod`  | `go`                                    |
 | `nvm+corepack` | both of their two files            | the union of theirs                     |
 
 So a JVM project is offered **mise · asdf · sdkman**; a Go project
-**mise · asdf · go-native**; a Rust project **mise · asdf · rustup**;
-an npm-tagged TypeScript project **mise · asdf · nvm**; a pnpm-tagged
+**mise · asdf · go-native**; an npm-tagged TypeScript project **mise · asdf · nvm**; a pnpm-tagged
 one **mise · asdf · nvm+corepack** — nvm alone cannot reach pnpm, so
 it is offered there only inside the combination. The same provider
 appearing as a single on one profile and inside a combination on
@@ -1446,18 +1426,13 @@ manager vanishing from a list: sdkman covers the JVM whole and
 nothing else, so a project that also declares Node or Go is simply
 never offered it.
 
-Three of those records are worth a word each:
+Two of those records are worth a word each:
 
 - **`sdkman`** is the JVM classic, and `sdk` is a shell function
   rather than a binary — keel reaches it through a login shell that
   sources `sdkman-init.sh`, which is SDKMAN!'s own documented usage.
   `.sdkmanrc` names candidate identifiers (`java=25.0.4-tem`), and
   `sdk env install` installs exactly what it names.
-- **`rustup`** needs no activation story at all: `rust-toolchain.toml`
-  is honored natively by every `cargo` and `rustc` invocation in the
-  directory. The Rust need is pinned as a bare major, because the
-  scaffolds track latest stable by construction — and rustup has no
-  "series" channel, so keel spells it `channel = "stable"`.
 - **`go-native`** is the honest "no manager needed" answer. Since Go
   1.21 the `toolchain` directive in `go.mod` makes any installed Go
   auto-provision the toolchain the module asks for, so keel merges
@@ -1483,8 +1458,7 @@ refreshes versions and leaves the choice alone. mise is the default
 
 The block pins a **major** for the JDK and for Node (`jdk 25`,
 `node 22`) — a series, not a release. Most managers take that as it
-stands: mise's resolver reads a prefix natively, rustup's `stable` is
-a channel, and nvm and corepack are handed something concrete
+stands: mise's resolver reads a prefix natively, and nvm and corepack are handed something concrete
 already. Two do not. asdf documents `.tool-versions` as a **lockfile**
 that wants exact versions and forbids `latest`; SDKMAN!'s candidate
 identifiers always carry a patch, so `java=25-tem` names nothing
@@ -1531,8 +1505,7 @@ whose lockfile format is resolved to an exact version first — see
 tools keep their name and version verbatim) — then runs each
 member's own install (`mise trust` + `mise install`;
 `asdf plugin add …` + `asdf install`; `nvm install`;
-`corepack enable` + `corepack install`; `sdk env install`;
-`rustup toolchain install`; and nothing at all for `go-native`,
+`corepack enable` + `corepack install`; `sdk env install`; and nothing at all for `go-native`,
 whose rendered directive _is_ the provisioning). Re-runnable at any
 point in the project's life: new laptop, teammate clone, CI runner, pin bump.
 An unchanged render writes nothing, and every install invocation is

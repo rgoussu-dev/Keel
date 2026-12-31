@@ -26,11 +26,12 @@ import type { ToolchainNeed, ToolchainTool } from '../../contract/toolchain.js';
 export const VERSION_PINS_ASSET = 'composition/version-pins.json';
 
 /**
- * The tools the registry pins a version for. `npm` is the exception
- * in {@link ToolchainTool}: it rides with Node — every Node install
- * ships it — so nothing states a version for it.
+ * The tools the registry pins a version for. Two of
+ * {@link ToolchainTool} are the exceptions: `npm` rides with Node —
+ * every Node install ships it — so nothing states a version for it,
+ * and `rust` is only ever read back from an older manifest.
  */
-export type PinnedTool = Exclude<ToolchainTool, 'npm'>;
+export type PinnedTool = Exclude<ToolchainTool, 'npm' | 'rust'>;
 
 /**
  * Which registry entry each tool's version comes from. This map is
@@ -38,12 +39,6 @@ export type PinnedTool = Exclude<ToolchainTool, 'npm'>;
  * features and the `ci` setup steps all resolve their version
  * through it, so exactly one place — the entry's `value` — states a
  * version.
- *
- * `rust` cites the major-only image tag deliberately: the emitted
- * Rust surfaces track latest stable by construction (`rust:latest`,
- * `rustup update stable`, the versionless devcontainer feature), and
- * the pin records the major they land on rather than a version any
- * of them names.
  */
 export const TOOLCHAIN_PIN_SOURCE: Readonly<Record<PinnedTool, string>> = {
   jdk: 'jvm-jdk',
@@ -52,7 +47,6 @@ export const TOOLCHAIN_PIN_SOURCE: Readonly<Record<PinnedTool, string>> = {
   go: 'go-toolchain',
   node: 'node-active-lts',
   pnpm: 'ts-pnpm',
-  rust: 'image-rust',
 };
 
 /** The pinned versions, resolved for one requesting adapter. */

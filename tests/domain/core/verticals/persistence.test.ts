@@ -32,11 +32,7 @@ import {
 } from '../../../../src/domain/contract/refusal.js';
 import { resolveVertical } from '../../../../src/domain/core/resolver.js';
 import { DATABASE_COMPOSE_ID } from '../../../../src/domain/core/adapters/database-compose.js';
-import {
-  moduleRegistrationPatch,
-  patchKotlinCompositionRoot,
-  patchMicronautImportPackages,
-} from '../../../../src/domain/core/adapters/jvm-persistence.js';
+import { moduleRegistrationPatch } from '../../../../src/domain/core/adapters/jvm-persistence.js';
 import { jvmLayout } from '../../../../src/domain/core/adapters/jvm-module-layout.js';
 import { FLYWAY_MIGRATIONS_ID } from '../../../../src/domain/core/adapters/flyway-migrations.js';
 import { LIQUIBASE_MIGRATIONS_ID } from '../../../../src/domain/core/adapters/liquibase-migrations.js';
@@ -45,27 +41,13 @@ import { databaseComposeAdapter } from '../../../../src/domain/core/adapters/dat
 import {
   persistencePropertiesBlock,
   QUARKUS_PERSISTENCE_ID,
-  QUARKUS_PERSISTENCE_KOTLIN_ID,
 } from '../../../../src/domain/core/adapters/quarkus-persistence.js';
-import { SPRING_PERSISTENCE_KOTLIN_ID } from '../../../../src/domain/core/adapters/spring-persistence.js';
-import {
-  MICRONAUT_PERSISTENCE_KOTLIN_ID,
-  patchGreetControllerTest as patchMicronautGreetControllerTest,
-  patchGreetControllerTestKotlin as patchMicronautGreetControllerTestKotlin,
-} from '../../../../src/domain/core/adapters/micronaut-persistence.js';
-import {
-  patchGreetControllerTest as patchSpringGreetControllerTest,
-  SPRING_PERSISTENCE_ID,
-} from '../../../../src/domain/core/adapters/spring-persistence.js';
-import { MICRONAUT_PERSISTENCE_ID } from '../../../../src/domain/core/adapters/micronaut-persistence.js';
 import { GO_PERSISTENCE_ID } from '../../../../src/domain/core/adapters/go-persistence.js';
 import { tsLayout } from '../../../../src/domain/core/adapters/ts-module-layout.js';
 import {
   BASIC_LAYOUT_TAG,
   MODULITH_LAYOUT_TAG,
-  PEER_CONTEXT_TAG,
 } from '../../../../src/domain/core/adapters/module-layout.js';
-import { RUST_PERSISTENCE_ID } from '../../../../src/domain/core/adapters/rust-persistence.js';
 import {
   addPackageDependencies,
   patchMainTs,
@@ -76,37 +58,6 @@ import { emptyManifestV2, type ManifestV2 } from '../../../../src/domain/contrac
 import { FsTree } from '../../../../src/infrastructure/tree/fs-tree.js';
 
 const read = (tree: FsTree, p: string): string => tree.read(p)?.toString() ?? '';
-
-/**
- * The dependency **keys** of a Cargo manifest, per table.
- *
- * Substring-matching a manifest is how I.4 got an assertion to fail
- * against a correct file: a comment mentioning the very crate the
- * test was proving absent counted as a hit. Reading the keys means a
- * `not.toContain` can only be satisfied by an actual missing edge.
- */
-const parseCargoDependencies = (
-  manifest: string,
-): { dependencies: string[]; devDependencies: string[] } => {
-  const tables: Record<string, string[]> = { dependencies: [], devDependencies: [] };
-  let current: string[] | null = null;
-  for (const raw of manifest.split(/\r?\n/)) {
-    const line = raw.trim();
-    if (line.startsWith('[')) {
-      current =
-        line === '[dependencies]'
-          ? tables.dependencies!
-          : line === '[dev-dependencies]'
-            ? tables.devDependencies!
-            : null;
-      continue;
-    }
-    if (current === null || line === '' || line.startsWith('#')) continue;
-    const key = /^([A-Za-z0-9_.-]+)\s*=/.exec(line);
-    if (key?.[1]) current.push(key[1]);
-  }
-  return { dependencies: tables.dependencies!, devDependencies: tables.devDependencies! };
-};
 
 const QUARKUS_JAVA = [
   'lang.java',
@@ -199,16 +150,6 @@ describe('persistence resolution (per-stack adapter by predicate)', () => {
 
   it.each([
     [
-      'spring-rest',
-      ['lang.java', 'runtime.jvm', 'framework.spring', 'arch.hexagonal', 'arch.server-http'],
-      SPRING_PERSISTENCE_ID,
-    ],
-    [
-      'micronaut-rest',
-      ['lang.java', 'runtime.jvm', 'framework.micronaut', 'arch.hexagonal', 'arch.server-http'],
-      MICRONAUT_PERSISTENCE_ID,
-    ],
-    [
       'ts-http',
       ['lang.typescript', 'runtime.node', 'arch.hexagonal', 'arch.server-http', 'pkg.npm'],
       TS_PERSISTENCE_ID,
@@ -217,26 +158,6 @@ describe('persistence resolution (per-stack adapter by predicate)', () => {
       'go-http',
       ['lang.go', 'pkg.go-modules', 'arch.hexagonal', 'arch.server-http'],
       GO_PERSISTENCE_ID,
-    ],
-    [
-      'rust-http',
-      ['lang.rust', 'pkg.cargo', 'arch.hexagonal', 'arch.server-http'],
-      RUST_PERSISTENCE_ID,
-    ],
-    [
-      'quarkus-rest-kotlin',
-      ['lang.kotlin', 'runtime.jvm', 'framework.quarkus', 'arch.hexagonal', 'arch.server-http'],
-      QUARKUS_PERSISTENCE_KOTLIN_ID,
-    ],
-    [
-      'spring-rest-kotlin',
-      ['lang.kotlin', 'runtime.jvm', 'framework.spring', 'arch.hexagonal', 'arch.server-http'],
-      SPRING_PERSISTENCE_KOTLIN_ID,
-    ],
-    [
-      'micronaut-rest-kotlin',
-      ['lang.kotlin', 'runtime.jvm', 'framework.micronaut', 'arch.hexagonal', 'arch.server-http'],
-      MICRONAUT_PERSISTENCE_KOTLIN_ID,
     ],
   ])('selects the per-stack adapter on %s', (_label, tags, adapterId) => {
     const adapters = resolveVertical(persistenceVertical, tags);
@@ -256,158 +177,6 @@ describe('persistence resolution (per-stack adapter by predicate)', () => {
     ],
   ])('hard-fails on %s instead of half-installing', (_label, tags) => {
     expect(() => resolveVertical(persistenceVertical, tags)).toThrow(RefusalError);
-  });
-});
-
-describe('persistence install on spring-rest and micronaut-rest (Gradle)', () => {
-  it('lays the Spring slice: spring-tx unit of work, config profiles, patched tests', async () => {
-    const tags = [
-      'lang.java',
-      'runtime.jvm',
-      'framework.spring',
-      'arch.hexagonal',
-      'arch.server-http',
-      'pkg.gradle',
-    ];
-    const { tree } = await installChain(tags);
-
-    expect(
-      tree.exists(
-        'infrastructure/unit-of-work/spring-tx/src/main/java/com/example/unitofwork/springtx/SpringTxUnitOfWork.java',
-      ),
-    ).toBe(true);
-    const settings = read(tree, 'settings.gradle.kts');
-    expect(settings).toContain('include(":infrastructure:unit-of-work:spring-tx")');
-    const executableBuild = read(tree, 'application/rest/executable/build.gradle.kts');
-    expect(executableBuild).toContain('org.springframework.boot:spring-boot-starter-jdbc');
-    expect(executableBuild).toContain('org.springframework.boot:spring-boot-testcontainers');
-    expect(executableBuild).toContain(
-      'implementation(project(":infrastructure:unit-of-work:spring-tx"))',
-    );
-    const properties = read(
-      tree,
-      'application/rest/executable/src/main/resources/application.properties',
-    );
-    expect(properties).toContain(
-      'spring.datasource.url=${DB_URL:jdbc:postgresql://localhost:5432/walking_skeleton}',
-    );
-    expect(properties).toContain('spring.flyway.enabled=true');
-    expect(
-      read(tree, 'application/rest/executable/src/main/resources/application-prod.properties'),
-    ).toContain('spring.flyway.enabled=false');
-    // Discovery, not rewiring: the handlers carry the domain's marker
-    // and Spring's include filter already admits them, so the
-    // composition root is left exactly as the skeleton emitted it.
-    const recordHandler = read(
-      tree,
-      'domain/core/src/main/java/com/example/core/greetinglog/RecordGreetingHandler.java',
-    );
-    expect(recordHandler).toContain('@DomainHandler');
-    const config = read(
-      tree,
-      'application/rest/executable/src/main/java/com/example/rest/MediatorConfig.java',
-    );
-    expect(config).toContain('mediator(List<Handler<?, ?>> handlers)');
-    expect(config).not.toContain('RecordGreetingHandler');
-    const greetTest = read(
-      tree,
-      'application/rest/executable/src/test/java/com/example/rest/GreetControllerTest.java',
-    );
-    expect(greetTest).toContain('@Import(TestcontainersConfiguration.class)');
-    expect(
-      tree.exists(
-        'application/rest/executable/src/test/java/com/example/rest/GreetingLogControllerTest.java',
-      ),
-    ).toBe(true);
-  });
-
-  it('lays the Micronaut slice: micronaut-tx unit of work, config, patched tests', async () => {
-    const tags = [
-      'lang.java',
-      'runtime.jvm',
-      'framework.micronaut',
-      'arch.hexagonal',
-      'arch.server-http',
-      'pkg.gradle',
-    ];
-    const { tree } = await installChain(tags);
-
-    expect(
-      tree.exists(
-        'infrastructure/unit-of-work/micronaut-tx/src/main/java/com/example/unitofwork/micronauttx/MicronautTxUnitOfWork.java',
-      ),
-    ).toBe(true);
-    const executableBuild = read(tree, 'application/rest/executable/build.gradle.kts');
-    expect(executableBuild).toContain('io.micronaut.data:micronaut-data-tx-jdbc');
-    expect(executableBuild).toContain('io.micronaut.flyway:micronaut-flyway');
-    const properties = read(
-      tree,
-      'application/rest/executable/src/main/resources/application.properties',
-    );
-    expect(properties).toContain(
-      'datasources.default.url=${DB_URL:`jdbc:postgresql://localhost:5432/walking_skeleton`}',
-    );
-    expect(properties).toContain('flyway.datasources.default.enabled=true');
-    // Micronaut's @Import does not scan sub-packages, so the new
-    // aggregate package is named explicitly; the mediator body itself
-    // is untouched.
-    const factory = read(
-      tree,
-      'application/rest/executable/src/main/java/com/example/rest/MediatorFactory.java',
-    );
-    expect(factory).toContain('"com.example.core.greet", "com.example.core.greetinglog"');
-    expect(factory).not.toContain('new ListGreetingsHandler(greetingLog));');
-    expect(
-      read(
-        tree,
-        'application/rest/executable/src/test/java/com/example/rest/GreetControllerTest.java',
-      ),
-    ).toContain('extends PostgresTestFixture');
-  });
-});
-
-describe('persistence install on quarkus-rest-kotlin (Gradle)', () => {
-  it('lays the Kotlin slice: kotlin trees, rewired composition root, patched config', async () => {
-    const tags = [
-      'lang.kotlin',
-      'runtime.jvm',
-      'framework.quarkus',
-      'arch.hexagonal',
-      'arch.server-http',
-      'pkg.gradle',
-    ];
-    const { tree } = await installChain(tags);
-
-    expect(tree.exists('domain/contract/src/main/kotlin/com/example/contract/UnitOfWork.kt')).toBe(
-      true,
-    );
-    expect(
-      tree.exists(
-        'infrastructure/unit-of-work/jta/src/main/kotlin/com/example/unitofwork/jta/JtaUnitOfWork.kt',
-      ),
-    ).toBe(true);
-    expect(
-      tree.exists(
-        'infrastructure/greeting-log/jdbc/src/test/kotlin/com/example/greetinglog/jdbc/JdbcGreetingLogTest.kt',
-      ),
-    ).toBe(true);
-    const recordHandler = read(
-      tree,
-      'domain/core/src/main/kotlin/com/example/core/greetinglog/RecordGreetingHandler.kt',
-    );
-    expect(recordHandler).toContain('@DomainHandler');
-    const producer = read(
-      tree,
-      'application/rest/executable/src/main/kotlin/com/example/rest/MediatorProducer.kt',
-    );
-    expect(producer).toContain('fun mediator(handlers: Instance<Handler<*, *>>): Mediator');
-    expect(producer).not.toContain('RecordGreetingHandler');
-    expect(read(tree, 'settings.gradle.kts')).toContain(
-      'include(":infrastructure:unit-of-work:jta")',
-    );
-    expect(
-      read(tree, 'application/rest/executable/src/main/resources/application.properties'),
-    ).toContain('quarkus.datasource.db-kind=postgresql');
   });
 });
 
@@ -444,153 +213,23 @@ describe('persistence install on go-http', () => {
   });
 });
 
-describe('persistence install on rust-http', () => {
-  it('lays the Rust slice: ports, postgres adapters, fakes, stitched modules, patched main', async () => {
-    const tags = ['lang.rust', 'pkg.cargo', 'arch.hexagonal', 'arch.server-http'];
-    const { tree } = await installChain(tags);
-
-    expect(tree.exists('src/domain/greeting_log.rs')).toBe(true);
-    expect(tree.exists('src/domain/unit_of_work.rs')).toBe(true);
-    expect(tree.exists('src/infra/postgres.rs')).toBe(true);
-    expect(read(tree, 'src/domain.rs')).toContain('pub mod greeting_log;');
-    expect(read(tree, 'src/infra.rs')).toContain('pub mod postgres;');
-    const cargo = read(tree, 'Cargo.toml');
-    expect(cargo).toContain('postgres = "0.19"');
-    expect(cargo).toContain('testcontainers-modules');
-    const main = read(tree, 'src/bin/http/main.rs');
-    expect(main).toContain('mod greetings;');
-    expect(main).toContain('postgres::connect()');
-    expect(main).toContain('handler::router(greeter).merge(greetings::router(greetings))');
-    expect(read(tree, 'src/infra/postgres.rs')).toContain(
-      'postgres://app:app@localhost:5432/walking_skeleton',
-    );
-  });
-});
-
 describe('persistence composes its section into the family kit’s docs', () => {
-  it('lands in the Rust crate’s tests/ doc beside the layer section, and in the JVM infrastructure doc', async () => {
-    const rust = await installChain(
-      ['lang.rust', 'pkg.cargo', 'arch.hexagonal', 'arch.server-http'],
-      {
-        harness: true,
-      },
-    );
-    const tests = read(rust.tree, 'tests/AGENTS.md');
-    expect(tests).toContain('<!-- keel:layer:begin -->');
-    expect(tests).toContain('<!-- keel:persistence:begin -->\n\n## Persistence');
-    expect(tests).toContain('`tests/greeting_log.rs`');
-    expect(tests.indexOf('keel:layer:begin')).toBeLessThan(tests.indexOf('keel:persistence:begin'));
-    expect(read(rust.tree, 'tests/CLAUDE.md')).toBe('@AGENTS.md\n');
-    expect(read(rust.tree, 'AGENTS.md')).toContain('](tests/AGENTS.md)');
-
+  it('lands in the JVM infrastructure doc, beside the layer section', async () => {
     const jvm = await installChain([...QUARKUS_JAVA, 'pkg.gradle'], { harness: true });
     const infrastructure = read(jvm.tree, 'infrastructure/AGENTS.md');
     expect(infrastructure).toContain('<!-- keel:layer:begin -->');
+    expect(infrastructure).toContain('<!-- keel:persistence:begin -->\n\n## Persistence');
+    expect(infrastructure.indexOf('keel:layer:begin')).toBeLessThan(
+      infrastructure.indexOf('keel:persistence:begin'),
+    );
     expect(infrastructure).toContain('`JdbcGreetingLogTest`');
+    expect(read(jvm.tree, 'infrastructure/CLAUDE.md')).toBe('@AGENTS.md\n');
+    expect(read(jvm.tree, 'AGENTS.md')).toContain('](infrastructure/AGENTS.md)');
   });
 
   it('realizes nothing without the harness', async () => {
-    const { tree } = await installChain([
-      'lang.rust',
-      'pkg.cargo',
-      'arch.hexagonal',
-      'arch.server-http',
-    ]);
-    expect(tree.exists('tests/AGENTS.md')).toBe(false);
-  });
-});
-
-describe('persistence install on rust-http under the modulith', () => {
-  const tags = [
-    'lang.rust',
-    'pkg.cargo',
-    'arch.hexagonal',
-    'arch.server-http',
-    MODULITH_LAYOUT_TAG,
-  ];
-  const CONTEXT = 'modules/greeting';
-  const CONTRACT = `${CONTEXT}/domain/contract`;
-  const INFRA = `${CONTEXT}/infra/postgres`;
-
-  it('files each half of the slice with the crate that owns it', async () => {
-    const { tree } = await installChain(tags);
-
-    // Ports on the contract face; adapters and their fakes in a crate
-    // of their own; a context-free clock in the kernel. An adapter
-    // emitted at the wrong crate's path still renders, so the homes
-    // are the assertion.
-    expect(tree.exists(`${CONTRACT}/src/greeting_log.rs`)).toBe(true);
-    expect(tree.exists(`${CONTRACT}/src/unit_of_work.rs`)).toBe(true);
-    expect(tree.exists(`${INFRA}/src/postgres.rs`)).toBe(true);
-    expect(tree.exists(`${INFRA}/src/greeting_log_fake.rs`)).toBe(true);
-    expect(tree.exists(`${INFRA}/src/uow_fake.rs`)).toBe(true);
-    expect(tree.exists('platform/kernel/src/clock_sys.rs')).toBe(true);
-    expect(tree.exists(`${CONTRACT}/tests/greeting_log.rs`)).toBe(true);
-    expect(tree.exists('application/http/src/greetings.rs')).toBe(true);
-    // None of the flat-layout homes exist under a workspace.
-    expect(tree.exists('src/infra/postgres.rs')).toBe(false);
-    expect(tree.exists('src/domain/greeting_log.rs')).toBe(false);
-  });
-
-  it('registers the new crate and gives every module the use path its position implies', async () => {
-    const { tree } = await installChain(tags);
-
-    expect(read(tree, 'Cargo.toml')).toContain(`"${INFRA}",`);
-    expect(read(tree, `${INFRA}/src/lib.rs`)).toContain('pub mod postgres;');
-    expect(read(tree, `${CONTRACT}/src/lib.rs`)).toContain('pub mod greeting_log;');
-    expect(read(tree, 'platform/kernel/src/lib.rs')).toContain('pub mod clock_sys;');
-    // The contract face reaches the Clock across a crate boundary now.
-    expect(read(tree, `${CONTRACT}/src/greeting_log.rs`)).toContain('use platform_kernel::Clock;');
-    expect(read(tree, `${INFRA}/src/postgres.rs`)).toContain('use greeting_domain_contract::{');
-    expect(read(tree, 'platform/kernel/src/clock_sys.rs')).toContain('use crate::clock::Clock;');
-    // Cargo runs a test from its package root, so the crate's own
-    // depth is what the path to the project's migrations must climb.
-    expect(read(tree, `${INFRA}/src/postgres.rs`)).toContain('"../../../../migrations/sql"');
-  });
-
-  it('puts each dependency on the crate that compiles against it, and nowhere else', async () => {
-    const { tree } = await installChain(tags);
-
-    const infra = parseCargoDependencies(read(tree, `${INFRA}/Cargo.toml`));
-    expect(infra.dependencies).toContain('postgres');
-    expect(infra.dependencies).toContain('greeting-domain-contract');
-    expect(infra.devDependencies).toContain('testcontainers-modules');
-
-    // The driver belongs to the adapter crate. On the workspace root
-    // or the contract face it would reach every crate that names the
-    // domain, which is the coupling the layout is bought to prevent.
-    expect(parseCargoDependencies(read(tree, 'Cargo.toml')).dependencies).not.toContain('postgres');
-    const contract = parseCargoDependencies(read(tree, `${CONTRACT}/Cargo.toml`));
-    expect(contract.dependencies).not.toContain('postgres');
-    expect(contract.dependencies).toContain('platform-kernel');
-    // The fakes its integration test wires live with the adapter, so
-    // the edge back is a dev-dependency and stays out of the library.
-    expect(contract.devDependencies).toContain('greeting-infra-postgres');
-
-    const assembly = parseCargoDependencies(read(tree, 'application/http/Cargo.toml'));
-    expect(assembly.dependencies).toContain('greeting-infra-postgres');
-    expect(assembly.dependencies).toContain('platform-kernel');
-    // Only the assembly formats a timestamp for the wire.
-    expect(assembly.dependencies).toContain('humantime');
-    expect(infra.dependencies).not.toContain('humantime');
-  });
-
-  it('merges the greetings router into the assembly rather than leaving it unbound', async () => {
-    const { tree } = await installChain(tags);
-
-    const main = read(tree, 'application/http/src/main.rs');
-    expect(main).toContain('mod greetings;');
-    expect(main).toContain('use greeting_infra_postgres::postgres;');
-    expect(main).toContain('use platform_kernel::clock_sys;');
-    expect(main).toContain('handler::router(greeter).merge(greetings::router(greetings))');
-  });
-
-  it('adds no second platform-kernel entry when the peer context already declared one', async () => {
-    const { tree } = await installChain([...tags, PEER_CONTEXT_TAG]);
-
-    const assembly = read(tree, 'application/http/Cargo.toml');
-    // Two entries under one key is a manifest Cargo rejects outright.
-    expect(assembly.match(/^platform-kernel = /gm)).toHaveLength(1);
+    const { tree } = await installChain([...QUARKUS_JAVA, 'pkg.gradle']);
+    expect(tree.exists('infrastructure/AGENTS.md')).toBe(false);
   });
 });
 
@@ -817,11 +456,6 @@ describe('persistence install on quarkus-rest (Maven)', () => {
 
 const BASIC_LAYOUT = jvmLayout([]);
 const MODULITH_LAYOUT = jvmLayout([MODULITH_LAYOUT_TAG]);
-const MICRONAUT_ROOT =
-  'application/rest/executable/src/main/java/com/example/rest/MediatorFactory.java';
-const MICRONAUT_KOTLIN_ROOT =
-  'application/rest/executable/src/main/kotlin/com/example/rest/MediatorFactory.kt';
-
 /** The refusal a patch throws, for a test to read its fields. */
 const thrownBy = (patch: () => unknown): PathConflictRefusal => {
   try {
@@ -834,126 +468,6 @@ const thrownBy = (patch: () => unknown): PathConflictRefusal => {
 };
 
 describe('persistence patch helpers', () => {
-  it('names the new aggregate package in @Import once and only once', () => {
-    const original = `@Factory
-@Import(
-    packages = "com.example.core.greet",
-    annotated = "com.example.contract.DomainHandler")
-public class MediatorFactory {
-}
-`;
-    const patched = patchMicronautImportPackages(
-      'persistence/micronaut-persistence',
-      'com.example',
-      BASIC_LAYOUT,
-      MICRONAUT_ROOT,
-    )(original);
-    expect(patched).toContain('"com.example.core.greet", "com.example.core.greetinglog"');
-    expect(
-      patchMicronautImportPackages(
-        'persistence/micronaut-persistence',
-        'com.example',
-        BASIC_LAYOUT,
-        MICRONAUT_ROOT,
-      )(patched),
-    ).toBe(patched);
-  });
-
-  it('widens an @Import list that has grown past the skeleton shape', () => {
-    const grown = `@Import(
-    packages = {
-        "com.example.core.greet",
-        "com.example.billing.domain.core"
-    },
-    annotated = "com.example.contract.DomainHandler")
-`;
-    const patched = patchMicronautImportPackages(
-      'persistence/micronaut-persistence',
-      'com.example',
-      BASIC_LAYOUT,
-      MICRONAUT_ROOT,
-    )(grown);
-    expect(patched).toContain(
-      '        "com.example.billing.domain.core",\n        "com.example.core.greetinglog"\n    },',
-    );
-  });
-
-  it('refuses a root with no @Import list as a file in the way, naming it', () => {
-    const refusal = thrownBy(() =>
-      patchMicronautImportPackages(
-        'persistence/micronaut-persistence',
-        'com.example',
-        BASIC_LAYOUT,
-        MICRONAUT_ROOT,
-      )('public class Custom {}'),
-    );
-    expect(refusal).toMatchObject({
-      path: MICRONAUT_ROOT,
-      adapterId: 'persistence/micronaut-persistence',
-      anchor: "'@Import(packages = …)' list holding only package names",
-    });
-  });
-
-  it('refuses a Kotlin root that lost what the handlers are wired beside, naming what it lacks or the name taken', () => {
-    const patch = patchKotlinCompositionRoot(
-      MICRONAUT_PERSISTENCE_KOTLIN_ID,
-      'com.example',
-      BASIC_LAYOUT,
-      MICRONAUT_KOTLIN_ROOT,
-    );
-    const refused = { path: MICRONAUT_KOTLIN_ROOT, adapterId: MICRONAUT_PERSISTENCE_KOTLIN_ID };
-    const greetImport = 'import com.example.core.greet.GreetHandler';
-
-    expect(thrownBy(() => patch('class MediatorFactory\n'))).toMatchObject({
-      ...refused,
-      anchor: `'${greetImport}' line`,
-    });
-    expect(thrownBy(() => patch(`${greetImport}\n\nclass MediatorFactory\n`))).toMatchObject({
-      ...refused,
-      anchor:
-        "'fun mediator(…): Mediator = RegistryMediator(listOf(…))' holding only parameters and handlers",
-    });
-    // A context named `clock` holds the name the Clock port is
-    // injected under, and a second `clock` parameter would not compile.
-    const clockTaken = `${greetImport}
-
-class MediatorFactory {
-    fun mediator(clock: ClockHandler): Mediator = RegistryMediator(listOf(GreetHandler(), clock))
-}
-`;
-    expect(thrownBy(() => patch(clockTaken))).toEqual({
-      kind: 'path-conflict',
-      ...refused,
-      taken: 'clock',
-    });
-  });
-
-  it('refuses a Micronaut controller test that no longer declares its class as the skeleton did', () => {
-    const javaTest =
-      'application/rest/executable/src/test/java/com/example/rest/GreetControllerTest.java';
-    const kotlinTest =
-      'application/rest/executable/src/test/kotlin/com/example/rest/GreetControllerTest.kt';
-
-    expect(
-      thrownBy(() =>
-        patchMicronautGreetControllerTest('PostgresTestFixture', javaTest)('class Other {}'),
-      ),
-    ).toMatchObject({
-      path: javaTest,
-      adapterId: MICRONAUT_PERSISTENCE_ID,
-      anchor: "'@MicronautTest class GreetControllerTest {' declaration",
-    });
-    expect(
-      thrownBy(() =>
-        patchMicronautGreetControllerTestKotlin('PostgresTestFixture', kotlinTest)('class Other'),
-      ),
-    ).toMatchObject({
-      path: kotlinTest,
-      adapterId: MICRONAUT_PERSISTENCE_KOTLIN_ID,
-      anchor: "'class GreetControllerTest(…)' declaration",
-    });
-  });
-
   it('refuses a root pom with no <modules> element to register the modules in', () => {
     const patch = moduleRegistrationPatch(
       'maven',
@@ -1023,18 +537,6 @@ class MediatorFactory {
         });
       }
     }
-  });
-
-  it('patches the Spring boot test once and only once', () => {
-    const original = `import org.springframework.boot.test.context.SpringBootTest;
-
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-class GreetControllerTest {
-}
-`;
-    const patched = patchSpringGreetControllerTest(original);
-    expect(patched).toContain('@Import(TestcontainersConfiguration.class)');
-    expect(patchSpringGreetControllerTest(patched)).toBe(patched);
   });
 
   it('keeps the telemetry line out of the properties block until observability is installed', () => {
@@ -1130,93 +632,6 @@ describe('the persistence dials (engine + migrations tool)', () => {
     expect(manifest.tags).toContain('db.mariadb');
     expect(manifest.tags).not.toContain('db.postgres');
     expect(manifest.answers[DATABASE_COMPOSE_ID]?.['engine']).toBe('mariadb');
-  });
-
-  it("threads mariadb through Spring's Testcontainers config and driver deps", async () => {
-    const tags = [
-      'lang.java',
-      'runtime.jvm',
-      'framework.spring',
-      'arch.hexagonal',
-      'arch.server-http',
-      'pkg.gradle',
-    ];
-    const { tree } = await installChain(tags, {
-      answers: { [DATABASE_COMPOSE_ID]: { engine: 'mariadb' } },
-    });
-
-    const executableBuild = read(tree, 'application/rest/executable/build.gradle.kts');
-    expect(executableBuild).toContain('runtimeOnly("org.mariadb.jdbc:mariadb-java-client")');
-    expect(executableBuild).toContain('org.testcontainers:mariadb:1.21.4');
-    const tcConfig = read(
-      tree,
-      'application/rest/executable/src/test/java/com/example/rest/TestcontainersConfiguration.java',
-    );
-    expect(tcConfig).toContain('new MariaDBContainer<>("mariadb:12")');
-    expect(
-      read(tree, 'application/rest/executable/src/main/resources/application.properties'),
-    ).toContain('spring.datasource.url=${DB_URL:jdbc:mariadb://localhost:3306/walking_skeleton}');
-  });
-
-  it("threads mariadb through Micronaut's fixture and driver class", async () => {
-    const tags = [
-      'lang.java',
-      'runtime.jvm',
-      'framework.micronaut',
-      'arch.hexagonal',
-      'arch.server-http',
-      'pkg.gradle',
-    ];
-    const { tree } = await installChain(tags, {
-      answers: { [DATABASE_COMPOSE_ID]: { engine: 'mariadb' } },
-    });
-
-    const properties = read(
-      tree,
-      'application/rest/executable/src/main/resources/application.properties',
-    );
-    expect(properties).toContain('datasources.default.driver-class-name=org.mariadb.jdbc.Driver');
-    // The fixture is named per engine, and the patched walking-
-    // skeleton test extends the one that was emitted.
-    const fixture = read(
-      tree,
-      'application/rest/executable/src/test/java/com/example/rest/MariaDbTestFixture.java',
-    );
-    expect(fixture).toContain('abstract class MariaDbTestFixture');
-    expect(fixture).toContain('new MariaDBContainer<>("mariadb:12")');
-    expect(
-      read(
-        tree,
-        'application/rest/executable/src/test/java/com/example/rest/GreetControllerTest.java',
-      ),
-    ).toContain('extends MariaDbTestFixture');
-  });
-
-  it('renders the Kotlin trees under mariadb too (the templates branch per engine)', async () => {
-    const tags = [
-      'lang.kotlin',
-      'runtime.jvm',
-      'framework.quarkus',
-      'arch.hexagonal',
-      'arch.server-http',
-      'pkg.gradle',
-    ];
-    const { tree } = await installChain(tags, {
-      answers: { [DATABASE_COMPOSE_ID]: { engine: 'mariadb' } },
-    });
-
-    const jdbcTest = read(
-      tree,
-      'infrastructure/greeting-log/jdbc/src/test/kotlin/com/example/greetinglog/jdbc/JdbcGreetingLogTest.kt',
-    );
-    expect(jdbcTest).toContain('MariaDBContainer("mariadb:12")');
-    expect(jdbcTest).toContain('import org.mariadb.jdbc.MariaDbDataSource');
-    const jdbcAdapter = read(
-      tree,
-      'infrastructure/greeting-log/jdbc/src/main/kotlin/com/example/greetinglog/jdbc/JdbcGreetingLog.kt',
-    );
-    expect(jdbcAdapter).toContain('Timestamp.from(greetedAt)');
-    expect(jdbcAdapter).not.toContain('OffsetDateTime');
   });
 
   it('does not take a non-postgres engine where the driver is postgres-only', async () => {

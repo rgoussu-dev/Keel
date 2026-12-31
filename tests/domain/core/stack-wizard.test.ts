@@ -107,7 +107,7 @@ describe('the drill-down grid over the shipped registry', () => {
 
   it('sorts every single-service preset into backend or frontend by its entrypoints', () => {
     expect(pathOf(registry, 'quarkus-cli-rest')?.shape).toBe('backend');
-    expect(pathOf(registry, 'rust-http')?.shape).toBe('backend');
+    expect(pathOf(registry, 'go-http')?.shape).toBe('backend');
     expect(pathOf(registry, 'web-components')?.shape).toBe('frontend');
   });
 
@@ -148,7 +148,7 @@ describe('the drill-down grid over the shipped registry', () => {
     ]);
   });
 
-  it('asks for a framework on the JVM and nowhere else', () => {
+  it('asks for a framework nowhere, each language having one or none', () => {
     const asked: string[] = [];
     for (const shape of shapeChoices(registry)) {
       const id = shape.value as ProjectShape;
@@ -158,12 +158,7 @@ describe('the drill-down grid over the shipped registry', () => {
         }
       }
     }
-    expect(asked).toEqual([
-      'fullstack/java@jvm',
-      'fullstack/kotlin@jvm',
-      'backend/java@jvm',
-      'backend/kotlin@jvm',
-    ]);
+    expect(asked).toEqual([]);
   });
 
   it('never asks a frontend anything past the shape, there being one preset', () => {
@@ -181,16 +176,12 @@ describe('the drill-down grid over the shipped registry', () => {
     expect(
       pathFor(registry, 'backend', 'java@jvm', 'quarkus', ['cli', 'server-http'])?.stackId,
     ).toBe('quarkus-cli-rest');
-    expect(
-      pathFor(registry, 'backend', 'kotlin@jvm', 'spring', ['cli', 'server-http'])?.stackId,
-    ).toBe('spring-cli-rest-kotlin');
   });
 
   it('resolves the frameworkless families straight through', () => {
     expect(pathFor(registry, 'backend', 'go', null, ['cli', 'server-http'])?.stackId).toBe(
       'go-cli-http',
     );
-    expect(pathFor(registry, 'backend', 'rust', null, ['server-http'])?.stackId).toBe('rust-http');
     expect(pathFor(registry, 'backend', 'typescript@node', null, ['cli'])?.stackId).toBe('ts-cli');
   });
 
@@ -206,8 +197,8 @@ describe('the drill-down grid over the shipped registry', () => {
 
   it('reaches a product through the same four answers a form would send', () => {
     expect(
-      pathFor(registry, 'fullstack', 'java@jvm', 'spring', ['server-http', 'spa'])?.stackId,
-    ).toBe('fullstack-spring');
+      pathFor(registry, 'fullstack', 'java@jvm', 'quarkus', ['server-http', 'spa'])?.stackId,
+    ).toBe('fullstack');
   });
 
   it('defaults every step towards the preset an omitted --stack always meant', () => {
@@ -219,9 +210,6 @@ describe('the drill-down grid over the shipped registry', () => {
     });
     expect(entrypointStep(registry, 'backend', 'java@jvm', 'quarkus', 'quarkus-cli')?.default).toBe(
       'cli',
-    );
-    expect(frameworkChoices(registry, 'backend', 'java@jvm')?.map((c) => c.value)).toContain(
-      'quarkus',
     );
   });
 });

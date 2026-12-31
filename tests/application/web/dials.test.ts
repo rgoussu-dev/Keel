@@ -710,16 +710,16 @@ describe('a preset move, the way the page makes it', () => {
     const catalog: Catalog = expectOk(await mediator.dispatch(catalogQuery()));
     const before = await settledOn(mediator, {
       kind: 'new-project',
-      stack: 'spring-cli-rest-kotlin',
+      stack: 'quarkus-cli-rest',
       buildSystem: 'maven',
     });
-    const here = locate(catalog.finder, 'spring-cli-rest-kotlin');
+    const here = locate(catalog.finder, 'quarkus-cli-rest');
     const landed = pickShape(catalog.finder, 'frontend', here);
     expect(landed).toBe('web-components');
 
     const after = await moveTo(mediator, before, landed ?? '');
     expect(after.notice).toBe(
-      'Kotlin has no frontend preset, so the language is now TypeScript (browser). ' +
+      'Java has no frontend preset, so the language is now TypeScript (browser). ' +
         'Moving to web-components did not keep build system maven.',
     );
   });

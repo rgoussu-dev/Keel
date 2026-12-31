@@ -62,12 +62,7 @@ describe.skipIf(skipJvmComboE2E)(
   () => {
     it(
       'builds one hexagon with both entrypoints, greets from the CLI jar and serves /greet',
-      () =>
-        runJvmComboE2E(
-          { stack: 'quarkus-cli-rest', moduleLayout: 'basic', buildSystem: 'gradle' },
-          cwd,
-          gradleUserHome,
-        ),
+      () => runJvmComboE2E({ moduleLayout: 'basic', buildSystem: 'gradle' }, cwd, gradleUserHome),
       E2E_TIMEOUT_MS,
     );
   },

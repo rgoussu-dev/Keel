@@ -44,10 +44,10 @@ in its report.
 
 ## Dimensions and activation
 
-| Dimension          | Covered by                                                                              |
-| ------------------ | --------------------------------------------------------------------------------------- |
-| `agentic-baseline` | `agent-harness/claude-core`: root document and cross-tool shims                         |
-| `agentic-kit`      | one `agent-harness/*-claude-kit` per JVM, Go, Rust, TypeScript or web-components family |
+| Dimension          | Covered by                                                                        |
+| ------------------ | --------------------------------------------------------------------------------- |
+| `agentic-baseline` | `agent-harness/claude-core`: root document and cross-tool shims                   |
+| `agentic-kit`      | one `agent-harness/*-claude-kit` per JVM, Go, TypeScript or web-components family |
 
 The baseline promotes `agentic.harness`; the family kit promotes
 `agentic.claude-kit` and declares the `run` skill. The `harness.*`
@@ -133,12 +133,12 @@ framework, entrypoint shape, module layout) — one adapter per stack
 - **The stack section of `AGENTS.md`**, under sentinel markers
   (`<!-- keel:stack-runbook:begin/end -->`) that the binding spec
   ships empty right under its preamble, so the section lands where an
-  agent reads first. Three parts, one shape for all five families:
+  agent reads first. Three parts, one shape for all four families:
   - the **command table** — build, test, the commit gate, run and
     probe for exactly the shape that was scaffolded;
   - the **dispatch stance** of this project's language — registry
     Mediator on the JVM and server-side TypeScript, per-use-case
-    driving ports on Go, Rust and the frontend — and of no other;
+    driving ports on Go and the frontend — and of no other;
   - the **layout map** — the path grammar of the emitted tree, as
     `<ctx>` / `<peer>` placeholders rather than a listing of today's
     modules (which `keel add module` would date): where a context's
@@ -158,8 +158,8 @@ framework, entrypoint shape, module layout) — one adapter per stack
 - **The pre-commit format hook** keel itself uses
   (`.claude/hooks/pre-commit-format.sh`, wired via
   `.claude/settings.json`): before a Claude-issued `git commit`, it
-  auto-formats where the toolchain ships a formatter (`gofmt -w .`,
-  `cargo fmt`) and runs the family's fast gate — the same commands
+  auto-formats where the toolchain ships a formatter (`gofmt -w .`)
+  and runs the family's fast gate — the same commands
   the `ci` vertical's pipeline runs — so every commit lands green.
   It ships through the [hook seam](../composition.md#hooks): a
   `HookSpec` whose format step is a slot the `code-style` vertical
@@ -191,9 +191,9 @@ framework, entrypoint shape, module layout) — one adapter per stack
 
   It is the first Habit Hook because it is the one such check that is
   genuinely language-agnostic — pure `git`, POSIX `sh`, no
-  per-language parser — so one script serves all five families.
+  per-language parser — so one script serves all four families.
   Function-size, comment-removal and duplication detectors need real
-  tooling per family to avoid regex slop across Java, Kotlin, Go, Rust
+  tooling per family to avoid regex slop across Java, Go
   and TypeScript; they are deferred until the evals can price them.
 
   Two things keep it from becoming noise. It fires **once per band**,
@@ -236,7 +236,6 @@ layout actually has — and only there — with a one-line `CLAUDE.md`
 | -------------- | ------------------------------------------------------ | ------------------------------------------------- |
 | JVM            | `domain/`, `application/`, `infrastructure/`           | `platform/`, `modules/`, `application/`           |
 | Go             | `internal/domain/`, `internal/app/`, `internal/infra/` | `internal/platform/`, `internal/modules/`, `cmd/` |
-| Rust           | `src/domain/`, `src/infra/`, `tests/`                  | `platform/`, `modules/`, `application/`           |
 | TypeScript     | `domain/`, `application/`, `infrastructure/`           | `platform/`, `modules/`, `application/`           |
 | web-components | `domain/`, `application/`, `infrastructure/`           | `platform/`, `modules/`, `application/`           |
 
@@ -249,8 +248,7 @@ compiles and starts perfectly; a Go import past `internal/` fails to
 build; a TypeScript peer import typechecks clean and only `lint` goes
 red; an element-defining package inlined twice kills its bundle's
 registrations. Each stays under 30 lines. `persistence` composes its
-own section into the family's driven-adapter doc (`tests/` on a basic
-Rust crate): the `GreetingLog` and `UnitOfWork` ports, where the
+own section into the family's driven-adapter doc: the `GreetingLog` and `UnitOfWork` ports, where the
 Testcontainers test lives, and that a run without Docker has not
 proven the SQL adapter.
 
@@ -305,9 +303,9 @@ add module` there is refused as at any product root. See
 
 - Root `AGENTS.md` ≤120 lines + `CLAUDE.md` pointer + `.gemini`/`.aider` shims (#134); empty `keel:map` / `keel:skills-index` slots (#134); base `.claude/settings.json` incl. per-hook disables (shipped: engine-merged, one entry per hook, `env.KEEL_DISABLED_HOOKS`); root sentinel-discipline line — _never edit inside `keel:_` markers; user content goes outside; a broken pair is refused with the fix named* — the one genuinely cross-contributor doctrine, homed once in the root doc *(decided here, for #134)\*.
 
-**Family claude-kits (jvm/go/rust/ts/wc — inside agent-harness; parameterized by framework × build system × language × layout × shape)**
+**Family claude-kits (jvm/go/ts/wc — inside agent-harness; parameterized by framework × build system × language × layout × shape)**
 
-- Stack-runbook region (shipped through the owned-region seam); `run` skill (shipped through SkillSpec); `pre-commit-format.sh` + settings wiring (shipped through the hook seam, #136), optionally carrying #138's guarded `keel docs check` step (hook content, sourced from #138); per-layer docs + pointers in the layer directories each layout has (shipped through the doc seam, #135); `add-module` skill on modulith layouts / `promote-to-modulith` on flat (shipped, #139) — single owner, exactly one of the two per scaffold; the `add-module` body _covers_ `keel add module`'s assembly-patch/registration behavior and the family's silent failures (container discovery, the `@ComponentScan` list, the seam scope, the `internal/` wall), and bounded-context stages nothing for it; `diff-size.sh` habit hook (shipped, #140: kit-owned, all five families, pure `git` and POSIX `sh`, one reminder); `code-index` skill (gated, #146); rtk wrapper when opted in _(decided here, for #144: opt-in dial on the kit)_.
+- Stack-runbook region (shipped through the owned-region seam); `run` skill (shipped through SkillSpec); `pre-commit-format.sh` + settings wiring (shipped through the hook seam, #136), optionally carrying #138's guarded `keel docs check` step (hook content, sourced from #138); per-layer docs + pointers in the layer directories each layout has (shipped through the doc seam, #135); `add-module` skill on modulith layouts / `promote-to-modulith` on flat (shipped, #139) — single owner, exactly one of the two per scaffold; the `add-module` body _covers_ `keel add module`'s assembly-patch/registration behavior and the family's silent failures (container discovery, the seam scope, the `internal/` wall), and bounded-context stages nothing for it; `diff-size.sh` habit hook (shipped, #140: kit-owned, all four families, pure `git` and POSIX `sh`, one reminder); `code-index` skill (gated, #146); rtk wrapper when opted in _(decided here, for #144: opt-in dial on the kit)_.
 - **→ #150 (owner: walking-skeleton, below):** the family kits do _not_ own `new-port` — the port exemplars are walking-skeleton files.
 
 **walking-skeleton (after extraction: bootstraps, port examples, peer contexts, build tools)**
@@ -318,12 +316,12 @@ add module` there is refused as at any product root. See
 **bounded-context + the `layout.modulith` axis**
 
 - `modules/` + `platform/` docs on modulith only (shipped by the family kits, #135). (No skill: `add-module` is family-kit-owned, #139.)
-- **→ #150:** per-context `modules/<name>/` doc emitted with each `keel add module` (the context's local law: peers meet only at the seam; per-language consequences — Go's facade factory, Rust's infra-crate dependency wall). New work — #135 owns only the directory-level docs.
+- **→ #150:** per-context `modules/<name>/` doc emitted with each `keel add module` (the context's local law: peers meet only at the seam; per-language consequences — Go's facade factory). New work — #135 owns only the directory-level docs.
 
 **code-style**
 
 - The format-step patch is shipped through the owned-region seam and gated as a harness element; it fills the family kit hook's declared slot in the same final pass that stages the hook.
-- **→ #150:** `fix-lint` skill (reproduce the CI-only lint gate locally: the exact per-family commands, the scope, why there is deliberately no autofix — the single home for those invocations); root co-render doctrine line (`.editorconfig` is live formatter input on Kotlin/web, a co-render on Java/Go/Rust — editing it alone silently changes nothing; re-sync with `keel add code-style --reapply`).
+- **→ #150:** `fix-lint` skill (reproduce the CI-only lint gate locally: the exact per-family commands, the scope, why there is deliberately no autofix — the single home for those invocations); root co-render doctrine line (`.editorconfig` is live formatter input on the web, a co-render on Java/Go — editing it alone silently changes nothing; re-sync with `keel add code-style --reapply`).
 
 **ci**
 
@@ -347,7 +345,7 @@ add module` there is refused as at any product root. See
 
 **persistence**
 
-- `migrate` skill (shipped, #139: one shape over both halves of the `migrations` dial, spelled for the tool the project recorded); Testcontainers note composed into the family kit's driven-adapter doc — `tests/` on a basic Rust crate (shipped, #135).
+- `migrate` skill (shipped, #139: one shape over both halves of the `migrations` dial, spelled for the tool the project recorded); Testcontainers note composed into the family kit's driven-adapter doc (shipped, #135).
 - **→ #151:** `add-repository` skill (replicate the GreetingLog slice end-to-end: port + SQL adapter + Testcontainers contract test + fake + unit-of-work demarcation, with per-layout/per-language placement); `migrations/` nested doc carrying the persistence doctrine (env-only config; the service never migrates in production — migrations are their own deployment unit; the `UnitOfWork` port is the transaction boundary); Docker-skip caveat in the `tests/` doc (a green suite on a Docker-less host has not proven the SQL adapter — say so before claiming done).
 
 **observability**

@@ -799,21 +799,14 @@ export function renderDefaults(facts: GridFacts): string {
 /**
  * The name of each platform the finder offers, and the page under
  * `docs/stacks/` its family is documented on: what the registry does
- * not say (a framework's major version, Go's standard library, Rust's
- * axum). Keyed as {@link PlatformFacts.key}; the stack matrix lists its
+ * not say (a framework's major version, Go's standard library). Keyed as {@link PlatformFacts.key}; the stack matrix lists its
  * rows in this order.
  */
 export const PLATFORM_LABELS: Readonly<
   Record<string, { readonly name: string; readonly page: string }>
 > = {
   'java@jvm/quarkus': { name: 'Java · Quarkus 3', page: 'jvm.md' },
-  'kotlin@jvm/quarkus': { name: 'Kotlin · Quarkus 3', page: 'jvm.md' },
-  'java@jvm/spring': { name: 'Java · Spring Boot 4', page: 'jvm.md' },
-  'kotlin@jvm/spring': { name: 'Kotlin · Spring Boot 4', page: 'jvm.md' },
-  'java@jvm/micronaut': { name: 'Java · Micronaut 4', page: 'jvm.md' },
-  'kotlin@jvm/micronaut': { name: 'Kotlin · Micronaut 4', page: 'jvm.md' },
   'go/': { name: 'Go · stdlib', page: 'go.md' },
-  'rust/': { name: 'Rust · stdlib / axum', page: 'rust.md' },
   'typescript@node/': { name: 'TypeScript · Node', page: 'ts-http.md' },
   'typescript@browser/web-components': {
     name: 'TypeScript · web components',

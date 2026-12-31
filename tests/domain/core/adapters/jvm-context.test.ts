@@ -1,7 +1,6 @@
 /**
  * Tests for the JVM bounded-context adapters — what
- * `keel add module <name>` writes into a JVM modulith, across the six
- * (framework, language) bindings.
+ * `keel add module <name>` writes into a Quarkus modulith.
  *
  * These hold the facts that are checkable from emitted text: which
  * modules exist, which names derive from the context's own, what each
@@ -12,9 +11,8 @@
  * proves the wall with a real javac failure.
  *
  * The other thing asserted here and nowhere else is **repetition**.
- * `keel add module` runs once per context, and three of the six
- * bindings widen a list the container reads. Every such test adds
- * *two* contexts, because a patch that works once and silently stops
+ * `keel add module` runs once per context, over files it has already
+ * patched. Every such test adds *two* contexts, because a patch that works once and silently stops
  * working is the failure mode this family was built around.
  */
 
@@ -42,7 +40,7 @@ import { boundedContextVertical } from '../../../../src/domain/core/verticals/bo
 import { FakeLogger } from '../../../../src/infrastructure/commons/fake-logger.js';
 import { FakeProcessRunner } from '../../../../src/infrastructure/process/fake.js';
 import { ejsTemplateSource } from '../../../../src/infrastructure/template/ejs-template-source.js';
-import { expectErr, expectOk, installMediator } from '../../../support/factory.js';
+import { expectOk, installMediator } from '../../../support/factory.js';
 
 const discardDeferred = (): ((inputs: RunActionsInputs) => Promise<void>) => {
   return (): Promise<void> => Promise.resolve();
@@ -260,110 +258,7 @@ describe('the JVM added context', () => {
       expect(root).toContain('port, bound in {@link OrderingWiring}.');
     });
   });
-
-  describe('Spring, whose component scan names every context', () => {
-    it('widens the scan once per context, from the one-line form', async () => {
-      await scaffold({ stack: 'spring-rest' });
-      await addModule('ordering');
-      await addModule('shipping');
-      const boot = await read(`${ASSEMBLY}/Application.java`);
-
-      expect(boot).toContain('"com.example.ordering"');
-      expect(boot).toContain('"com.example.shipping"');
-      // A scan note stacked once per run would be the tell that the
-      // patch is appending rather than re-emitting.
-      expect(boot.split('Every bounded context is named here')).toHaveLength(2);
-    });
-
-    it('widens the scan the peer context already rewrote', async () => {
-      await scaffold({ stack: 'spring-rest', withPeerContext: true });
-      await addModule('ordering');
-      const boot = await read(`${ASSEMBLY}/Application.java`);
-
-      expect(boot).toContain('"com.example.guestbook"');
-      expect(boot).toContain('"com.example.ordering"');
-    });
-  });
-
-  describe('Micronaut, whose two languages discover handlers differently', () => {
-    it('widens @Import once per context, from the single-string form', async () => {
-      await scaffold({ stack: 'micronaut-rest' });
-      await addModule('ordering');
-      await addModule('shipping');
-      const root = await read(`${ASSEMBLY}/MediatorFactory.java`);
-
-      expect(root).toContain('"com.example.ordering.domain.core"');
-      expect(root).toContain('"com.example.shipping.domain.core"');
-      expect(root).toContain('"com.example.greeting.domain.core.greet"');
-      expect(root.split('One entry per aggregate package')).toHaveLength(2);
-    });
-
-    it('adds each handler to the hand-wired Kotlin list, with its parameter', async () => {
-      await scaffold({ stack: 'micronaut-rest-kotlin' });
-      await addModule('ordering');
-      await addModule('shipping', 'ordering');
-      const root = await read(
-        'application/api/src/main/kotlin/com/example/application/api/MediatorFactory.kt',
-      );
-
-      expect(root).toContain('ordering: OrderingHandler,');
-      expect(root).toContain('shipping: ShippingHandler,');
-      expect(root).toContain('GreetHandler(),');
-      // Parameter and list entry have to arrive together — a parameter
-      // with no entry compiles and dispatches nothing.
-      const list = between(root, 'listOf(', '\n            ),');
-      expect(list).toContain('ordering,');
-      expect(list).toContain('shipping,');
-    });
-
-    it('refuses a Kotlin context named for a port the mediator already takes', async () => {
-      // The peer context injects its `Welcome` port as `welcome`; a
-      // context of that name would be a second `welcome` parameter,
-      // which does not compile. The refusal names the wiring adapter
-      // that patches the REST assembly's root, not the context's shell.
-      await scaffold({ stack: 'micronaut-rest-kotlin', withPeerContext: true });
-      const root = 'application/api/src/main/kotlin/com/example/application/api/MediatorFactory.kt';
-      const before = await read(root);
-      const refused = expectErr(
-        await installMediator({ runDeferred: discardDeferred() }).dispatch(
-          addModuleCommand({
-            cwd,
-            module: 'welcome',
-            answers: {},
-            interactive: false,
-            dryRun: false,
-          }),
-        ),
-      );
-
-      expect(refused).toBeInstanceOf(PathConflictError);
-      expect((refused as PathConflictError).refusal).toEqual({
-        kind: 'path-conflict',
-        path: root,
-        adapterId: 'bounded-context/micronaut-context-kotlin-rest',
-        taken: 'welcome',
-      });
-      expect(await read(root)).toBe(before);
-      expect(await exists('modules/welcome')).toBe(false);
-    });
-
-    it('produces the Kotlin handler as a bean, since nothing discovers it', async () => {
-      await scaffold({ stack: 'micronaut-rest-kotlin' });
-      await addModule('ordering', 'greeting');
-      const wiring = await read(
-        'application/api/src/main/kotlin/com/example/application/api/OrderingWiring.kt',
-      );
-
-      expect(wiring).toContain('fun orderingHandler(greeting: GreetingClient): OrderingHandler');
-    });
-  });
 });
-
-/** The text between the first `open` and the `close` after it. */
-function between(source: string, open: string, close: string): string {
-  const from = source.indexOf(open) + open.length;
-  return source.slice(from, source.indexOf(close, from));
-}
 
 /** The artifactIds a pom declares as dependencies, comments excluded. */
 function dependencyArtifacts(pom: string): readonly string[] {
@@ -382,10 +277,7 @@ function dependencyArtifacts(pom: string): readonly string[] {
  * the predicates: a shell, and one wiring adapter per entrypoint the
  * project has, so a project that grows an entrypoint installs the one
  * that newly matches and the wiring already there is never rendered
- * again (roadmap R.3d). Asserted on one stack per framework, and what
- * each wiring adapter refuses on all six bindings: the split is in
- * `jvm-context.ts`, shared by them all, and what each binding writes
- * into an assembly is covered above.
+ * again (roadmap R.3d).
  */
 describe('the JVM added context, wired per entrypoint', () => {
   it('is wired into each assembly by an adapter of its own, the same class in each', async () => {
@@ -423,97 +315,66 @@ describe('the JVM added context, wired per entrypoint', () => {
     expect(await exists('application/api')).toBe(false);
   });
 
-  it('widens the boot class of each assembly, Main in the CLI’s and Application in the REST one', async () => {
-    await scaffold({ stack: 'spring-cli-rest' });
-    expect(await addModule('billing')).toEqual([
-      'bounded-context/spring-context',
-      'bounded-context/spring-context-cli',
-      'bounded-context/spring-context-rest',
-    ]);
+  it('declares the context right after the skeleton’s seam in each Maven assembly', async () => {
+    await scaffold({ stack: 'quarkus-cli-rest', buildSystem: 'maven' });
+    await addModule('billing', 'greeting');
 
-    for (const [pkg, boot] of [
-      ['cli', 'Main'],
-      ['api', 'Application'],
-    ] as const) {
-      expect(
-        await read(`application/${pkg}/src/main/java/com/example/application/${pkg}/${boot}.java`),
-        boot,
-      ).toContain('"com.example.billing"');
+    for (const assembly of ['application/cli', 'application/api']) {
+      // The anchor a fresh assembly pom carries, never `</dependencies>`,
+      // whose first match on Quarkus closes `<dependencyManagement>`.
+      const deps = dependencyArtifacts(await read(`${assembly}/pom.xml`));
+      const seam = deps.indexOf('greeting-user-side-service');
+      expect(deps.slice(seam, seam + 5), assembly).toEqual([
+        'greeting-user-side-service',
+        'billing-domain-contract',
+        'billing-domain-core',
+        'billing-user-side-service',
+        'billing-infra-greeting-gateway',
+      ]);
     }
   });
 
-  it.each(['micronaut-cli-rest', 'quarkus-cli-rest'])(
-    'declares the context right after the skeleton’s seam in each Maven assembly, on %s',
-    async (stack) => {
-      await scaffold({ stack, buildSystem: 'maven' });
-      await addModule('billing', 'greeting');
-
-      for (const assembly of ['application/cli', 'application/api']) {
-        // The anchor a fresh assembly pom carries, never `</dependencies>`,
-        // whose first match on Quarkus closes `<dependencyManagement>`.
-        const deps = dependencyArtifacts(await read(`${assembly}/pom.xml`));
-        const seam = deps.indexOf('greeting-user-side-service');
-        expect(deps.slice(seam, seam + 5), assembly).toEqual([
-          'greeting-user-side-service',
-          'billing-domain-contract',
-          'billing-domain-core',
-          'billing-user-side-service',
-          'billing-infra-greeting-gateway',
-        ]);
-      }
-    },
-  );
-
-  it('names the wiring adapter in what each of its patches refuses, on every binding', async () => {
+  it('names the wiring adapter in what each of its patches refuses', async () => {
     const named: string[] = [];
-    for (const framework of ['quarkus', 'spring', 'micronaut'] as const) {
-      for (const language of ['java', 'kotlin'] as const) {
-        for (const pkg of ['gradle', 'maven'] as const) {
-          for (const [entrypoint, arch] of [
-            ['arch.cli', 'cli'],
-            ['arch.server-http', 'rest'],
-          ] as const) {
-            const tags: readonly Tag[] = [
-              `lang.${language}`,
-              'runtime.jvm',
-              `pkg.${pkg}`,
-              `framework.${framework}`,
-              'arch.hexagonal',
-              entrypoint,
-              MODULITH_LAYOUT_TAG,
-              CONTEXT_TAG,
-            ];
-            const id = `bounded-context/${framework}-context${language === 'kotlin' ? '-kotlin' : ''}-${arch}`;
-            const adapter = resolveVertical(boundedContextVertical, tags).find((a) => a.id === id);
-            expect(adapter, id).toBeDefined();
-            const patches = await patchesOf(adapter as Adapter, tags);
-            // Every file it patches, drifted past recognition. The seam
-            // note's correction, after the dependencies, is the one that
-            // lets it be, since an absent note is one already corrected;
-            // every other patch refuses, naming this adapter, not the shell.
-            const refusers = patches.map((patch) => refuserOf(() => patch.apply('')));
-            expect(refusers, id).toEqual(patches.map((_, index) => (index === 1 ? null : id)));
-            named.push(...refusers.filter((refuser) => refuser !== null));
-          }
-        }
+    for (const pkg of ['gradle', 'maven'] as const) {
+      for (const [entrypoint, arch] of [
+        ['arch.cli', 'cli'],
+        ['arch.server-http', 'rest'],
+      ] as const) {
+        const tags: readonly Tag[] = [
+          'lang.java',
+          'runtime.jvm',
+          `pkg.${pkg}`,
+          'framework.quarkus',
+          'arch.hexagonal',
+          entrypoint,
+          MODULITH_LAYOUT_TAG,
+          CONTEXT_TAG,
+        ];
+        const id = `bounded-context/quarkus-context-${arch}`;
+        const adapter = resolveVertical(boundedContextVertical, tags).find((a) => a.id === id);
+        expect(adapter, id).toBeDefined();
+        const patches = await patchesOf(adapter as Adapter, tags);
+        // Every file it patches, drifted past recognition. The seam
+        // note's correction, after the dependencies, is the one that
+        // lets it be, since an absent note is one already corrected;
+        // every other patch refuses, naming this adapter, not the shell.
+        const refusers = patches.map((patch) => refuserOf(() => patch.apply('')));
+        expect(refusers, id).toEqual(patches.map((_, index) => (index === 1 ? null : id)));
+        named.push(...refusers.filter((refuser) => refuser !== null));
       }
     }
-    // The dependencies on each of the 24, and Spring's boot class (8)
-    // and Micronaut's `@Import` or handler list (8) besides.
-    expect(named).toHaveLength(40);
+    // The dependencies on each of the four.
+    expect(named).toHaveLength(4);
   });
 });
 
-/** Every JVM bootstrap answers the same two questions, identically. */
+/** Both JVM bootstraps answer the same two questions, identically. */
 const BOOTSTRAP_ANSWERS = Object.fromEntries(
-  ['quarkus', 'spring', 'micronaut'].flatMap((framework) =>
-    ['cli', 'rest'].flatMap((arch) =>
-      ['', '-kotlin'].map((lang) => [
-        `walking-skeleton/${framework}-${arch}${lang}-bootstrap`,
-        { basePackage: 'com.example', projectName: 'demo' },
-      ]),
-    ),
-  ),
+  ['cli', 'rest'].map((arch) => [
+    `walking-skeleton/quarkus-${arch}-bootstrap`,
+    { basePackage: 'com.example', projectName: 'demo' },
+  ]),
 );
 
 /**

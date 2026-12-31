@@ -1,13 +1,12 @@
 /**
  * Shared factory for the JVM walking-skeleton bootstrap adapters.
  *
- * Every JVM bootstrap — Quarkus, Spring, Micronaut, in Java or
- * Kotlin — emits the same shape: the binding-spec domain trisection
+ * Every JVM bootstrap — Quarkus in Java, one per entrypoint — emits the
+ * same shape: the binding-spec domain trisection
  * (`domain/kernel`, `domain/contract`, `domain/core`) plus a
- * framework-specific application layer. The trisection is
- * framework- and arch-independent per language, so under the basic
- * module layout it lives in one shared template tree per language
- * (`assets/composition/walking-skeleton/jvm-domain/<lang>`) and each
+ * Quarkus application layer. The trisection is arch-independent, so
+ * under the basic module layout it lives in one shared template tree
+ * (`assets/composition/walking-skeleton/jvm-domain/java`) and each
  * adapter renders it alongside its own application tree.
  *
  * Build files are not part of the source trees: they live in
@@ -16,8 +15,8 @@
  * (a shared `domain/` tree for the module build files plus one tree
  * per combination for the `application/` module(s)), selected at
  * contribute time from the manifest's `pkg.*` tag — the same sources
- * scaffold onto Gradle or Maven. The root files every entrypoint of
- * a (framework, language) pair shares — `settings.gradle.kts`/
+ * scaffold onto Gradle or Maven. The root files every entrypoint
+ * shares — `settings.gradle.kts`/
  * `pom.xml`, `build.gradle.kts`, `gradle.properties`, `README.md` —
  * are generated in `jvm-shared-root.ts` instead of templated, since
  * two entrypoints (`arch.cli` + `arch.server-http` both present)
@@ -32,9 +31,9 @@
  * branch below picks *which* trees and *which* root-file generator,
  * never whether composition is available.
  *
- * One adapter per (framework, arch, language) combination — the
- * resolver picks by predicate (`framework.*` + `arch.*` + `lang.*`),
- * per the composition contract's no-OR rule. All twelve share the
+ * One adapter per entrypoint — the resolver picks by predicate
+ * (`framework.quarkus` + `arch.*` + `lang.java`), per the composition
+ * contract's no-OR rule. Both share the
  * sticky `basePackage` / `projectName` questions so downstream
  * adapters (e.g. `sample-port-fake`) read them identically from the
  * manifest whichever bootstrap fired.
@@ -44,28 +43,20 @@ import { toUpsertPatches } from './adopted-files.js';
 import { jvmBuildSystem } from './jvm-build-system.js';
 import { jvmModuleLayout } from './jvm-module-layout.js';
 import { jvmModulithRootPatches } from './jvm-shared-root-modulith.js';
-import { jvmSharedRootPatches, type JvmFramework } from './jvm-shared-root.js';
+import { jvmSharedRootPatches } from './jvm-shared-root.js';
 import { packageToPath, validateBasePackage, validateProjectName } from '../util.js';
 import type { Adapter, ContributionFile, Question, Tag } from '../../contract/composition.js';
-
-/** Languages the JVM bootstraps scaffold. */
-export type JvmLanguage = 'java' | 'kotlin';
 
 /** Entrypoint shapes the JVM bootstraps scaffold. */
 export type JvmArch = 'cli' | 'rest';
 
-export type { JvmFramework } from './jvm-shared-root.js';
-
-/** Declaration of one JVM bootstrap combination. */
+/** Declaration of one JVM bootstrap. */
 export interface JvmBootstrapSpec {
-  /** Full adapter id, e.g. `walking-skeleton/spring-rest-bootstrap`. */
+  /** Full adapter id, e.g. `walking-skeleton/quarkus-rest-bootstrap`. */
   readonly id: string;
-  /** Framework tag suffix: `quarkus`, `spring`, `micronaut`. */
-  readonly framework: JvmFramework;
   readonly arch: JvmArch;
-  readonly language: JvmLanguage;
   /**
-   * Directory of the framework-specific template tree under
+   * Directory of the entrypoint's own template tree under
    * `assets/composition/walking-skeleton/`.
    */
   readonly templateDir: string;
@@ -81,8 +72,7 @@ export const ARCH_TAG: Readonly<Record<JvmArch, Tag>> = {
 };
 
 /**
- * The other entrypoint bootstrap of the same (framework, language)
- * pair — the adapter this one composes with when a tag set carries
+ * The other entrypoint's bootstrap — the adapter this one composes with when a tag set carries
  * both `arch.cli` and `arch.server-http`.
  *
  * Both declare the same two sticky questions, and sticky memory is
@@ -104,17 +94,15 @@ export const ARCH_TAG: Readonly<Record<JvmArch, Tag>> = {
  */
 function siblingBootstrapId(spec: JvmBootstrapSpec): string {
   const other: JvmArch = spec.arch === 'cli' ? 'rest' : 'cli';
-  const kotlin = spec.language === 'kotlin' ? '-kotlin' : '';
-  return `walking-skeleton/${spec.framework}-${other}${kotlin}-bootstrap`;
+  return `walking-skeleton/quarkus-${other}-bootstrap`;
 }
 
 function questions(spec: JvmBootstrapSpec): readonly Question[] {
-  const langLabel = spec.language === 'java' ? 'Java' : 'Kotlin';
   return [
     {
       id: 'basePackage',
-      prompt: `Base ${langLabel} package`,
-      doc: `Used as the root ${langLabel} package and Gradle group, e.g. com.example.`,
+      prompt: 'Base Java package',
+      doc: 'Used as the root Java package and Gradle group, e.g. com.example.',
       default: 'com.example',
       memory: 'sticky',
       shared: 'project',
@@ -135,9 +123,8 @@ function questions(spec: JvmBootstrapSpec): readonly Question[] {
 
 /**
  * Builds a walking-skeleton bootstrap adapter for one JVM
- * (framework, arch, language) combination. The adapter renders the
- * shared domain tree for its language/arch plus the framework tree
- * under `templateDir`, with the same variables threaded to both.
+ * entrypoint. The adapter renders the shared domain tree plus the
+ * entrypoint's own tree under `templateDir`, with the same variables threaded to both.
  */
 export function jvmBootstrapAdapter(spec: JvmBootstrapSpec): Adapter {
   const shortName = spec.id.split('/').pop() ?? spec.id;
@@ -149,7 +136,7 @@ export function jvmBootstrapAdapter(spec: JvmBootstrapSpec): Adapter {
     vertical: 'walking-skeleton',
     covers: ['entrypoint'],
     predicate: {
-      requires: [`framework.${spec.framework}`, ARCH_TAG[spec.arch], `lang.${spec.language}`],
+      requires: ['framework.quarkus', ARCH_TAG[spec.arch], 'lang.java'],
     },
     questions: questions(spec),
     sharesAnswersWith: [siblingBootstrapId(spec)],
@@ -169,8 +156,7 @@ export function jvmBootstrapAdapter(spec: JvmBootstrapSpec): Adapter {
       // The domain tree, the entrypoint-neutral modules' build files,
       // and every shared (non `application/`) path any rendered tree
       // touches (e.g. Quarkus's CDI `beans.xml`, `.gitignore`) are
-      // identical across every entrypoint of this (framework,
-      // language) pair, so they upsert via a seed+identity patch
+      // identical across every entrypoint, so they upsert via a seed+identity patch
       // instead of a whole-file write — the same "shared-file upsert"
       // `apply.ts` documents, letting `arch.cli` and
       // `arch.server-http` both resolve without conflict. The
@@ -186,11 +172,7 @@ export function jvmBootstrapAdapter(spec: JvmBootstrapSpec): Adapter {
       // costs nothing and keeps one rule here: `application/` is
       // written, everything else upserts.
       const [domain, app, sharedBuild, appOwn] = await Promise.all([
-        ctx.templates.render(
-          `composition/walking-skeleton/jvm-domain${suffix}/${spec.language}`,
-          '',
-          vars,
-        ),
+        ctx.templates.render(`composition/walking-skeleton/jvm-domain${suffix}/java`, '', vars),
         ctx.templates.render(appTemplateId(suffix), '', vars),
         ctx.templates.render(`${buildRoot}/${modulith ? 'shared' : 'domain'}`, '', vars),
         ctx.templates.render(`${buildRoot}/${combo}`, '', vars),
@@ -198,9 +180,7 @@ export function jvmBootstrapAdapter(spec: JvmBootstrapSpec): Adapter {
       const [appShared, appFiles] = partitionByApplicationPrefix(app);
       const [ownShared, ownFiles] = partitionByApplicationPrefix(appOwn);
       const rootInputs = {
-        framework: spec.framework,
         arch: spec.arch,
-        language: spec.language,
         buildSystem,
         basePackage,
         projectName,
@@ -220,8 +200,8 @@ export function jvmBootstrapAdapter(spec: JvmBootstrapSpec): Adapter {
 /**
  * Splits a rendered tree into files under `application/` (never
  * shared between entrypoints — kept as whole-file writes) and
- * everything else (shared across every entrypoint of the same
- * (framework, language) pair, and so must upsert).
+ * everything else (shared across every entrypoint, and so must
+ * upsert).
  */
 function partitionByApplicationPrefix(
   files: readonly ContributionFile[],

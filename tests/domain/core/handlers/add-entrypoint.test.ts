@@ -811,53 +811,6 @@ describe('keel add entrypoint on a modulith with bounded contexts', () => {
   });
 
   /**
-   * Rust's wiring prepends its crates to the new crate's
-   * `[dependencies]`, as observability does: the peer's lines sit below
-   * OpenTelemetry's in the twin, where the skeleton wired it first, and
-   * each added context's above them, the last added first — so the peer
-   * must be wired before observability runs, and the contexts after it,
-   * in recorded order, which `main.rs`'s `mod` lines read in too
-   * (roadmap R.3b). `billing` is added after `orders`, so a replay in
-   * the names' order, or in the reverse of the recorded one, wires
-   * them otherwise.
-   */
-  it('wires a Rust peer and each added context into the new crate where the twin with that history lists them', async () => {
-    const dials = { moduleLayout: 'modulith', withPeerContext: true } as const;
-    await scaffold('rust-cli', dials);
-    await addModule('orders', 'greeting');
-    await addModule('billing', 'orders');
-    const twin = path.join(root, 'twin');
-    await fs.ensureDir(twin);
-    await scaffold('rust-cli-http', dials, twin);
-    await addModule('orders', 'greeting', twin);
-    await addModule('billing', 'orders', twin);
-
-    const report = expectOk(await grow('http'));
-
-    expect((report.resolvedAdapters ?? []).map((adapter) => adapter.id)).toEqual(
-      expect.arrayContaining([
-        'walking-skeleton/rust-peer-context-http',
-        'bounded-context/rust-context-http',
-      ]),
-    );
-    const dependencies = (await fs.readFile(path.join(cwd, 'application/http/Cargo.toml'), 'utf8'))
-      .split('\n')
-      .map((line) => /^([a-z_-]+) = /.exec(line)?.[1])
-      .filter((name) => name !== undefined);
-    const oneOfEachGroup = [
-      'billing-domain-contract',
-      'orders-domain-contract',
-      'opentelemetry',
-      'guestbook-domain-contract',
-    ];
-    expect(dependencies.filter((name) => oneOfEachGroup.includes(name))).toEqual(oneOfEachGroup);
-    expect(await fs.readFile(path.join(cwd, 'application/http/src/main.rs'), 'utf8')).toContain(
-      'mod guestbook;\nmod orders;\nmod billing;\n',
-    );
-    expect(await digests(cwd)).toEqual(await digests(twin));
-  });
-
-  /**
    * TypeScript's peer wiring rewrites the mediator line the bootstrap
    * rendered, and each added context's splices its handler into
    * whatever that array then holds: the peer must be wired beside the
@@ -922,24 +875,21 @@ describe('keel add entrypoint on a modulith with bounded contexts', () => {
   /**
    * The JVM's wiring adds each context's modules to the new assembly's
    * build file right after the kernel on Gradle, as here (after the
-   * skeleton's seam on Maven, below), the last added first, and its
-   * handler to the lists the container reads, the last added last —
-   * Micronaut Kotlin's hand-wired mediator here, its parameters and its
-   * `listOf(…)` together. The peer's wiring rewrites the mediator the
-   * bootstrap rendered, so it is wired beside the new bootstrap, and the
-   * contexts after it, in recorded order (roadmap R.3d). The history is
-   * `orders`, `billing`, then `shipping`: no sort by name, either way,
-   * and no reversal gives that order.
+   * skeleton's seam on Maven, below), the last added first. The peer's
+   * wiring runs beside the new bootstrap, and the contexts after it, in
+   * recorded order (roadmap R.3d). The history is `orders`, `billing`,
+   * then `shipping`: no sort by name, either way, and no reversal gives
+   * that order.
    */
-  it('wires a Micronaut Kotlin peer and each added context into the new assembly’s mediator and build in the order the twin with that history has', async () => {
+  it('wires a Quarkus peer and each added context into the new assembly’s build in the order the twin with that history has', async () => {
     const dials = { moduleLayout: 'modulith', withPeerContext: true } as const;
-    await scaffold('micronaut-cli-kotlin', dials);
+    await scaffold('quarkus-cli', dials);
     await addModule('orders', 'greeting');
     await addModule('billing', 'orders');
     await addModule('shipping', 'billing');
     const twin = path.join(root, 'twin');
     await fs.ensureDir(twin);
-    await scaffold('micronaut-cli-rest-kotlin', dials, twin);
+    await scaffold('quarkus-cli-rest', dials, twin);
     await addModule('orders', 'greeting', twin);
     await addModule('billing', 'orders', twin);
     await addModule('shipping', 'billing', twin);
@@ -948,33 +898,9 @@ describe('keel add entrypoint on a modulith with bounded contexts', () => {
 
     expect((report.resolvedAdapters ?? []).map((adapter) => adapter.id)).toEqual(
       expect.arrayContaining([
-        'walking-skeleton/micronaut-peer-context-kotlin-rest',
-        'bounded-context/micronaut-context-kotlin-rest',
+        'walking-skeleton/quarkus-peer-context-rest',
+        'bounded-context/quarkus-context-rest',
       ]),
-    );
-    const api = 'application/api/src/main/kotlin/com/example/application/api';
-    for (const wiring of ['OrdersWiring', 'BillingWiring', 'ShippingWiring']) {
-      expect(report.changes).toContainEqual({ kind: 'create', path: `${api}/${wiring}.kt` });
-    }
-    const factory = await fs.readFile(path.join(cwd, `${api}/MediatorFactory.kt`), 'utf8');
-    expect(factory).toContain(
-      [
-        'fun mediator(',
-        '        welcome: Welcome,',
-        '        orders: OrdersHandler,',
-        '        billing: BillingHandler,',
-        '        shipping: ShippingHandler,',
-        '    ): Mediator =',
-        '        RegistryMediator(',
-        '            listOf(',
-        '                GreetHandler(),',
-        '                SignHandler(welcome),',
-        '                orders,',
-        '                billing,',
-        '                shipping,',
-        '            ),',
-        '        )',
-      ].join('\n'),
     );
     const build = await fs.readFile(path.join(cwd, 'application/api/build.gradle.kts'), 'utf8');
     const cores = build
@@ -986,23 +912,22 @@ describe('keel add entrypoint on a modulith with bounded contexts', () => {
   });
 
   /**
-   * Spring's wiring widens the fenced component scan of the new
-   * assembly's own boot class — `Main` for the CLI — and, on Maven,
-   * declares each context in that assembly's pom right after the
-   * skeleton's seam, which a fresh assembly pom carries (roadmap R.3d).
+   * On Maven the wiring declares each context in the new assembly's pom
+   * right after the skeleton's seam, which a fresh assembly pom carries
+   * (roadmap R.3d).
    */
-  it('wires a Spring peer and each added context into a new CLI assembly on Maven, as the twin with that history has them', async () => {
+  it('wires a Quarkus peer and each added context into a new CLI assembly on Maven, as the twin with that history has them', async () => {
     const dials = {
       buildSystem: 'maven',
       moduleLayout: 'modulith',
       withPeerContext: true,
     } as const;
-    await scaffold('spring-rest', dials);
+    await scaffold('quarkus-rest', dials);
     await addModule('orders', 'greeting');
     await addModule('billing', 'orders');
     const twin = path.join(root, 'twin');
     await fs.ensureDir(twin);
-    await scaffold('spring-cli-rest', dials, twin);
+    await scaffold('quarkus-cli-rest', dials, twin);
     await addModule('orders', 'greeting', twin);
     await addModule('billing', 'orders', twin);
 
@@ -1010,17 +935,10 @@ describe('keel add entrypoint on a modulith with bounded contexts', () => {
 
     expect((report.resolvedAdapters ?? []).map((adapter) => adapter.id)).toEqual(
       expect.arrayContaining([
-        'walking-skeleton/spring-peer-context-cli',
-        'bounded-context/spring-context-cli',
+        'walking-skeleton/quarkus-peer-context-cli',
+        'bounded-context/quarkus-context-cli',
       ]),
     );
-    const main = await fs.readFile(
-      path.join(cwd, 'application/cli/src/main/java/com/example/application/cli/Main.java'),
-      'utf8',
-    );
-    expect(
-      [...main.matchAll(/^\s+"com\.example\.([\w.]+)",?$/gm)].map((match) => match[1]),
-    ).toEqual(['application.cli', 'greeting', 'guestbook', 'orders', 'billing']);
     const pom = await fs.readFile(path.join(cwd, 'application/cli/pom.xml'), 'utf8');
     const seams = [...pom.matchAll(/<artifactId>(\w+)-user-side-service<\/artifactId>/g)].map(
       (match) => match[1],
@@ -1141,29 +1059,6 @@ describe('keel add entrypoint on a modulith with bounded contexts', () => {
     );
     expect(await manifestBytes()).toBe(manifest);
     expect(await fs.pathExists(path.join(cwd, 'cmd/http'))).toBe(false);
-  });
-
-  it('refuses it on a Rust modulith too, whose gateway is a crate of the context’s', async () => {
-    await scaffold('rust-cli', { moduleLayout: 'modulith' });
-    await addModule('orders', 'greeting');
-    const stored = await manifestAt();
-    await fsManifestStore.write(projectScopeRoot(cwd), {
-      ...stored,
-      modules: stored.modules.map(({ consumes: _, ...module }) => module),
-    });
-    expect(
-      await fs.pathExists(path.join(cwd, 'modules/orders/infra/greeting-gateway/Cargo.toml')),
-    ).toBe(true);
-    const manifest = await manifestBytes();
-
-    const error = expectErr(await grow('http'));
-
-    expect(error.code).toBe('keel.contexts-need-rewiring');
-    expect(error.message).toContain(
-      "the bounded context 'orders' holds a gateway to 'greeting', but this project's manifest",
-    );
-    expect(await manifestBytes()).toBe(manifest);
-    expect(await fs.pathExists(path.join(cwd, 'application/http'))).toBe(false);
   });
 
   it('refuses it on a TypeScript modulith too, whose gateway is a directory of the context’s package', async () => {

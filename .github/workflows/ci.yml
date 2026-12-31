@@ -33,7 +33,7 @@ jobs:
       # mise.toml a workstation runs `mise install` against and a web
       # session's start hook installs — the same file, so a runner and
       # a developer's machine cannot drift. Only the tools named here
-      # are installed; the JVM, Go and Rust entries are the e2e job's.
+      # are installed; the JVM and Go entries are the e2e job's.
       #
       # mise itself is not pinned: the action's cache key carries its
       # version, and the reproducible part is what mise.toml resolves,
@@ -81,30 +81,17 @@ jobs:
   # Sharded by toolchain, one job per stack family. Two reasons, and
   # neither is wall clock alone:
   #
-  #   - A shard installs only what its suites probe for. The Go, Rust
+  #   - A shard installs only what its suites probe for. The Go
   #     and web shards skip the JDK + Gradle + Maven provisioning
   #     entirely, which is the slowest setup here.
   #   - A red X reads `e2e (go)` instead of `e2e`, and re-running one
   #     stack does not re-run the JVM builds.
   #
-  # The JVM is then sharded again, along the grid its suites populate,
-  # and the two typologies are shaped differently because their volumes
-  # are. `basic` is twelve files and stays split by framework, four
-  # apiece — CLI and REST × Java and Kotlin — so a red X names the
-  # container whose wiring broke and the failing test inside it names
-  # the language and the shape. `modulith` is twenty-five and splits by
-  # framework × **language**, four apiece (six on Quarkus, which also
-  # carries the two non-cell variants).
-  #
-  # Language is a legal axis here for the first time, and it is the
-  # grid rather than an argument that made it one: a shard that runs
-  # nothing is worse than no shard, because the check name asserts
-  # coverage that does not exist — and until the modulith's Kotlin
-  # cells were populated, `jvm-modulith-*-kotlin` would have been
-  # exactly that. It is not an axis on the `basic` half, because there
-  # a language split buys attribution and no wall clock: those shards
-  # already sit near their longest-file floor, and each extra shard
-  # costs a fresh JDK + Gradle provisioning.
+  # The JVM is then sharded again: the `basic` cells, the `modulith`
+  # ones, the composed-entrypoint ones, the engine dial's cell, and one
+  # shard per `keel add module` cell. A shard that runs nothing is worse
+  # than no shard, because the check name asserts coverage that does not
+  # exist, so a shard goes when its last suite does.
   #
   # The `files` list is the shard's whole definition, and it is load
   # bearing: a suite in no shard never runs, which looks exactly like a
@@ -121,32 +108,24 @@ jobs:
   # shape actually shipped — a file timed against many neighbours
   # reads far slower than the same file timed against two.
   #
-  # Splitting the modulith files out of one job was worth several times
-  # over what attribution alone would buy. The floor is why it stops
-  # here rather than going finer: the smallest of these shards is
-  # already bound by its own longest file, so halving it again would
-  # buy attribution and nothing else.
-  #
-  # `keel add module` then populates that same 24-cell grid a second
-  # time, and there the split goes all the way down: one cell, one
+  # `keel add module` populates a four-cell grid, typology × build
+  # system, and there the split goes all the way down: one cell, one
   # file, one shard. Typology earns its place on this axis — it picks
   # the assembly the wiring class renders into and the build file the
-  # new dependencies anchor in, and on Spring it moves `@ComponentScan`
-  # between `Main` and `Application` — so a cell is a real
-  # intersection rather than a duplicate of its row. The failure these
-  # shards exist to name is the silent one: a container that never
-  # discovered a handler compiles clean and starts clean, and the only
-  # thing that catches it is a build of that exact framework, in that
-  # exact language, in that exact assembly. A red X reading
-  # `e2e (jvm-add-module-spring-cli-kotlin-maven)` is the diagnosis;
-  # the same failure inside a 24-file shard is a log to go read.
+  # new dependencies anchor in — so a cell is a real intersection rather
+  # than a duplicate of its row. The failure these shards exist to name
+  # is the silent one: a container that never discovered a handler
+  # compiles clean and starts clean, and the only thing that catches it
+  # is a build of that exact assembly. A red X reading
+  # `e2e (jvm-add-module-quarkus-cli-maven)` is the diagnosis; the same
+  # failure inside a wider shard is a log to go read.
   #
   # The cost is real and it is runner minutes, not wall clock: each of
   # these shards pays its own JDK + Gradle provisioning and its own
   # cold dependency resolve, where two files in one shard paid once.
   # They run in parallel, so the job's wall clock is one build. To
-  # collapse it, merge the `files` lists by framework × language the
-  # way the modulith half is grouped — the suites need no change.
+  # collapse it, merge the `files` lists the way the modulith half is
+  # grouped — the suites need no change.
   e2e:
     name: e2e (${{ matrix.shard.id }})
     runs-on: ubuntu-latest
@@ -162,25 +141,9 @@ jobs:
             tools: java javac gradle
             files: >-
               tests/e2e/walking-skeleton.test.ts
-              tests/e2e/walking-skeleton-quarkus-cli-kotlin.test.ts
               tests/e2e/walking-skeleton-rest.test.ts
-              tests/e2e/walking-skeleton-kotlin.test.ts
               tests/e2e/code-style-jvm.test.ts
-          - id: jvm-basic-spring
-            tools: java javac gradle
-            files: >-
-              tests/e2e/walking-skeleton-spring-cli.test.ts
-              tests/e2e/walking-skeleton-spring-cli-kotlin.test.ts
-              tests/e2e/walking-skeleton-spring.test.ts
-              tests/e2e/walking-skeleton-spring-kotlin.test.ts
-          - id: jvm-basic-micronaut
-            tools: java javac gradle
-            files: >-
-              tests/e2e/walking-skeleton-micronaut-cli.test.ts
-              tests/e2e/walking-skeleton-micronaut-cli-kotlin.test.ts
-              tests/e2e/walking-skeleton-micronaut.test.ts
-              tests/e2e/walking-skeleton-micronaut-kotlin.test.ts
-          - id: jvm-modulith-quarkus-java
+          - id: jvm-modulith-quarkus
             tools: java javac gradle mvn
             files: >-
               tests/e2e/modulith-quarkus-rest-gradle.test.ts
@@ -207,14 +170,6 @@ jobs:
             tools: java javac gradle mvn
             files: >-
               tests/e2e/add-module-quarkus-rest-maven.test.ts
-          - id: jvm-add-module-quarkus-rest-kotlin-gradle
-            tools: java javac gradle
-            files: >-
-              tests/e2e/add-module-quarkus-rest-kotlin-gradle.test.ts
-          - id: jvm-add-module-quarkus-rest-kotlin-maven
-            tools: java javac gradle mvn
-            files: >-
-              tests/e2e/add-module-quarkus-rest-kotlin-maven.test.ts
           - id: jvm-add-module-quarkus-cli-gradle
             tools: java javac gradle
             files: >-
@@ -223,182 +178,23 @@ jobs:
             tools: java javac gradle mvn
             files: >-
               tests/e2e/add-module-quarkus-cli-maven.test.ts
-          - id: jvm-add-module-quarkus-cli-kotlin-gradle
-            tools: java javac gradle
-            files: >-
-              tests/e2e/add-module-quarkus-cli-kotlin-gradle.test.ts
-          - id: jvm-add-module-quarkus-cli-kotlin-maven
-            tools: java javac gradle mvn
-            files: >-
-              tests/e2e/add-module-quarkus-cli-kotlin-maven.test.ts
-          - id: jvm-add-module-spring-rest-gradle
-            tools: java javac gradle
-            files: >-
-              tests/e2e/add-module-spring-rest-gradle.test.ts
-          - id: jvm-add-module-spring-rest-maven
-            tools: java javac gradle mvn
-            files: >-
-              tests/e2e/add-module-spring-rest-maven.test.ts
-          - id: jvm-add-module-spring-rest-kotlin-gradle
-            tools: java javac gradle
-            files: >-
-              tests/e2e/add-module-spring-rest-kotlin-gradle.test.ts
-          - id: jvm-add-module-spring-rest-kotlin-maven
-            tools: java javac gradle mvn
-            files: >-
-              tests/e2e/add-module-spring-rest-kotlin-maven.test.ts
-          - id: jvm-add-module-spring-cli-gradle
-            tools: java javac gradle
-            files: >-
-              tests/e2e/add-module-spring-cli-gradle.test.ts
-          - id: jvm-add-module-spring-cli-maven
-            tools: java javac gradle mvn
-            files: >-
-              tests/e2e/add-module-spring-cli-maven.test.ts
-          - id: jvm-add-module-spring-cli-kotlin-gradle
-            tools: java javac gradle
-            files: >-
-              tests/e2e/add-module-spring-cli-kotlin-gradle.test.ts
-          - id: jvm-add-module-spring-cli-kotlin-maven
-            tools: java javac gradle mvn
-            files: >-
-              tests/e2e/add-module-spring-cli-kotlin-maven.test.ts
-          - id: jvm-add-module-micronaut-rest-gradle
-            tools: java javac gradle
-            files: >-
-              tests/e2e/add-module-micronaut-rest-gradle.test.ts
-          - id: jvm-add-module-micronaut-rest-maven
-            tools: java javac gradle mvn
-            files: >-
-              tests/e2e/add-module-micronaut-rest-maven.test.ts
-          - id: jvm-add-module-micronaut-rest-kotlin-gradle
-            tools: java javac gradle
-            files: >-
-              tests/e2e/add-module-micronaut-rest-kotlin-gradle.test.ts
-          - id: jvm-add-module-micronaut-rest-kotlin-maven
-            tools: java javac gradle mvn
-            files: >-
-              tests/e2e/add-module-micronaut-rest-kotlin-maven.test.ts
-          - id: jvm-add-module-micronaut-cli-gradle
-            tools: java javac gradle
-            files: >-
-              tests/e2e/add-module-micronaut-cli-gradle.test.ts
-          - id: jvm-add-module-micronaut-cli-maven
-            tools: java javac gradle mvn
-            files: >-
-              tests/e2e/add-module-micronaut-cli-maven.test.ts
-          - id: jvm-add-module-micronaut-cli-kotlin-gradle
-            tools: java javac gradle
-            files: >-
-              tests/e2e/add-module-micronaut-cli-kotlin-gradle.test.ts
-          - id: jvm-add-module-micronaut-cli-kotlin-maven
-            tools: java javac gradle mvn
-            files: >-
-              tests/e2e/add-module-micronaut-cli-kotlin-maven.test.ts
-          - id: jvm-modulith-quarkus-kotlin
-            tools: java javac gradle mvn
-            files: >-
-              tests/e2e/modulith-quarkus-rest-kotlin-gradle.test.ts
-              tests/e2e/modulith-quarkus-rest-kotlin-maven.test.ts
-              tests/e2e/modulith-quarkus-cli-kotlin-gradle.test.ts
-              tests/e2e/modulith-quarkus-cli-kotlin-maven.test.ts
-          - id: jvm-modulith-spring-java
-            tools: java javac gradle mvn
-            files: >-
-              tests/e2e/modulith-spring-rest-gradle.test.ts
-              tests/e2e/modulith-spring-rest-maven.test.ts
-              tests/e2e/modulith-spring-cli-gradle.test.ts
-              tests/e2e/modulith-spring-cli-maven.test.ts
-          - id: jvm-modulith-spring-kotlin
-            tools: java javac gradle mvn
-            files: >-
-              tests/e2e/modulith-spring-rest-kotlin-gradle.test.ts
-              tests/e2e/modulith-spring-rest-kotlin-maven.test.ts
-              tests/e2e/modulith-spring-cli-kotlin-gradle.test.ts
-              tests/e2e/modulith-spring-cli-kotlin-maven.test.ts
-          - id: jvm-modulith-micronaut-java
-            tools: java javac gradle mvn
-            files: >-
-              tests/e2e/modulith-micronaut-rest-gradle.test.ts
-              tests/e2e/modulith-micronaut-rest-maven.test.ts
-              tests/e2e/modulith-micronaut-cli-gradle.test.ts
-              tests/e2e/modulith-micronaut-cli-maven.test.ts
-          - id: jvm-modulith-micronaut-kotlin
-            tools: java javac gradle mvn
-            files: >-
-              tests/e2e/modulith-micronaut-rest-kotlin-gradle.test.ts
-              tests/e2e/modulith-micronaut-rest-kotlin-maven.test.ts
-              tests/e2e/modulith-micronaut-cli-kotlin-gradle.test.ts
-              tests/e2e/modulith-micronaut-cli-kotlin-maven.test.ts
-          # The composed-entrypoint grid: the stacks whose tag set
-          # carries both `arch.cli` and `arch.server-http`, so one
-          # hexagon ships two deployment units. Eighteen files, six
-          # shards, and both numbers are choices worth stating.
+          # The composed-entrypoint grid: the stack whose tag set carries
+          # both `arch.cli` and `arch.server-http`, so one hexagon ships
+          # two deployment units. The `modulith` half is exhausted, one
+          # file per build system; the `basic` half is sampled at one
+          # build, since the modulith cells re-exercise the shared seed
+          # builders in `jvm-shared-root.ts` on every run anyway.
           #
-          # **Eighteen files.** The `modulith` half is exhausted — 6
-          # combo stacks × 2 build systems = 12 — because that is what
-          # issue #108 is about and no build had ever compiled one.
-          # The `basic` half is sampled at one build per stack (6),
-          # the build system alternating so both appear against each
-          # framework and each language: PR #110 built all twelve of
-          # those by hand before shipping, so what was missing there
-          # was a standing check rather than a first look, and the
-          # twelve modulith cells re-exercise the shared seed builders
-          # in `jvm-shared-root.ts` on every run anyway.
-          #
-          # **Six shards, not eighteen.** This follows the
-          # `jvm-modulith-*` convention (framework × language), not the
-          # `jvm-add-module-*` one (a job per cell). The add-module
-          # grid earned a job per cell because its cells are cheap
-          # enough to finish comfortably inside the matrix floor, so
-          # attribution was free. These cells build *two* assemblies
-          # apiece, so they cost more; grouped three to a shard they
-          # still finish inside that floor and cost the phase no wall
-          # clock, where eighteen would pay eighteen cold JDK+Gradle
-          # provisions for a red X that framework × language already
-          # names precisely enough.
-          #
-          # Within a shard the two Gradle cells are effectively tied
-          # and the Maven one is roughly half either, so no single
-          # file is the floor here and peeling one out would buy
-          # nothing. `mvn` is in every shard because every shard
-          # carries at least one Maven cell.
-          - id: jvm-combo-quarkus-java
+          # One shard rather than a job per cell as `jvm-add-module-*`
+          # takes: these cells build *two* assemblies apiece, and grouped
+          # they still finish inside the matrix floor, where three shards
+          # would pay three cold JDK+Gradle provisions.
+          - id: jvm-combo-quarkus
             tools: java javac gradle mvn
             files: >-
               tests/e2e/combo-modulith-quarkus-cli-rest-gradle.test.ts
               tests/e2e/combo-modulith-quarkus-cli-rest-maven.test.ts
               tests/e2e/combo-basic-quarkus-cli-rest-gradle.test.ts
-          - id: jvm-combo-quarkus-kotlin
-            tools: java javac gradle mvn
-            files: >-
-              tests/e2e/combo-modulith-quarkus-cli-rest-kotlin-gradle.test.ts
-              tests/e2e/combo-modulith-quarkus-cli-rest-kotlin-maven.test.ts
-              tests/e2e/combo-basic-quarkus-cli-rest-kotlin-maven.test.ts
-          - id: jvm-combo-spring-java
-            tools: java javac gradle mvn
-            files: >-
-              tests/e2e/combo-modulith-spring-cli-rest-gradle.test.ts
-              tests/e2e/combo-modulith-spring-cli-rest-maven.test.ts
-              tests/e2e/combo-basic-spring-cli-rest-maven.test.ts
-          - id: jvm-combo-spring-kotlin
-            tools: java javac gradle mvn
-            files: >-
-              tests/e2e/combo-modulith-spring-cli-rest-kotlin-gradle.test.ts
-              tests/e2e/combo-modulith-spring-cli-rest-kotlin-maven.test.ts
-              tests/e2e/combo-basic-spring-cli-rest-kotlin-gradle.test.ts
-          - id: jvm-combo-micronaut-java
-            tools: java javac gradle mvn
-            files: >-
-              tests/e2e/combo-modulith-micronaut-cli-rest-gradle.test.ts
-              tests/e2e/combo-modulith-micronaut-cli-rest-maven.test.ts
-              tests/e2e/combo-basic-micronaut-cli-rest-gradle.test.ts
-          - id: jvm-combo-micronaut-kotlin
-            tools: java javac gradle mvn
-            files: >-
-              tests/e2e/combo-modulith-micronaut-cli-rest-kotlin-gradle.test.ts
-              tests/e2e/combo-modulith-micronaut-cli-rest-kotlin-maven.test.ts
-              tests/e2e/combo-basic-micronaut-cli-rest-kotlin-maven.test.ts
           # Ten files where there were two, and the shape came from
           # a measurement that twice contradicted the obvious answer.
           #
@@ -448,69 +244,6 @@ jobs:
               tests/e2e/add-module-go.test.ts
               tests/e2e/fullstack-go.test.ts
               tests/e2e/fullstack-go-cli.test.ts
-          # Nine files, one shard — and unlike every earlier revision
-          # of this comment, that is now a choice with a cost rather
-          # than a free one.
-          #
-          # The old shape was floor-bound by files that all paid the
-          # same cold axum compile, which is why splitting bought
-          # attribution and nothing else. `modulith-rust-persistence`
-          # pays a cold `postgres` compile on top of that one and is
-          # comfortably the slowest file here, so peeling it out would
-          # cut real wall clock rather than relabel it.
-          #
-          # How much, nobody has measured, and the honest bound
-          # matters: that file's cost is a *contended* one — it shares
-          # the runner's cores with the others for much of its life,
-          # and run alone it would be faster, so a split lands this
-          # job well short of what "max of the two halves" suggests.
-          # Kept as one shard until someone measures the uncontended
-          # cost instead of estimating it, and, since roadmap T.4f, the
-          # shard's throughput beside it.
-          #
-          # `tools:` stays `cargo`, and the persistence cell is why
-          # that is worth stating: `tools:` is what a shard installs
-          # and probes for, not what its suites can reach. The
-          # runner's Docker daemon is there whether it is named or
-          # not, so the cell's contract test takes its Postgres from
-          # Testcontainers here, through the mirror the step after
-          # checkout sets up, and runs. That step already fails a
-          # shard whose daemon does not answer, so naming `docker`
-          # would add a second probe and nothing else; the JVM's
-          # persistence cells ride shards with no `docker` the same
-          # way. On a machine where no daemon answers, the emitted
-          # test returns early and `cargo test` still compiles every
-          # crate, which is what the cell exists to prove.
-          #
-          # `combo-basic-rust-cli-http` (roadmap T.4c) rides here, not
-          # in a combo shard: it needs cargo and nothing else, as every
-          # file here does, and one cell would not earn a shard of its
-          # own. It is `walking-skeleton-rust` retargeted at the combo
-          # stack: one package, two binaries, the same cold axum
-          # compile in a `CARGO_HOME` of its own. It runs beside the
-          # persistence file rather than after it (inference); the
-          # shard's time on a PR's run is what says so.
-          #
-          # `fullstack-rust-cli` (roadmap T.4f) is `fullstack-rust` with
-          # the CLI beside its server, another cold axum compile. With
-          # it and the combo cell the shard carries more cargo work than
-          # its workers absorb in parallel, so its wall is no longer the
-          # persistence file's alone: the research's packing model puts
-          # it near 203–209 s, throughput-bound, and still well inside
-          # the e2e phase's critical path (inference, until a PR's run
-          # measures it).
-          - id: rust
-            tools: cargo
-            files: >-
-              tests/e2e/walking-skeleton-rust.test.ts
-              tests/e2e/combo-basic-rust-cli-http.test.ts
-              tests/e2e/fullstack-rust.test.ts
-              tests/e2e/fullstack-rust-cli.test.ts
-              tests/e2e/modulith-rust-cli.test.ts
-              tests/e2e/modulith-rust-http.test.ts
-              tests/e2e/modulith-rust-peer-context.test.ts
-              tests/e2e/modulith-rust-persistence.test.ts
-              tests/e2e/add-module-rust.test.ts
           # Nine files where there were three. The modulith halves of
           # the two TypeScript stacks used to ride inside their
           # `walking-skeleton-*` files; they are cells, so they are
@@ -626,7 +359,7 @@ jobs:
           # scaffold needs no JDK even though it is the stack that
           # reported the bug. One image pull and a first-boot initdb
           # puts this shard an order of magnitude under the
-          # `jvm-modulith-quarkus-java` floor, so it costs the e2e
+          # `jvm-modulith-quarkus` floor, so it costs the e2e
           # phase no wall clock.
           - id: dev-compose
             tools: docker
@@ -644,7 +377,7 @@ jobs:
       # pull-through cache of Docker Hub — first for every
       # `docker.io` image, and falls back to Docker Hub only where
       # the mirror cannot answer. Every pull the suites make goes
-      # through dockerd — Testcontainers on the JVM, Go and Rust,
+      # through dockerd — Testcontainers on the JVM and Go,
       # Quarkus Dev Services, `docker compose` — so the daemon's
       # setting covers them all, and no suite or emitted test
       # changes. Images from any other registry are not mirrored;
@@ -652,8 +385,8 @@ jobs:
       #
       # Every shard runs it, whatever its `tools:`: the runner's
       # daemon is always there, so a Testcontainers case runs
-      # wherever its build does — `rust` and the JVM persistence
-      # shards pull without naming `docker`.
+      # wherever its build does — the JVM persistence shards pull
+      # without naming `docker`.
       #
       # The runner's own daemon.json, if it ships one, is merged
       # into, never replaced, and invalid JSON fails the step before
@@ -735,7 +468,6 @@ jobs:
               gradle)         tools="$tools gradle" ;;
               mvn)            tools="$tools maven" ;;
               go)             tools="$tools go" ;;
-              cargo)          tools="$tools rust" ;;
               npm|pnpm|docker|browser) ;;
               *) echo "::error::no mise tool known for probe '$tool'"; exit 1 ;;
             esac

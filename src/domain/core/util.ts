@@ -6,7 +6,7 @@
  */
 
 /**
- * Converts a dotted Java/Kotlin package (`com.acme.cli`) to its
+ * Converts a dotted Java package (`com.acme.cli`) to its
  * directory path (`com/acme/cli`). Used by adapters that render
  * package-qualified Java sources into `src/main/java/...`.
  */
@@ -119,7 +119,7 @@ export function beforeFirstImport(existing: string, lines: string): string {
   return `${existing.slice(0, match.index)}${lines}\n${existing.slice(match.index)}`;
 }
 
-/** C-family source — Java, Kotlin, TypeScript — or JSONC, as {@link codeOnly} reads it. */
+/** C-family source — Java, Gradle's Kotlin DSL, TypeScript — or JSONC, as {@link codeOnly} reads it. */
 export interface CodeOnly {
   /**
    * The source with every comment, and the inside of every string and

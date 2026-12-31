@@ -1,18 +1,15 @@
-# JVM stacks — Quarkus, Spring Boot, Micronaut
+# JVM stacks — Java with Quarkus
 
-Eighteen stacks share this page: three frameworks × three shapes ×
-two languages. The domain trisection is **byte-for-byte identical
-across the three frameworks per language** — only the application
-layer and the build wiring change.
+Three stacks share this page, one per shape. No framework enters the
+domain trisection — only the application layer and the build wiring
+know Quarkus.
 
-| Framework     | CLI (Java)      | REST (Java)      | CLI+REST (Java)      | CLI (Kotlin)           | REST (Kotlin)           | CLI+REST (Kotlin)           |
-| ------------- | --------------- | ---------------- | -------------------- | ---------------------- | ----------------------- | --------------------------- |
-| Quarkus 3     | `quarkus-cli`   | `quarkus-rest`   | `quarkus-cli-rest`   | `quarkus-cli-kotlin`   | `quarkus-rest-kotlin`   | `quarkus-cli-rest-kotlin`   |
-| Spring Boot 4 | `spring-cli`    | `spring-rest`    | `spring-cli-rest`    | `spring-cli-kotlin`    | `spring-rest-kotlin`    | `spring-cli-rest-kotlin`    |
-| Micronaut 4   | `micronaut-cli` | `micronaut-rest` | `micronaut-cli-rest` | `micronaut-cli-kotlin` | `micronaut-rest-kotlin` | `micronaut-cli-rest-kotlin` |
+| CLI           | REST           | CLI+REST           |
+| ------------- | -------------- | ------------------ |
+| `quarkus-cli` | `quarkus-rest` | `quarkus-cli-rest` |
 
-The `CLI+REST` columns are the six stacks that compose `arch.cli` and
-`arch.server-http` onto one hexagon — one shared domain, both
+`quarkus-cli-rest` composes `arch.cli` and `arch.server-http` onto one
+hexagon — one shared domain, both
 deployment units. Whichever entrypoint bootstrap resolves first seeds
 the root build files and the other composes onto them, so the module
 list, the reactor and the README carry both
@@ -20,7 +17,7 @@ list, the reactor and the README carry both
 under the modulith, where an entrypoint contributes a driving adapter
 _inside_ the context as well as its assembly).
 
-All target **Java 25** (Kotlin twins on JVM 25), build with **Gradle
+All target **Java 25**, build with **Gradle
 or Maven**, and scaffold on either **module layout** — `basic` (the
 flat trisection) or `modulith`.
 
@@ -47,37 +44,27 @@ Replacing the gateway with an HTTP twin built on
 `greeting/user-side/api/contract` is the whole of carving greeting
 out into its own service.
 
-Available on all twelve stacks. The guestbook tree itself is
-framework-independent — what differs is how each assembly binds the
-`Welcome` port, and every binding resolves the peer through its
-container's deferred handle (CDI `Instance`, Spring `ObjectProvider`,
-Micronaut `BeanProvider`) rather than eagerly. Resolving it during
+Available on all three stacks. The guestbook tree itself is
+framework-independent; the assembly binds the `Welcome` port in a
+`@Produces` method on `MediatorProducer`, with a `beans.xml` for the
+peer core, and resolves the peer through CDI's deferred `Instance`
+rather than eagerly. Resolving it during
 construction closes a cycle: mediator → `SignHandler` → `Welcome` →
 `GreetingService` → mediator.
 
-| Stack             | Binding                                                                          |
-| ----------------- | -------------------------------------------------------------------------------- |
-| Quarkus (Java/KT) | `@Produces` method on `MediatorProducer` + a `beans.xml` for the peer core       |
-| Spring (Java/KT)  | `@Bean` on `MediatorConfig` — **and** the peer package added to `@ComponentScan` |
-| Micronaut (Java)  | `@Factory` method — **and** the peer package added to `@Import(packages = …)`    |
-| Micronaut (KT)    | `@Factory` method + `SignHandler` added to the explicit handler list             |
-
-The two bold halves are the ones with no compile-time consequence:
-Spring's scan list and Micronaut's `@Import` list both name packages
-one by one, and a context missing from either is simply never
-discovered — no error, and an application that starts perfectly.
-That is why every combination also emits a `GuestbookWiringTest` in
-the assembly, which dispatches a `SignCommand` through the real
-container. It is the only thing in the project that goes red when a
-handler was never found.
+A handler ArC never discovered has no compile-time consequence: no
+error, and an application that starts perfectly. That is why the peer
+context also emits a `GuestbookWiringTest` in the assembly, which
+dispatches a `SignCommand` through the real container. It is the only
+thing in the project that goes red when a handler was never found.
 
 ## How to
 
 ```sh
 mkdir my-service && cd my-service
 npx @rgoussu.dev/keel new --stack=quarkus-rest              # interactive
-npx @rgoussu.dev/keel new --stack=spring-rest --build-system maven
-npx @rgoussu.dev/keel new --stack=micronaut-cli-kotlin --yes
+npx @rgoussu.dev/keel new --stack=quarkus-rest --build-system maven
+npx @rgoussu.dev/keel new --stack=quarkus-cli --yes
 npx @rgoussu.dev/keel new --stack=quarkus-rest --module-layout modulith
 npx @rgoussu.dev/keel new --stack=quarkus-cli-rest             # both entrypoints, one hexagon
 ```
@@ -130,8 +117,7 @@ my-service/
   scripts/           # cut-changelog.sh, which moves one into the other
 ```
 
-Plus: a framework-native test (Quarkus/Spring/Micronaut) driving the
-slice end to end, git initialised on the requested default branch, and
+Plus: a Quarkus test driving the slice end to end, git initialised on the requested default branch, and
 the manifest recording tags + answers for later `keel add` runs.
 
 The REST stacks additionally install
@@ -237,51 +223,37 @@ without a table of per-context spellings to go stale.
 
 **Each context binds in a wiring class of its own**,
 `<Name>Wiring` in the assembly's package, rather than as more producer
-methods on `MediatorProducer` / `MediatorConfig` / `MediatorFactory`.
+methods on `MediatorProducer`.
 Two contexts reaching the same third one each declare a
 `<Consumes>Client` and a `<Consumes>Gateway` in their own packages —
 different types, identical simple names — and one Java import block
 cannot name both.
 
-**What the container still has to be told varies by framework**, and
-each of those lists grows once per context:
-
-| Stack             | What `keel add module` widens                                        |
-| ----------------- | -------------------------------------------------------------------- |
-| Quarkus (Java/KT) | nothing — a `beans.xml` in the new `domain/core` is enough for ArC   |
-| Spring (Java/KT)  | the boot class's `@ComponentScan(basePackages = …)`                  |
-| Micronaut (Java)  | `@Import(packages = …)` on `MediatorFactory`                         |
-| Micronaut (KT)    | `mediator`'s hand-wired `listOf(…)`, plus the handler as a parameter |
-
-A context missing from any of those is never discovered: no error, no
-bean, and an application that starts perfectly. That is why every
-added context also emits a `<Name>WiringTest` in the assembly, which
-dispatches its command through the real Mediator out of the real
-container.
+**The container is told nothing more**: a `beans.xml` in the new
+`domain/core` is enough for ArC. Without it the context is never
+discovered: no error, no bean, and an application that starts
+perfectly. That is why every added context also emits a
+`<Name>WiringTest` in the assembly, which dispatches its command
+through the real Mediator out of the real container.
 
 **Growing an entrypoint wires them all.** A context's wiring is the
 same in each assembly but for its package line, written by an adapter
 of its own per entrypoint beside the one that writes the context's
 modules and registers them in `settings.gradle.kts` or the root
-`pom.xml`: the `<Name>Wiring` class and its test, the context's modules
-in that assembly's `build.gradle.kts` or `pom.xml`, and, where its
-container keeps a list, the context's entry in that assembly's — on
-Spring the `@ComponentScan` of its own boot class, `Main` in the CLI's
-and `Application` in the REST one. The peer context is split the same
+`pom.xml`: the `<Name>Wiring` class and its test, and the context's modules
+in that assembly's `build.gradle.kts` or `pom.xml`. The peer context is split the same
 way. So [`keel add entrypoint http`](../cli.md#keel-add-entrypoint) on
 a `quarkus-cli` modulith writes the peer's `GuestbookWiringTest` and
 its `Welcome` binding in `application/api/`, where it has one, and
 each added context's `<Name>Wiring`, in the order the contexts were
 added — the tree `quarkus-cli-rest` given the same history has, down
 to the order of the new assembly's dependencies, the last added first
-— and never reads the `application/cli/` files already there. On
-Spring and Micronaut, the lists the new assembly's container reads
-take the contexts in that order too, the last added last.
+— and never reads the `application/cli/` files already there.
 
 ### The other stacks
 
 Every other stack family carries the same dial —
-→ [Go](go.md#module-layout), [Rust](rust.md#module-layout),
+→ [Go](go.md#module-layout),
 [`ts-http`](ts-http.md#module-layout),
 [`web-components`](web-components.md#module-layout).
 
@@ -295,39 +267,17 @@ specification APIs (`jakarta.inject`, `jakarta.enterprise.cdi-api`),
 declared `compileOnly`/`provided` so neither reaches a runtime
 classpath.
 
-Each composition root then reads that same marker in its own idiom:
+`@DomainHandler` is a CDI stereotype and the domain modules ship a
+`beans.xml`, so ArC discovers every handler that carries it.
 
-| Stack             | Mechanism                                                               |
-| ----------------- | ----------------------------------------------------------------------- |
-| Quarkus (Java/KT) | `@DomainHandler` is a CDI stereotype; domain modules ship a `beans.xml` |
-| Spring (Java/KT)  | `@ComponentScan` include filter naming `DomainHandler.class`            |
-| Micronaut (Java)  | `@Import(packages = …, annotated = "…DomainHandler")` on the factory    |
-| Micronaut (KT)    | explicit list in `MediatorFactory` — see below                          |
-
-The mediator factory then takes the discovered collection
-(`List<Handler<?, ?>>` on Spring, CDI `Instance` on Quarkus), so
-adding an aggregate to the domain needs no edit in the composition
-root.
-
-Micronaut Java is the one that reads differently: an `@Import`ed bean
-definition carries no resolved generic arguments, so it satisfies no
-parameterized injection point and an injected `List<Handler<?, ?>>`
-would arrive empty. Its factory gathers handlers through `BeanContext`
-instead — a lookup deliberately confined to the composition root.
-
-**Micronaut Kotlin is the exception.** Micronaut resolves DI at
-compile time, so discovery needs its annotation processor to run over
-`domain/core` — which would put the framework inside the domain's own
-build. The Java bootstrap dodges that with `@Import`, but `@Import` is
-documented as Java-only, so the Kotlin bootstrap hand-wires its
-handler list instead. The domain stays framework-free; the list is
-explicit.
+The mediator producer then takes the discovered collection, a CDI
+`Instance`, so adding an aggregate to the domain needs no edit in the
+composition root.
 
 **Dispatching from inside a handler.** `@Singleton` is a pseudo-scope,
 so beans get no client proxy and a handler that injected a `Mediator`
 directly would close a construction cycle (Quarkus rejects it at build
-time). Take a `Provider<Mediator>` instead — the one lazy seam CDI,
-Spring and Micronaut all honour:
+time). Take a `Provider<Mediator>` instead, the lazy seam of `jakarta.inject`:
 
 ```java
 @DomainHandler
@@ -342,9 +292,6 @@ public final class TransferHandler implements Handler<TransferCommand, Receipt> 
 }
 ```
 
-The pseudo-scope is also what keeps Kotlin's final-by-default classes
-usable as beans without the all-open compiler plugin.
-
 ## Verify it runs
 
 ```sh
@@ -353,17 +300,17 @@ usable as beans without the all-open compiler plugin.
 
 ## Add next
 
-| Goal                           | Command                                     | Notes                                                                                |
-| ------------------------------ | ------------------------------------------- | ------------------------------------------------------------------------------------ |
-| Container image                | `keel add containerization`                 | REST shapes; sticky JVM-vs-native flavor, Spring gets Native Build Tools patched in. |
-| CI pipeline                    | `keel add ci`                               | Build-and-test on push; `./gradlew build` or `./mvnw verify` per the recorded tag.   |
-| Native CLI binaries on release | `keel add distribution`                     | `quarkus-cli` on Gradle today — see [distribution](../verticals/distribution.md).    |
-| Local dev infra                | `keel add dev-env`                          | Already default on REST stacks.                                                      |
-| Pair with a frontend           | `keel link ../frontend && keel add gateway` | See [gateway](../verticals/gateway.md).                                              |
+| Goal                           | Command                                     | Notes                                                                              |
+| ------------------------------ | ------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Container image                | `keel add containerization`                 | REST shapes; sticky JVM-vs-native flavor.                                          |
+| CI pipeline                    | `keel add ci`                               | Build-and-test on push; `./gradlew build` or `./mvnw verify` per the recorded tag. |
+| Native CLI binaries on release | `keel add distribution`                     | `quarkus-cli` on Gradle today — see [distribution](../verticals/distribution.md).  |
+| Local dev infra                | `keel add dev-env`                          | Already default on REST stacks.                                                    |
+| Pair with a frontend           | `keel link ../frontend && keel add gateway` | See [gateway](../verticals/gateway.md).                                            |
 
 ## Related
 
 - [Stack catalog](README.md) · [CLI reference](../cli.md) ·
   [Composition model](../composition.md)
-- Fullstack twins: [one per preset here that serves HTTP, twelve in
-  all, from `fullstack` to `fullstack-micronaut-cli-kotlin`](fullstack.md)
+- Fullstack twins: [one per preset here that serves HTTP, `fullstack`
+  and `fullstack-cli`](fullstack.md)

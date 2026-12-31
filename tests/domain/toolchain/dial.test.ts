@@ -15,7 +15,10 @@ import os from 'node:os';
 import fs from 'fs-extra';
 import { afterAll, describe, expect, it } from 'vitest';
 import { emptyManifestV2, type ManifestV2 } from '../../../src/domain/contract/manifest.js';
-import type { ToolchainNeed } from '../../../src/domain/contract/toolchain.js';
+import {
+  ToolchainBlockSchema,
+  type ToolchainNeed,
+} from '../../../src/domain/contract/toolchain.js';
 import { installVertical } from '../../../src/domain/core/install.js';
 import { toolchainVertical } from '../../../src/domain/core/verticals/toolchain.js';
 import {
@@ -42,18 +45,13 @@ const PROFILES = [
   },
   {
     id: 'jvm + maven',
-    tags: ['lang.kotlin', 'runtime.jvm', 'framework.spring', 'arch.server-http', 'pkg.maven'],
+    tags: ['lang.java', 'runtime.jvm', 'framework.quarkus', 'arch.server-http', 'pkg.maven'],
     offers: ['mise', 'asdf', 'sdkman'],
   },
   {
     id: 'go',
     tags: ['lang.go', 'pkg.go-modules', 'arch.hexagonal', 'arch.server-http'],
     offers: ['mise', 'asdf', 'go-native'],
-  },
-  {
-    id: 'rust',
-    tags: ['lang.rust', 'pkg.cargo', 'arch.cli'],
-    offers: ['mise', 'asdf', 'rustup'],
   },
   {
     id: 'typescript + npm',
@@ -131,8 +129,16 @@ describe('the manager dial', () => {
   const node: ToolchainNeed = { tool: 'node', version: '22' };
   const pnpm: ToolchainNeed = { tool: 'pnpm', version: '10.33.0' };
   const jdk: ToolchainNeed = { tool: 'jdk', version: '25' };
-  const rust: ToolchainNeed = { tool: 'rust', version: '1' };
   const go: ToolchainNeed = { tool: 'go', version: '1.24' };
+
+  it('still reads and serves the rust need a removed Rust stack recorded', () => {
+    const block = ToolchainBlockSchema.parse({
+      schemaVersion: 1,
+      needs: [{ tool: 'rust', version: '1' }],
+      provider: 'rustup',
+    });
+    expect(offeredChoices(block.needs).map((c) => c.id)).toEqual(['mise', 'asdf']);
+  });
 
   it('offers a single only when it covers the needs whole', () => {
     expect(offeredChoices([node, pnpm]).map((c) => c.id)).not.toContain('nvm');
@@ -170,8 +176,6 @@ describe('the manager dial', () => {
     // answer — the coverage invariant, not a rule of sdkman's own.
     expect(offeredChoices([jdk]).map((c) => c.id)).toContain('sdkman');
     expect(offeredChoices([jdk, node]).map((c) => c.id)).not.toContain('sdkman');
-    expect(offeredChoices([rust]).map((c) => c.id)).toContain('rustup');
-    expect(offeredChoices([rust, node]).map((c) => c.id)).not.toContain('rustup');
     expect(offeredChoices([go]).map((c) => c.id)).toContain('go-native');
     expect(offeredChoices([go, jdk]).map((c) => c.id)).not.toContain('go-native');
   });

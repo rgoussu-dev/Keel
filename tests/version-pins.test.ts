@@ -24,7 +24,7 @@
  *
  * The sweep's detectors are syntactic nets — Maven properties and
  * dependency versions, Gradle plugin blocks and coordinates,
- * package.json ranges, Cargo requirements, go directives, image
+ * package.json ranges, go directives, image
  * references, emitted-workflow action refs, and the adapter constants
  * in `src/domain/core/adapters/`. Adding a pin in any of those shapes
  * without a registry entry fails here with the file and the match, and
@@ -121,12 +121,6 @@ const detectors: {
     applies: isAdapterSource,
     regex: () =>
       /['"]?((?:@[\w.-]+\/)?[\w.-]*[a-zA-Z][\w.-]*)['"]?[ \t]*:[ \t]*['"]([~^]?\d+\.\d+(?:\.\d+)?[\w.-]*)['"]/g,
-    keep: (match) => match[1] !== 'version',
-  },
-  {
-    id: 'cargo-requirement',
-    applies: (file) => byExtension('Cargo.toml', 'Cargo.toml.ejs')(file) || isAdapterSource(file),
-    regex: () => /^[ \t]*([\w-]+)[ \t]*=[ \t]*(?:\{[^}\n]*?version[ \t]*=[ \t]*)?"(\d[^"]*)"/gm,
     keep: (match) => match[1] !== 'version',
   },
   {

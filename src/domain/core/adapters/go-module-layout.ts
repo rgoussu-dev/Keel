@@ -35,7 +35,7 @@
  *   write. Adding one convenience alias here quietly turns that
  *   compile error back into a code-review rule.
  * - **The seam is a second aperture, and Go needs it for the
- *   opposite reason the JVM does.** On the JVM and in Rust
+ *   opposite reason the JVM does.** On the JVM
  *   `user-side/service` *narrows* what a peer may reach. Go has no
  *   such lever: `internal/` is scoped to the project root, so every
  *   package under it may import every other, and this seam narrows

@@ -4,7 +4,7 @@
  * project-wide sticky dials asked by `database-compose`: the SQL
  * `engine` (PostgreSQL default everywhere; MariaDB on the JVM
  * stacks, via the spec records in `persistence-engine.ts`) and the
- * `migrations` tool (Flyway default; Liquibase on Go/Rust/TS, via
+ * `migrations` tool (Flyway default; Liquibase on Go/TS, via
  * `migrations-tool.ts`). Migrations are plain SQL under either tool,
  * and the transactional boundary is a domain concept.
  *
@@ -34,8 +34,7 @@
  *     patches are seeded with the shared base.
  *
  * The first three are covered per stack by one predicate-selected
- * adapter (Quarkus/Java today; Kotlin and the other stacks follow
- * the observability vertical's factory pattern); the last two by
+ * adapter (Quarkus, Go, TypeScript); the last two by
  * language-agnostic adapters that resolve alongside it. On a stack
  * with no persistence adapter the install hard-fails naming the
  * uncovered dimensions — no half-installs.
@@ -45,19 +44,7 @@ import { databaseComposeAdapter } from '../adapters/database-compose.js';
 import { flywayMigrationsAdapter } from '../adapters/flyway-migrations.js';
 import { liquibaseMigrationsAdapter } from '../adapters/liquibase-migrations.js';
 import { goPersistenceAdapter } from '../adapters/go-persistence.js';
-import {
-  micronautPersistenceAdapter,
-  micronautPersistenceKotlinAdapter,
-} from '../adapters/micronaut-persistence.js';
-import {
-  quarkusPersistenceAdapter,
-  quarkusPersistenceKotlinAdapter,
-} from '../adapters/quarkus-persistence.js';
-import { rustPersistenceAdapter } from '../adapters/rust-persistence.js';
-import {
-  springPersistenceAdapter,
-  springPersistenceKotlinAdapter,
-} from '../adapters/spring-persistence.js';
+import { quarkusPersistenceAdapter } from '../adapters/quarkus-persistence.js';
 import { tsPersistenceAdapter } from '../adapters/ts-persistence.js';
 import { FLYWAY_TAG, LIQUIBASE_TAG } from '../adapters/migrations-tool.js';
 import { MIGRATE_SKILL_NAME } from '../adapters/migrations-skill.js';
@@ -83,14 +70,8 @@ export const persistenceVertical: Vertical = {
   reads: ['observability'],
   adapters: [
     quarkusPersistenceAdapter,
-    quarkusPersistenceKotlinAdapter,
-    springPersistenceAdapter,
-    springPersistenceKotlinAdapter,
-    micronautPersistenceAdapter,
-    micronautPersistenceKotlinAdapter,
     tsPersistenceAdapter,
     goPersistenceAdapter,
-    rustPersistenceAdapter,
     flywayMigrationsAdapter,
     liquibaseMigrationsAdapter,
     databaseComposeAdapter,

@@ -74,7 +74,6 @@ const PROBES_FOR: Readonly<Record<string, readonly (readonly string[])[]>> = {
   'pkg.gradle': [['gradle'], ['java', 'javac']],
   'pkg.maven': [['mvn'], ['java', 'javac']],
   'pkg.go-modules': [['go']],
-  'pkg.cargo': [['cargo']],
   'pkg.npm': [],
   'pkg.pnpm': [],
 };

@@ -60,7 +60,7 @@ async function scaffold(options: {
   const result = await mediator.dispatch(
     newProjectCommand({
       cwd,
-      stack: options.stack ?? 'rust-cli',
+      stack: options.stack ?? 'go-cli',
       answers: {},
       interactive: false,
       dryRun: false,
@@ -130,7 +130,7 @@ describe('keel add module front door', () => {
   });
 
   it('rejects a composite product root, pointing at the service directory', async () => {
-    await scaffold({ stack: 'fullstack-rust' });
+    await scaffold({ stack: 'fullstack-go' });
     const error = expectErr(await addModule('ordering'));
     expect(error.code).toBe('keel.invalid-module');
     expect(error.message).toMatch(/inside the service directory/);

@@ -250,8 +250,8 @@ export interface PathConflictRefusal {
   readonly anchor?: string;
   /**
    * A name the file already gives something of its own, where keel
-   * would add one of that name — a Kotlin mediator's `clock`
-   * parameter, beside the `clock` keel injects — when the conflict is
+   * would add one of that name — a parameter of its own, beside
+   * the one keel injects — when the conflict is
    * that clash: keel renames neither, and the two would not build.
    */
   readonly taken?: string;

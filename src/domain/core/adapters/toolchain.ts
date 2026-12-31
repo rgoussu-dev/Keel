@@ -3,7 +3,7 @@
  * derives the project's toolchain **needs** from the manifest's tags
  * and records them in the manifest's `toolchain` block
  * (`domain/contract/toolchain.ts`). The family adapters
- * (`jvm-toolchain`, `go-toolchain`, `rust-toolchain`,
+ * (`jvm-toolchain`, `go-toolchain`,
  * `node-toolchain`) differ only in which needs they derive;
  * everything else — reading the version-pin registry, the block
  * contribution, the README runbook note — is decided here so the

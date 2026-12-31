@@ -1,17 +1,16 @@
 /**
  * The files more than one adapter writes into, pinned byte for byte on
  * every single-service preset (`docs/roadmap.md` → R.1a): the root
- * `README.md`, `settings.gradle.kts`, `pom.xml`, `package.json`,
- * `Cargo.toml` and `.devcontainer/devcontainer.json`. Epic R moves
+ * `README.md`, `settings.gradle.kts`, `pom.xml`, `package.json` and
+ * `.devcontainer/devcontainer.json`. Epic R moves
  * their writers from appending to a ranked place (R.1), with ranks
  * chosen to reproduce the order a scaffold already has; this golden
  * landed first, on the appending code, and R.1 leaves every cell of it
- * byte-identical. Beside them, each Rust modulith assembly's
- * `Cargo.toml` and `src/main.rs`, each TypeScript assembly's
+ * byte-identical. Beside them, each TypeScript assembly's
  * `package.json` and `src/main.ts`, and each JVM modulith assembly's
  * build file, composition root and boot class, which the bootstrap and
  * the peer's and each context's wiring all write into (observability
- * too, on Rust and TypeScript): R.3b, R.3c and R.3d moved that wiring
+ * too, on TypeScript): R.3c and R.3d moved that wiring
  * into an adapter per entrypoint, and the bytes it leaves were pinned
  * on the code before each.
  *
@@ -108,25 +107,19 @@ const SHARED_FILES = [
   'settings.gradle.kts',
   'pom.xml',
   'package.json',
-  'Cargo.toml',
   '.devcontainer/devcontainer.json',
 ] as const;
 
 /**
- * The files of a Rust modulith's assemblies, of a TypeScript project's,
+ * The files of a TypeScript project's assemblies,
  * and of a JVM modulith's, that more than one adapter writes into,
  * whose writers R.3 splits per entrypoint. On the JVM those are each
  * assembly's build file, its composition root and its boot class,
- * `Main` or `Application` (Spring's carries the component scan), in
- * either language, under the default base package; the basic layout's
+ * `Main` or `Application`, under the default base package; the basic layout's
  * CLI assembly has its build file at the same path, and it is recorded
  * there too.
  */
 const ASSEMBLY_FILES = [
-  'application/cli/Cargo.toml',
-  'application/cli/src/main.rs',
-  'application/http/Cargo.toml',
-  'application/http/src/main.rs',
   'application/cli/package.json',
   'application/cli/src/main.ts',
   'application/rest/package.json',
@@ -134,15 +127,9 @@ const ASSEMBLY_FILES = [
   ...(['api', 'cli'] as const).flatMap((unit) => [
     `application/${unit}/build.gradle.kts`,
     `application/${unit}/pom.xml`,
-    ...[
-      'MediatorProducer',
-      'MediatorConfig',
-      'MediatorFactory',
-      unit === 'cli' ? 'Main' : 'Application',
-    ].flatMap((root) => [
-      `application/${unit}/src/main/java/com/example/application/${unit}/${root}.java`,
-      `application/${unit}/src/main/kotlin/com/example/application/${unit}/${root}.kt`,
-    ]),
+    ...['MediatorProducer', unit === 'cli' ? 'Main' : 'Application'].map(
+      (root) => `application/${unit}/src/main/java/com/example/application/${unit}/${root}.java`,
+    ),
   ]),
 ];
 

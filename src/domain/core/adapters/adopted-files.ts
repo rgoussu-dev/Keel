@@ -26,7 +26,7 @@
  * two entrypoints of one project run the same patch one after the
  * other, and what a reapply's divergence check holds a patch to.
  *
- * Every family writes the two files through here: the Go, Rust and
+ * Every family writes the two files through here: the Go and
  * web-components bootstraps and the product root's docs through
  * {@link adoptingRootFiles}, and the JVM and TypeScript shared roots
  * through {@link toUpsertPatches} and {@link readmeUpsert}.

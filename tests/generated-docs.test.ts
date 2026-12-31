@@ -230,9 +230,9 @@ describe('the stack matrix renderer', () => {
   const links = { pages: 'docs/stacks/', tiers: '#support-tiers' };
   const labels = {
     'go/': { name: 'Go', page: 'go.md' },
-    'rust/': { name: 'Rust', page: 'rust.md' },
+    'typescript/': { name: 'TypeScript', page: 'ts-http.md' },
   };
-  /** Go with a CLI, an HTTP server and its product; Rust with a CLI alone. */
+  /** Go with a CLI, an HTTP server and its product; TypeScript with a CLI alone. */
   const tiers = (defaults: TierFacts['defaults'] = {}): TierFacts => ({
     platforms: [
       {
@@ -243,13 +243,13 @@ describe('the stack matrix renderer', () => {
           { entrypoints: ['server-http', 'spa'], stack: 'fullstack-go', product: true },
         ],
       },
-      { key: 'rust/', presets: [{ entrypoints: ['cli'], stack: 'rust-cli', product: false }] },
+      { key: 'typescript/', presets: [{ entrypoints: ['cli'], stack: 'ts-cli', product: false }] },
     ],
     defaults: {
       'go-cli': 'first-class',
       'go-http': 'first-class',
       'fullstack-go': 'first-class',
-      'rust-cli': 'first-class',
+      'ts-cli': 'first-class',
       ...defaults,
     },
     singles: [],
@@ -280,7 +280,9 @@ describe('the stack matrix renderer', () => {
     expect(matrix).toContain(
       '| **Go** ([docs](docs/stacks/go.md)) | `go-cli` | `go-http` ◻ | `fullstack-go` |',
     );
-    expect(matrix).toContain('| **Rust** ([docs](docs/stacks/rust.md)) | `rust-cli` | — | — |');
+    expect(matrix).toContain(
+      '| **TypeScript** ([docs](docs/stacks/ts-http.md)) | `ts-cli` | — | — |',
+    );
     expect(matrix).toContain(
       "A product column's preset pairs the row's preset for that column's entrypoints, in `backend/`, with `web` in `frontend/`.",
     );
@@ -288,7 +290,7 @@ describe('the stack matrix renderer', () => {
 
   it('refuses a platform with no label, and a label that reaches no preset', () => {
     expect(() => renderStackMatrix(facts(tiers()), links, { 'go/': labels['go/'] })).toThrow(
-      /no label for `rust\/`/,
+      /no label for `typescript\/`/,
     );
     expect(() =>
       renderStackMatrix(facts(tiers()), links, {
@@ -302,7 +304,7 @@ describe('the stack matrix renderer', () => {
     expect(() =>
       renderStackMatrix(facts(tiers()), links, {
         ...labels,
-        'rust/': { name: 'Rust', page: 'nowhere.md' },
+        'typescript/': { name: 'TypeScript', page: 'nowhere.md' },
       }),
     ).toThrow(/docs\/stacks\/nowhere.md does not exist/);
     const twins = tiers({ 'go-cli-too': 'first-class' });
@@ -326,9 +328,9 @@ describe('the stack matrix renderer', () => {
   });
 
   it('refuses a placed preset with no default tier', () => {
-    const { 'rust-cli': _dropped, ...defaults } = tiers().defaults;
+    const { 'ts-cli': _dropped, ...defaults } = tiers().defaults;
     expect(() => renderStackMatrix(facts({ ...tiers(), defaults }), links, labels)).toThrow(
-      /`rust-cli` has no default tier/,
+      /`ts-cli` has no default tier/,
     );
   });
 

@@ -126,20 +126,15 @@ const HTTP_PROJECTS: readonly FamilyProject[] = [
   },
   {
     family: 'JVM, Maven',
-    tags: ['lang.kotlin', 'runtime.jvm', 'framework.spring', 'arch.server-http', 'pkg.maven'],
+    tags: ['lang.java', 'runtime.jvm', 'framework.quarkus', 'arch.server-http', 'pkg.maven'],
     answers: {
-      'walking-skeleton/spring-rest-kotlin-bootstrap': { projectName: 'api', basePackage: 'x.y' },
+      'walking-skeleton/quarkus-rest-bootstrap': { projectName: 'api', basePackage: 'x.y' },
     },
   },
   {
     family: 'Go',
     tags: ['lang.go', 'pkg.go-modules', 'arch.hexagonal', 'arch.server-http'],
     answers: { 'walking-skeleton/go-bootstrap': { projectName: 'shipper', modulePath: 'x/y' } },
-  },
-  {
-    family: 'Rust',
-    tags: ['lang.rust', 'pkg.cargo', 'arch.server-http'],
-    answers: { 'walking-skeleton/rust-bootstrap': { projectName: 'tool' } },
   },
   {
     family: 'TypeScript, pnpm',
@@ -276,9 +271,9 @@ describe('dev-container vertical', () => {
   it('installs Maven instead of Gradle when the manifest says so', async () => {
     const { tree } = await install({
       ...emptyManifestV2('2026-08-18T00:00:00Z', '0.0.0-test'),
-      tags: ['lang.kotlin', 'runtime.jvm', 'framework.spring', 'arch.server-http', 'pkg.maven'],
+      tags: ['lang.java', 'runtime.jvm', 'framework.quarkus', 'arch.server-http', 'pkg.maven'],
       answers: {
-        'walking-skeleton/spring-rest-kotlin-bootstrap': { projectName: 'api', basePackage: 'x.y' },
+        'walking-skeleton/quarkus-rest-bootstrap': { projectName: 'api', basePackage: 'x.y' },
       },
     });
     const features = parseDevcontainer(tree).features as Record<string, Record<string, unknown>>;
@@ -332,16 +327,6 @@ describe('dev-container vertical', () => {
     expect(features['ghcr.io/devcontainers/features/node:1']).toEqual({
       version: pinValue('node-active-lts'),
     });
-  });
-
-  it('provisions the Rust toolchain for the Rust stacks', async () => {
-    const { tree } = await install({
-      ...emptyManifestV2('2026-08-18T00:00:00Z', '0.0.0-test'),
-      tags: ['lang.rust', 'pkg.cargo', 'arch.cli'],
-      answers: { 'walking-skeleton/rust-bootstrap': { projectName: 'tool' } },
-    });
-    const features = parseDevcontainer(tree).features as Record<string, Record<string, unknown>>;
-    expect(features['ghcr.io/devcontainers/features/rust:1']).toEqual({});
   });
 });
 

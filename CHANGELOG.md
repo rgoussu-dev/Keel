@@ -12,6 +12,37 @@ use to keep a long-lived changelog scannable — and the root keeps
 
 ## [Unreleased]
 
+### Removed
+
+- **Kotlin, Spring Boot, Micronaut and Rust are gone from the
+  catalog.** keel now ships 16 presets on three back-end families, Go,
+  TypeScript and Java with Quarkus, beside the `web-components` front
+  end: `quarkus-cli`, `quarkus-rest`, `quarkus-cli-rest`, `go-cli`,
+  `go-http`, `go-cli-http`, `ts-cli`, `ts-http`, `ts-cli-http`,
+  `web-components`, and the products `fullstack`, `fullstack-cli`,
+  `fullstack-go`, `fullstack-go-cli`, `fullstack-ts` and
+  `fullstack-ts-cli`. The other 30 are refused as
+  `keel.unknown-stack`. **The 16 that stay scaffold the same files as
+  0.6.0-alpha**, byte for byte, and keep their ids. A project on a
+  removed preset keeps working, since nothing keel emits needs keel to
+  run; to add to it with keel, stay on 0.6.0-alpha
+  (`npx @rgoussu.dev/keel@0.6.0-alpha`). The adapters and their
+  templates are in the Git history, at that version.
+- **`rustup` is no longer a toolchain manager.** A manifest that
+  records a `rust` need is still read, and `keel toolchain install`
+  serves it through mise or asdf.
+
+### Changed
+
+- **The wizard and `keel ui` no longer ask for a framework** on keel's
+  own presets: Java's one framework is Quarkus. The question comes back
+  where a plugin adds a second one.
+- **`keel add module` reserves the words of the languages keel still
+  writes.** Names only Rust or Kotlin refused are free (`match`,
+  `trait`, `move`, `object`, `when`, …), and seven that TypeScript
+  refuses are now refused before anything is written: `arguments`,
+  `debugger`, `delete`, `eval`, `export`, `function`, `with`.
+
 ## Releases
 
 - [0.6.0-alpha](docs/releases/CHANGELOG.0.6.0-alpha.md) — 2026-12-31

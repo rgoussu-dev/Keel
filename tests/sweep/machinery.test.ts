@@ -190,7 +190,7 @@ describe("the sweep's files", () => {
   it("reads a preset's family off its tags, a product's off its backend's, and a file's off its name", async () => {
     const catalog = (await grid.read(catalogQuery())).stacks;
     const fullstack = await stackOf('fullstack');
-    expect(sweepFamilyOf(await stackOf('quarkus-cli-rest-kotlin'), catalog)).toBe('quarkus');
+    expect(sweepFamilyOf(await stackOf('quarkus-cli-rest'), catalog)).toBe('quarkus');
     expect(sweepFamilyOf(await stackOf('go-http'), catalog)).toBe('go');
     expect(sweepFamilyOf(fullstack, catalog)).toBe('quarkus');
     expect(sweepFamilyOf(await stackOf('fullstack-ts'), catalog)).toBe('typescript');
@@ -216,7 +216,7 @@ describe("the sweep's files", () => {
       sharedSweep(family, families, catalog, ['fullstack']).map((stack) => stack.id);
     expect(ids('quarkus')).toEqual(['fullstack']);
     expect(ids(null)).toEqual([]);
-    expect(ids('spring')).toEqual([]);
+    expect(ids('rails')).toEqual([]);
     // Narrowed first, the catalog would lack fullstack's backend.
     expect(() =>
       sweptBy(

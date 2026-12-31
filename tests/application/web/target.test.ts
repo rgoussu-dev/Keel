@@ -439,11 +439,11 @@ describe('a greenfield control', () => {
         ...greenfield(),
         target: { kind: 'new-project', stack: 'fullstack', layout: 'polyrepo' },
       },
-      { stack: 'fullstack-spring' },
+      { stack: 'fullstack-cli' },
     );
     expect(product.target).toEqual({
       kind: 'new-project',
-      stack: 'fullstack-spring',
+      stack: 'fullstack-cli',
       layout: 'polyrepo',
     });
   });
@@ -1046,21 +1046,21 @@ describe('what a preset move could not keep', () => {
     expect(onGo.notice).toBe('Moving to fullstack-go did not keep build system maven for backend.');
 
     // A product whose services all take their choices keeps quiet.
-    const spring = retarget(maven, { stack: 'fullstack-spring' });
-    const onSpring = settle(spring, {
+    const cli = retarget(maven, { stack: 'fullstack-cli' });
+    const onCli = settle(cli, {
       ...product(
-        'fullstack-spring',
-        service('backend', 'spring-rest', 'gradle', 'maven'),
+        'fullstack-cli',
+        service('backend', 'quarkus-cli-rest', 'gradle', 'maven'),
         service('frontend', 'web-components', 'npm', 'pnpm'),
       ),
       target: {
         kind: 'new-project',
-        stack: 'fullstack-spring',
+        stack: 'fullstack-cli',
         layout: 'monorepo',
         buildSystem: 'backend=maven,frontend=npm',
       },
     });
-    expect(onSpring.notice).toBe('');
+    expect(onCli.notice).toBe('');
   });
 
   /**
@@ -1408,15 +1408,15 @@ describe('the answers a preset move holds', () => {
   });
 
   it('places a held answer back on its question, and previews again for it', () => {
-    const moved = retarget(answered(), { stack: 'spring-rest' });
+    const moved = retarget(answered(), { stack: 'quarkus-cli-rest' });
     const first = previewed(moved, {
       questions: [
-        pending(bootstrap('spring-rest', 'basePackage'), 'com.example', shared),
+        pending(bootstrap('quarkus-cli-rest', 'basePackage'), 'com.example', shared),
         pending(BRANCH, 'main'),
       ],
     });
     expect(first.answers).toEqual({
-      'walking-skeleton/spring-rest-bootstrap': { basePackage: 'org.acme' },
+      'walking-skeleton/quarkus-cli-rest-bootstrap': { basePackage: 'org.acme' },
       'vcs/git-init': { defaultBranch: 'trunk' },
     });
     // That reply shows `com.example` and `main`: not the run's plan any
@@ -1426,7 +1426,7 @@ describe('the answers a preset move holds', () => {
 
     const second = previewed(first, {
       questions: [
-        pending(bootstrap('spring-rest', 'basePackage'), 'org.acme', shared),
+        pending(bootstrap('quarkus-cli-rest', 'basePackage'), 'org.acme', shared),
         pending(BRANCH, 'trunk'),
       ],
     });

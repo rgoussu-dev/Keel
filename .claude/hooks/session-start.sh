@@ -84,8 +84,8 @@ mise trust --quiet "${repo}/mise.toml"
 # start pays nothing for what a cold one installed.
 #
 # Two attempts, not one: mise installs the tools in parallel and a
-# cold rustup bootstrap has been seen to fail its first run and
-# succeed its second with nothing changed in between. A second miss
+# cold bootstrap has been seen to fail its first run and succeed its
+# second with nothing changed in between. A second miss
 # is a real error and stops the session loudly.
 echo "session-start: mise install"
 mise install --yes || { echo "session-start: retrying mise install once" >&2; mise install --yes; }
@@ -122,4 +122,4 @@ pnpm install
 jdk="$("${JAVA_HOME}/bin/javac" -version 2>&1 | grep -om1 'javac [0-9][^ ]*' | cut -d' ' -f2)"
 gradle_version="$(gradle --version 2>/dev/null | grep -om1 'Gradle [0-9][^ ]*' | cut -d' ' -f2)"
 mvn_version="$(mvn --version 2>/dev/null | grep -om1 'Apache Maven [0-9][^ ]*' || echo 'Maven absent')"
-echo "session-start: ready — JDK ${jdk}, Gradle ${gradle_version}, ${mvn_version}, node $(node --version), go $(go version | cut -d' ' -f3), $(cargo --version)"
+echo "session-start: ready — JDK ${jdk}, Gradle ${gradle_version}, ${mvn_version}, node $(node --version), go $(go version | cut -d' ' -f3)"

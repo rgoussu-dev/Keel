@@ -10,7 +10,7 @@
  * keyed to anything else reaches nothing. Before that it did worse than
  * nothing: it was seeded into the manifest of every scope the run
  * wrote, where an adapter scanning a fixed list of bootstrap ids found
- * a Quarkus package on a Spring project and split the package, and
+ * one family's package on another's project and split the package, and
  * `keel add` wrote it over an installed vertical's recorded answer
  * without re-rendering a file.
  *

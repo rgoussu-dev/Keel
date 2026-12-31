@@ -31,7 +31,6 @@ import { goNativeProvider } from './go-native.js';
 import { miseProvider } from './mise.js';
 import { nvmProvider } from './nvm.js';
 import type { ToolchainProvider } from './provider.js';
-import { rustupProvider } from './rustup.js';
 import { sdkmanProvider } from './sdkman.js';
 
 /** A curated composition of provider records, offered as one answer. */
@@ -60,8 +59,8 @@ export interface ToolchainDial {
  * the whole vocabulary, so it heads every list, and asdf — the other
  * universal record — follows it. The ecosystem-specific records come
  * after, and never crowd a list they do not belong on: sdkman is
- * offered only where the JVM is the whole declaration, rustup only on
- * Rust, and go-native only on Go, all of it fallout from the coverage
+ * offered only where the JVM is the whole declaration, and go-native
+ * only on Go, all of it fallout from the coverage
  * invariant rather than a rule of its own.
  */
 export const DIAL: ToolchainDial = {
@@ -71,7 +70,6 @@ export const DIAL: ToolchainDial = {
     nvmProvider,
     corepackProvider,
     sdkmanProvider,
-    rustupProvider,
     goNativeProvider,
   ],
   combinations: [

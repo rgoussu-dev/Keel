@@ -43,12 +43,10 @@ describe('stackSpelled', () => {
   it.each([
     // The family's other word: the JVM presets say `rest`, the rest `http`.
     ['quarkus-cli-http', 'quarkus-cli-rest'],
-    ['micronaut-http', 'micronaut-rest'],
     ['go-rest', 'go-http'],
     ['typescript-http', 'ts-http'],
     // The words in any order, with the family's default said or not.
-    ['kotlin-quarkus-rest', 'quarkus-rest-kotlin'],
-    ['kotlin-spring-http', 'spring-rest-kotlin'],
+    ['java-quarkus-rest', 'quarkus-rest'],
     ['java-quarkus-cli', 'quarkus-cli'],
     ['cli-http-go', 'go-cli-http'],
     ['spa-web-components', 'web-components'],
@@ -58,10 +56,9 @@ describe('stackSpelled', () => {
     // A product, by its backend: Quarkus, Java and HTTP go unsaid.
     ['fullstack-quarkus', 'fullstack'],
     ['fullstack-go-http', 'fullstack-go'],
-    ['fullstack-spring-rest', 'fullstack-spring'],
     ['fullstack-quarkus-cli-rest', 'fullstack-cli'],
-    ['fullstack-quarkus-rest-kotlin', 'fullstack-kotlin'],
-    ['fullstack-kotlin-spring-cli-http', 'fullstack-spring-cli-kotlin'],
+    ['fullstack-java-quarkus-rest', 'fullstack'],
+    ['fullstack-ts-cli-http', 'fullstack-ts-cli'],
     // Case and the spaces around it are forgiven.
     ['Quarkus-CLI', 'quarkus-cli'],
     [' go-http ', 'go-http'],
@@ -80,20 +77,22 @@ describe('stackSpelled', () => {
 
   it.each([
     // A word no facet answers to.
-    ['quarkus-cli-kotin'],
-    ['fullstack-spring-boot'],
+    ['quarkus-cli-rset'],
+    ['fullstack-quarkus-boot'],
+    // A family keel no longer ships reads as any word it never knew.
+    ['spring-rest'],
+    ['quarkus-cli-kotlin'],
     ['nope'],
     ['backend-go-http'],
     // A preset's word missing: every JVM id says its framework and its
-    // entrypoint, every Kotlin one its entrypoint.
+    // entrypoint.
     ['java-cli'],
-    ['spring'],
-    ['quarkus-kotlin'],
+    ['quarkus'],
     // No preset at all: Go has no front end, a product has a backend,
     // and its backend speaks one language.
     ['go-spa'],
     ['fullstack-web-components'],
-    ['fullstack-kotlin-go'],
+    ['fullstack-java-go'],
     // Two entrypoints from both ends: only a product says `fullstack`.
     ['cli-spa'],
   ])('names no preset for %s', (typed) => {
@@ -135,7 +134,7 @@ describe("a plugin's stacks", () => {
       tags: ['lang.go', 'framework.', 'arch.cli'],
     };
     const registry = withPlugin(odd);
-    expect(stackSpelled(registry, 'quarkus-cli-kotin')).toEqual({ kind: 'unknown' });
+    expect(stackSpelled(registry, 'quarkus-cli-rset')).toEqual({ kind: 'unknown' });
     expect(stackSpelled(registry, 'acme-cli')).toEqual({ kind: 'id', stack: odd });
     const spelling = stackSpelled(registry, 'quarkus-cli-http');
     expect(spelling.kind === 'spelled' ? spelling.stack.id : null).toBe('quarkus-cli-rest');
@@ -168,7 +167,7 @@ describe('stackReader', () => {
     }
   });
 
-  it('never reads a set of words as two presets, and reads 1,217 of them as one', () => {
+  it('never reads a set of words as two presets, and reads 585 of them as one', () => {
     // Every word the reading knows, in sets of up to six: what a typed
     // spelling names must not depend on which of two presets is meant.
     // The count of those naming one keeps the sweep from passing on a
@@ -183,7 +182,7 @@ describe('stackReader', () => {
       if (presets.length === 1) named++;
     }
     expect(ambiguous).toEqual([]);
-    expect(named).toBe(1217);
+    expect(named).toBe(585);
   });
 
   it("knows beyond the tags only the table's own words: its rows' `words`, and ids' other words", () => {
