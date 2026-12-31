@@ -1,8 +1,8 @@
 # Mutation testing over src/domain (roadmap #74), report-only.
 #
 # Not part of `verify`, and not run on PRs at all — deliberately. The
-# full run instruments ~9000 mutants and takes hours cold on a 4-vCPU
-# runner, which no fast gate absorbs; and with `thresholds.break`
+# full run tests ~19000 mutants, about 22 hours of a 4-vCPU runner,
+# so it is split into 16 shards, which no fast gate absorbs either; and with `thresholds.break`
 # null there is nothing for a PR to be gated on anyway. A report
 # nobody is gated on is most useful as a current picture of `main`,
 # so that is where it runs: every push lands an incremental run
@@ -15,7 +15,8 @@
 # The incremental state rides the actions cache under an
 # always-save key (unique per run, restored by prefix — a cache key
 # is immutable, so re-saving under one fixed key would never
-# update). Losing the cache costs a full run, not correctness.
+# update), one per shard. Losing the cache costs a full run, not
+# correctness.
 name: Mutation
 
 on:
@@ -40,10 +41,17 @@ concurrency:
 
 jobs:
   mutation:
-    name: mutation (src/domain)
+    name: mutation (src/domain, shard ${{ matrix.shard }})
     runs-on: ubuntu-latest
     # An incremental run is minutes; a cold or forced run is hours.
     timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+    env:
+      # `scripts/mutation-shards.mjs` splits `src/domain` by it.
+      MUTATION_SHARD: ${{ matrix.shard }}/16
 
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
@@ -64,9 +72,9 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: reports/stryker-incremental.json
-          key: stryker-incremental-${{ github.run_id }}
+          key: stryker-incremental-${{ matrix.shard }}of16-${{ github.run_id }}
           restore-keys: |
-            stryker-incremental-
+            stryker-incremental-${{ matrix.shard }}of16-
 
       - name: Mutation testing
         run: pnpm test:mutation ${{ (github.event_name == 'schedule' || inputs.force) && '--force' || '' }}
@@ -75,5 +83,23 @@ jobs:
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: mutation-report
+          name: mutation-report-${{ matrix.shard }}
           path: reports/mutation/
+
+  score:
+    name: mutation score
+    needs: mutation
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+
+      - name: Download the shard reports
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: mutation-report-*
+          path: reports/shards
+
+      - name: Add up the score
+        run: node scripts/mutation-summary.mjs reports/shards >> "$GITHUB_STEP_SUMMARY"

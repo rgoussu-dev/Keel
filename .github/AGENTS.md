@@ -111,10 +111,12 @@ on.
   (`pnpm test:mutation`) on every push to `main` — incremental, so only
   mutants whose code or covering tests changed are retested — plus a
   weekly full run and on dispatch. Report-only and deliberately absent
-  from PRs: a full run is hours on a runner, no fast gate absorbs that,
+  from PRs: a full run is about 22 hours of one runner, split over 16 shards
+  (`scripts/mutation-shards.mjs`) and added up by the `score` job, no
+  fast gate absorbs that,
   and with `thresholds.break` null there is nothing for a PR to be gated
   on. The incremental state rides the actions cache under an always-save
-  key; the HTML report is a run artifact. Moving onto PRs comes with the
+  key per shard; the HTML reports are run artifacts. Moving onto PRs comes with the
   break threshold, once the baseline settles.
 - **`version-currency.yml`** runs the opt-in suite under `tests/currency/`
   (`KEEL_RUN_CURRENCY=1`) weekly to compare each entry of

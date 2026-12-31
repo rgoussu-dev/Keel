@@ -547,6 +547,14 @@ of `main`; the job moves onto PRs when the break threshold does. The
 incremental state rides the actions cache, the report is a run
 artifact, and losing the cache costs a full run, not correctness.
 
+The full run outgrew one runner: on 2026-12-31, 18944 non-static mutants
+at the pace of the first 5020 came to about 22 hours, against the 6 a
+hosted job may take. The workflow therefore runs 16 shards side by side,
+each with its own incremental state and report artifact, and a last job
+writes the overall score and the score per file to the run's summary.
+`MUTATION_SHARD=3/16 pnpm test:mutation` runs one of them locally;
+`scripts/mutation-shards.mjs` decides which files that is.
+
 ### Version currency
 
 The emitted templates pin framework and tool versions (the Quarkus
