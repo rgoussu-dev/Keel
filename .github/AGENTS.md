@@ -156,14 +156,16 @@ actionable.
   Release whose body is that changelog file plus auto-generated notes.
   Dist-tag is derived from the prerelease identifier: `alpha` → `alpha`,
   `beta` → `beta`, `rc` → `next`, none → `latest`; unknown identifiers
-  are a hard error.
+  are a hard error. Until a stable version is published, prereleases
+  take `latest` too, the tag `npx` resolves.
 - Third-party actions are pinned to full commit SHAs with a `# vX.Y.Z`
   comment for supply-chain integrity. Dependabot (`dependabot.yml`)
   proposes grouped weekly updates, and covers this repo's own
   dependencies only — the emitted templates' pins have their own
   currency loop, above.
-- Secrets required: `NPM_TOKEN` for the release. The evals workflow's
-  `campaign` job additionally needs the key of whichever driver it runs —
+- The release needs no secret: npm trusts `release.yml` as publisher
+  through `id-token: write`. The evals workflow's
+  `campaign` job needs the key of whichever driver it runs —
   `ANTHROPIC_API_KEY` for `claude-code`, `OPENAI_API_KEY` for `codex` —
   and nothing else in CI reads either. Provenance is enabled via the
   release workflow's `id-token: write` permission.

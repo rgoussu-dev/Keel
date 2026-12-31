@@ -22,6 +22,9 @@ tag. The GitHub Actions release workflow does the rest.
 | _(none)_              | `latest`     |
 | anything else         | hard error   |
 
+While no stable version is on npm, every prerelease goes out under
+`latest` instead, so that `npx @rgoussu.dev/keel` runs the newest one.
+
 ## Checklist
 
 1. **`package.json`** — bump `version` to the target version (e.g.
@@ -68,9 +71,10 @@ tag. The GitHub Actions release workflow does the rest.
 3. Reruns `pnpm lint && pnpm typecheck && pnpm test && pnpm build`.
 4. Publishes to npm with `--provenance --access public`.
 5. Creates a GitHub Release whose body is the release's changelog file,
-   with auto-generated notes appended.
+   or a link to it when it is over 100,000 bytes, with auto-generated
+   notes appended.
 
-Required secret: `NPM_TOKEN`.
+No npm token: npm trusts `release.yml` as the package's publisher.
 
 ## Anti-patterns
 

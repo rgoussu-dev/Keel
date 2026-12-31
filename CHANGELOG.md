@@ -14,6 +14,11 @@ use to keep a long-lived changelog scannable — and the root keeps
 
 ### Fixed
 
+- **`npx @rgoussu.dev/keel` runs the newest release.** npm's `latest`
+  tag still named 0.1.0-alpha, which has no `keel new`, because
+  prereleases were only published under `alpha`. Until a stable version
+  exists, a prerelease now takes `latest`.
+
 - **An unknown `--stack` typed with words run together is answered
   with the id it spells.** `keel new --stack=gocli-http` was answered
   _did you mean 'go-http'?_: `gocli` is no id's word, so only `http`

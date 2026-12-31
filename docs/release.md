@@ -40,18 +40,21 @@ For maintainers of `@rgoussu.dev/keel`.
   | `rc`       | `next`       |
   | _none_     | `latest`     |
 
-  Any other identifier is a **hard error**.
+  Any other identifier is a **hard error**. While no stable version is
+  on npm, a prerelease is published under `latest` instead, the tag
+  `npx @rgoussu.dev/keel` resolves.
 
 - creates a GitHub Release whose body is the release's changelog file
-  plus auto-generated notes (marked prerelease for non-`latest`
-  dist-tags).
+  — or a link to it when it is over 100,000 bytes, since GitHub refuses
+  a body over 125,000 characters — plus auto-generated notes (marked
+  prerelease when the version has a prerelease identifier).
 
 ## Requirements
 
-- Repository secret `NPM_TOKEN`: an npm automation token with publish
-  rights on `@rgoussu.dev/keel`.
-- Provenance is enabled via the workflow's `id-token: write`
-  permission.
+- `release.yml` of this repository set as the package's trusted
+  publisher on npm. The workflow passes no npm token: its
+  `id-token: write` permission is what authenticates the publish and
+  signs the provenance.
 - Direct pushes to `main` are reserved for `chore(release)` tags —
   everything else goes through a PR.
 
