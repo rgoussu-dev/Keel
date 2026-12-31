@@ -51,17 +51,10 @@
  *
  * What the front door cannot read is the files the context is wired
  * into. A composition root that no longer holds its list in a shape
- * keel can read, or a Kotlin mediator already taking a parameter of
- * the context's name — `clock`, where persistence injects its `Clock`
- * — is a fact about that file, which the user may have edited, not
- * about the manifest: the adapter patching it refuses it as
- * `keel.path-conflict`, naming the file, before anything is written.
- * The same clash in the other order is where a card and its add part:
- * after `keel add module clock` on Micronaut Kotlin, persistence's card
- * reads the manifest and shows it ready, and only its preview and its
- * add meet the mediator's `clock` and refuse it. Nothing declares the
- * names a stack's root takes for its own, which is what would let this
- * front door refuse `clock` there first (roadmap Q3.5).
+ * keel can read is a fact about that file, which the user may have
+ * edited, not about the manifest: the adapter patching it refuses it
+ * as `keel.path-conflict`, naming the file, before anything is
+ * written.
  *
  * Past the gates, the run is the converge operation's (roadmap S.5):
  * `convergeOf`'s reading of one context (`../converge.ts`), which
@@ -74,7 +67,7 @@
  * the context among the modules, re-indexes the root map and rehashes
  * what that rewrote, and under a real run commits through the run's
  * one commit: the tree, the manifest, then the deferred actions —
- * manifest before actions, so a failed `cargo check` leaves a coherent
+ * manifest before actions, so a failed `pnpm install` leaves a coherent
  * pair and a re-run correctly refuses the now-installed name.
  */
 

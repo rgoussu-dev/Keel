@@ -126,7 +126,7 @@ export function buildProgram(deps: CliDeps): Command {
     )
     .option(
       '-s, --stack <id>',
-      'stack preset id, or its facets in any order, e.g. kotlin-spring-http (prompted when omitted and interactive; defaults to quarkus-cli otherwise)',
+      'stack preset id, or its facets in any order, e.g. java-quarkus-http (prompted when omitted and interactive; defaults to quarkus-cli otherwise)',
     )
     .option('-y, --yes', 'non-interactive — use defaults for unanswered questions', false)
     .option('--dry-run', 'print the plan without writing any file', false)
@@ -406,7 +406,7 @@ export function buildProgram(deps: CliDeps): Command {
     .option('-y, --yes', 'non-interactive — take the default manager instead of asking', false)
     .option(
       '--provider <id>',
-      "version manager to provision with, replacing any recorded choice: a provider id ('mise', 'asdf', 'nvm', 'corepack', 'sdkman', 'rustup', 'go-native') or a combination id ('nvm+corepack'); only choices covering the declared needs whole are accepted",
+      "version manager to provision with, replacing any recorded choice: a provider id ('mise', 'asdf', 'nvm', 'corepack', 'sdkman', 'go-native') or a combination id ('nvm+corepack'); only choices covering the declared needs whole are accepted",
     )
     .action(async (opts: { yes: boolean; provider?: string }): Promise<void> => {
       const result = await deps.mediator.dispatch(

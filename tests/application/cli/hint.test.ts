@@ -303,7 +303,7 @@ const TABLE: readonly {
       kind: 'elsewhere',
       vertical: 'containerization',
       services: [
-        { path: 'backend', stack: 'spring-rest-kotlin', readiness: 'included' },
+        { path: 'backend', stack: 'quarkus-rest', readiness: 'included' },
         { path: 'frontend', stack: 'web-components', readiness: 'included', fromProduct: true },
       ],
     },

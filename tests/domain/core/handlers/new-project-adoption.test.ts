@@ -47,7 +47,7 @@ const CRLF_CELLS: readonly {
   readonly answers: PresetAnswers;
   readonly reapplied: readonly string[];
 }[] = [
-  ...['go-cli-http', 'rust-cli-http', 'quarkus-cli-rest', 'ts-cli-http'].map((stack) => ({
+  ...['go-cli-http', 'quarkus-cli-rest', 'ts-cli-http'].map((stack) => ({
     stack,
     extras: ['persistence', 'toolchain'],
     answers: {},
@@ -124,14 +124,7 @@ const entriesOf = (gitignore: string): readonly string[] =>
 const withoutTitle = (readme: string): string => readme.replace(/^#[^\n]*\n+/, '');
 
 describe('keel new in a directory holding README.md and .gitignore', () => {
-  it.each([
-    'go-cli-http',
-    'rust-cli',
-    'web-components',
-    'quarkus-cli-rest',
-    'ts-cli-http',
-    'fullstack-go',
-  ])(
+  it.each(['go-cli-http', 'web-components', 'quarkus-cli-rest', 'ts-cli-http', 'fullstack-go'])(
     '%s keeps both, adds its own part to each, and writes every other file as it would',
     async (stack) => {
       const fresh = await scaffold(stack, {});

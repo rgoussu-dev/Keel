@@ -3,7 +3,7 @@
  * record on the dial that is *not* universal: it covers the JDK and
  * the two JVM build systems and nothing else, so by the coverage
  * invariant it is offered only where that is the whole declaration —
- * a JVM-only project. On anything carrying a Go, Rust or Node need
+ * a JVM-only project. On anything carrying a Go or Node need
  * it is simply never offered, which is the invariant doing its job
  * rather than a special case in the dial.
  *

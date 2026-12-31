@@ -23,9 +23,7 @@ describe('shipped cases and campaigns', () => {
     expect(campaign.runs).toBe(2);
     expect(campaign.resolved.map((c: { id: string }) => c.id)).toEqual([
       'navigation/quarkus-rest',
-      'navigation/spring-rest-kotlin',
       'navigation/go-http',
-      'navigation/rust-http',
       'navigation/ts-http',
       'navigation/fullstack',
     ]);

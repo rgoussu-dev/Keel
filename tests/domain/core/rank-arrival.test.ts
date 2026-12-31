@@ -20,11 +20,7 @@
  *   build file — its `settings.gradle.kts` includes, its `pom.xml`
  *   modules, its root `package.json` scripts — the user took out, all
  *   of them or one alone, then `keel add walking-skeleton --reapply`,
- *   against the scaffold as it was. The basic Rust crate's
- *   `Cargo.toml` is no such file: it is the bootstrap's own, which a
- *   reapply writes afresh, so no later run brings its CLI binary
- *   before R.2's growth, and `rust-cli-bootstrap.test.ts` holds that
- *   writer alone.
+ *   against the scaffold as it was.
  *
  * **Factory.** {@link installMediator} over the real templates and
  * filesystem, with a fake process runner and no deferred action — the
@@ -105,7 +101,6 @@ const GROWN: readonly Grown[] = [
   { stack: 'quarkus-rest', first: ['toolchain'], then: 'persistence' },
   { stack: 'go-http', first: ['toolchain'], then: 'persistence' },
   { stack: 'go-http', first: ['toolchain'], then: 'persistence', answers: LIQUIBASE },
-  { stack: 'rust-http', first: ['toolchain'], then: 'persistence' },
   { stack: 'ts-http', first: ['toolchain'], then: 'persistence' },
   { stack: 'go-cli', first: ['toolchain'], then: 'dev-env' },
   { stack: 'web-components', first: ['toolchain'], then: 'dev-env' },
@@ -135,9 +130,8 @@ const RESTORED: readonly Restored[] = [
     verticals: ['walking-skeleton'],
   })),
   { stack: 'go-cli-http', with: [], deleted: ['cli', 'http'], verticals: ['walking-skeleton'] },
-  { stack: 'rust-cli-http', with: [], deleted: ['cli', 'http'], verticals: ['walking-skeleton'] },
   { stack: 'ts-cli-http', with: [], deleted: ['cli', 'rest'], verticals: ['walking-skeleton'] },
-  ...['quarkus-rest', 'go-http', 'rust-http', 'ts-http'].map((stack) => ({
+  ...['quarkus-rest', 'go-http', 'ts-http'].map((stack) => ({
     stack,
     with: ['toolchain'],
     deleted: ['Observability', 'Monitoring stack'],

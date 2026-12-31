@@ -59,17 +59,6 @@ const entry = (id: string): Pin => {
   return pin;
 };
 
-/**
- * The spelling a surface may use instead of the version, for a tool
- * whose pin floats by construction. Only pins with no upstream check
- * (`"check": {"type": "none"}`) qualify — a major-only tag or a
- * `latest` tag that tracks the current stable release rather than
- * naming one. Rust is the only such tool today.
- */
-const FLOATING_SPELLING = 'latest';
-
-const floats = (source: string): boolean => entry(source).check.type === 'none';
-
 /** Where a version was found, and which tool it claims to provision. */
 interface Statement {
   readonly surface: 'devcontainer' | 'github' | 'gitlab';
@@ -84,7 +73,6 @@ const FEATURE_TOOL: Readonly<Record<string, PinnedTool>> = {
   'ghcr.io/devcontainers/features/java:1': 'jdk',
   'ghcr.io/devcontainers/features/node:1': 'node',
   'ghcr.io/devcontainers/features/go:1': 'go',
-  'ghcr.io/devcontainers/features/rust:1': 'rust',
 };
 
 /**
@@ -100,7 +88,6 @@ const PIPELINE_DETECTORS: readonly { tool: PinnedTool; regex: () => RegExp }[] =
   { tool: 'jdk', regex: () => /image:[ \t]*eclipse-temurin:([\w.]+)-j(?:dk|re)/g },
   { tool: 'node', regex: () => /image:[ \t]*node:([\w.]+)/g },
   { tool: 'go', regex: () => /image:[ \t]*golang:([\w.]+)/g },
-  { tool: 'rust', regex: () => /image:[ \t]*rust:([\w.]+)/g },
 ];
 
 /** Parses the rendered devcontainer.json, tolerating its comments. */
@@ -202,7 +189,7 @@ async function scaffold(scenario: Scenario, templates: TemplateSource): Promise<
   const gitlab = await emit(
     [ciVertical],
     Object.fromEntries(
-      ['jvm-pipeline', 'go-pipeline', 'rust-pipeline', 'ts-pipeline'].map((adapter) => [
+      ['jvm-pipeline', 'go-pipeline', 'ts-pipeline'].map((adapter) => [
         `ci/${adapter}`,
         { provider: 'gitlab-ci' },
       ]),
@@ -228,9 +215,7 @@ async function scaffold(scenario: Scenario, templates: TemplateSource): Promise<
  * The families, and exactly which surfaces state a version for which
  * tool. A surface that deliberately defers is absent by design and
  * stays absent: GitHub's Go setup reads `go-version-file: go.mod`,
- * the Rust workflow runs `rustup update stable`, the Rust dev
- * container feature takes the toolchain it ships with, and pnpm is
- * corepack-provisioned from the workspace's own `packageManager`
+ * and pnpm is corepack-provisioned from the workspace's own `packageManager`
  * field. Listing what *is* stated makes "a surface quietly stopped
  * stating its version" as red as "it states the wrong one".
  */
@@ -245,9 +230,9 @@ const SCENARIOS: readonly Scenario[] = [
   },
   {
     id: 'jvm-maven',
-    tags: ['lang.kotlin', 'runtime.jvm', 'framework.spring', 'arch.server-http', 'pkg.maven'],
+    tags: ['lang.java', 'runtime.jvm', 'framework.quarkus', 'arch.server-http', 'pkg.maven'],
     answers: {
-      'walking-skeleton/spring-rest-kotlin-bootstrap': { projectName: 'api', basePackage: 'x.y' },
+      'walking-skeleton/quarkus-rest-bootstrap': { projectName: 'api', basePackage: 'x.y' },
     },
     states: ['devcontainer:jdk', 'github:jdk', 'gitlab:jdk'],
   },
@@ -256,12 +241,6 @@ const SCENARIOS: readonly Scenario[] = [
     tags: ['lang.go', 'pkg.go-modules', 'arch.hexagonal', 'arch.server-http'],
     answers: { 'walking-skeleton/go-bootstrap': { projectName: 'shipper', modulePath: 'x/y' } },
     states: ['devcontainer:go', 'gitlab:go'],
-  },
-  {
-    id: 'rust',
-    tags: ['lang.rust', 'pkg.cargo', 'arch.hexagonal', 'arch.cli'],
-    answers: { 'walking-skeleton/rust-cli-bootstrap': { projectName: 'ferry' } },
-    states: ['gitlab:rust'],
   },
   {
     id: 'ts-npm',
@@ -296,7 +275,6 @@ const disagreements = ({ needs, statements }: Scaffold): string[] =>
     const need = needs.find((n) => n.tool === statement.tool);
     if (!need) return [`${label(statement)} states ${statement.version} but no need is recorded`];
     if (statement.version === need.version) return [];
-    if (need.source && floats(need.source) && statement.version === FLOATING_SPELLING) return [];
     return [`${label(statement)} states ${statement.version}, the block needs ${need.version}`];
   });
 
@@ -337,11 +315,11 @@ describe('the single-source rule for toolchain versions', () => {
     // `gradle`, `maven` and `pnpm` are provisioned by the project's
     // own wrapper / corepack, so no surface states their version —
     // the block is their only statement, guarded above.
-    for (const tool of ['jdk', 'go', 'node', 'rust'] satisfies PinnedTool[]) {
+    for (const tool of ['jdk', 'go', 'node'] satisfies PinnedTool[]) {
       expect(covered, tool).toContain(tool);
     }
     expect(Object.keys(TOOLCHAIN_PIN_SOURCE).sort()).toEqual(
-      ['gradle', 'go', 'jdk', 'maven', 'node', 'pnpm', 'rust'].sort(),
+      ['gradle', 'go', 'jdk', 'maven', 'node', 'pnpm'].sort(),
     );
   });
 });

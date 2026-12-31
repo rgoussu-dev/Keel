@@ -95,9 +95,9 @@ adapter that matches builds native binaries, so reading
 registry holds to being inside it and the installer holds its
 `tagsAdd` to. `quarkus-cli-native` declares `runtime.graalvm-native`,
 the container distribution adapters `dist.container-image`, and the
-Go, Rust, TypeScript and SPA image adapters `deploy.container-image`;
-the JVM image adapters keep the union, since which flavor they
-promote is an answer. An adapter declaring none is read as promoting
+Go, TypeScript and SPA image adapters `deploy.container-image`;
+the JVM image adapter keeps the union, since which flavor it
+promotes is an answer. An adapter declaring none is read as promoting
 the whole union.
 
 A vertical may also declare **`reads`**: the verticals whose presence
@@ -272,8 +272,8 @@ field names it).
 The tags travel in the refusal's `missing` field, for a front end or an
 adapter author that wants the engine's view. When one adapter is a
 framework away and another an entrypoint away, the gap is the
-entrypoint — the one a sibling preset has — so `distribution` on a
-Spring CLI reads as the HTTP server it lacks, not as Quarkus.
+entrypoint — the one a sibling preset has — so `distribution` on
+`ts-cli` reads as the HTTP server it lacks, not as Quarkus.
 `resolveVertical` throws from the same gap, through the same builder, so
 the refusal a user runs into and the one a front door shows ahead of
 time cannot say different things; only an adapter `after` cycle, which
@@ -388,7 +388,7 @@ starts:
   into a shell — the context's own packages or modules and their
   registration with the root build, which no entrypoint shapes — and
   one wiring adapter per entrypoint (every back-end family keel ships:
-  Go's since roadmap R.3a, Rust's since R.3b, TypeScript's since R.3c,
+  Go's since roadmap R.3a, TypeScript's since R.3c,
   the JVM's since R.3d) wires its contexts into the new assembly by
   what newly matches. The peer context's wiring adapter is the
   installed skeleton's, and installs with the bootstrap. A context
@@ -401,12 +401,8 @@ starts:
   (`GrowthPlan.modules`). They run after every vertical the twin
   lists, where the twin's own history adds them, and in the order the
   manifest records them: a context's wiring calls the wiring of the
-  one it consumes. On Rust the order is in the bytes too: each wiring
-  prepends its crates to the new assembly's `[dependencies]`, as
-  observability does, so the peer's — wired with the bootstrap, before
-  observability runs — sit below OpenTelemetry's, and each added
-  context's above them, the last added first, as in the twin. On
-  TypeScript it is too: the peer's wiring rewrites the mediator line
+  one it consumes. On
+  TypeScript the order is in the bytes too: the peer's wiring rewrites the mediator line
   the new bootstrap rendered, so it must run first — it does, beside
   the bootstrap — and each added context's appends its handler to that
   array in recorded order, its import and its entry in the assembly's
@@ -414,15 +410,9 @@ starts:
   each wiring adds its context's modules to the new assembly's build
   file right after the kernel on Gradle, and after the skeleton's seam
   (`greeting-user-side-service`) on Maven, so the last added comes
-  first there either way, and its package or handler to the lists the
-  container reads — Spring's `@ComponentScan` on that assembly's boot
-  class, Micronaut's `@Import` or Kotlin's hand-wired mediator — so
-  the last added comes last; the peer's wiring rewrites the one-line
-  forms of those lists the new bootstrap rendered, and runs beside it,
-  first.
+  first there either way.
 - **Settling.** The actions that make a scaffold build (the JVM's
-  build wrapper and formatter, `go mod tidy`, `pnpm install`, `cargo
-check`) belong to adapters that matched before, so every other
+  build wrapper and formatter, `go mod tidy`, `pnpm install`) belong to adapters that matched before, so every other
   vertical of the twin is replayed for its deferred actions alone
   (`actionsOnly`), in its place in the run — all but those placed at a
   repository root, whose `git init` the project has run already.
@@ -671,7 +661,7 @@ worth doing.
 ### Module layout
 
 A second structural dial beside the build system, carried by a
-`layout.*` tag and offered by every stack family except Rust:
+`layout.*` tag and offered by every stack family:
 
 | Tag                      | Shape                                                                                                                                                           |
 | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -910,7 +900,7 @@ running `<shell> .claude/hooks/<name>.sh`. The rules the seam enforces:
   the installer refuses an undeclared one — the mirror of `skills`.
 - **A hook is a shell script and assumes no runtime.** The script's
   first line is a `sh` or `bash` shebang, and it invokes no Node,
-  `npx`, `jq`, Python, Deno or Bun: a scaffolded Go, Rust or JVM
+  `npx`, `jq`, Python, Deno or Bun: a scaffolded Go or JVM
   project cannot count on any of them. keel's own hooks parse as
   POSIX `sh` too.
 - **Reminders are a budget.** A project realizes at most five across
@@ -1324,7 +1314,8 @@ the engine decides **how** to satisfy it.
 - **`needs`** lists the tools the project requires, one entry per
   tool. `tool` is a **closed vocabulary** covering what the stacks
   require today — `jdk`, `gradle`, `maven`, `go`, `node`, `npm`,
-  `pnpm`, `rust` — and growing it is a contract change. `version` is
+  `pnpm` — and `rust`, which no stack records any more but an older
+  manifest may; growing it is a contract change. `version` is
   spelled the way the project's own files pin it; the optional
   `source` cites the `assets/composition/version-pins.json` entry the
   pin came from, so a registry bump can find every block it should

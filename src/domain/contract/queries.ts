@@ -105,12 +105,12 @@ export interface LanguageNode {
   readonly doc: string;
   /**
    * The runtime the language targets — `jvm`, `node`, `browser` — or
-   * null for one compiled to a native binary (Go, Rust).
+   * null for one compiled to a native binary (Go).
    *
    * Reported beside the id rather than left in it, so a front end
-   * that has to tell kin from strangers — Kotlin moving to a shape
-   * that offered only Java would land on Java, not on whatever sorts
-   * first — never has to take the id apart to find out.
+   * that has to tell kin from strangers — a language moving to a
+   * shape that lacks it lands on one sharing its runtime, not on
+   * whatever sorts first — never has to take the id apart to find out.
    */
   readonly runtime: string | null;
   /**

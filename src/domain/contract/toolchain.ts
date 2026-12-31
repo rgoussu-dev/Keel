@@ -19,7 +19,9 @@ import { z } from 'zod';
 /**
  * The tool vocabulary — a closed union covering what the stacks
  * require today. Growing it is a contract change: extend this tuple
- * (schema and type follow), never pass a free-form string.
+ * (schema and type follow), never pass a free-form string. `rust` is
+ * recorded by no stack of keel's any more: it stays so a manifest a
+ * Rust project recorded under 0.6.0-alpha or earlier is still read.
  */
 export const TOOLCHAIN_TOOLS = [
   'jdk',

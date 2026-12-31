@@ -408,7 +408,7 @@ describe('the Go peer context', () => {
     expect(peer.gateway.includes('/internal/')).toBe(false);
     expect(peer.userSide.includes('/internal/')).toBe(false);
     // A Go package name carries no dash, so the directory cannot
-    // either — `greeting-gateway` is the Rust spelling and would
+    // either — `greeting-gateway` is the npm and Gradle spelling and would
     // leave the package clause disagreeing with its own path.
     expect(peer.gatewayPkg).toBe('greetinggateway');
     expect(peer.gatewayPkg).not.toContain('-');
@@ -463,9 +463,8 @@ describe('the Go peer context', () => {
   });
 
   /**
-   * Go's version of "the wiring is declared in the assembly". Rust
-   * patches `mod guestbook;` into the assembly root and the JVM tells
-   * its container to scan; a Go file in a `cmd/` directory joins that
+   * Go's version of "the wiring is declared in the assembly". The
+   * JVM tells its container to scan; a Go file in a `cmd/` directory joins that
    * package by existing. So there is no declaration to check — what
    * there is to check is that the file landed in the assembly and
    * claims its package.

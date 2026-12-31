@@ -12,7 +12,7 @@
  * patches — `gradleIncludesPatch` appending three `include(…)` lines
  * to `settings.gradle.kts`, `assemblyDepsPatch` anchoring on the
  * `platform:kernel` dependency in the assembly's `build.gradle.kts` —
- * had only ever been compiled under Spring and Micronaut. Quarkus ×
+ * had no Quarkus build behind them. Quarkus ×
  * Gradle × peer was the empty intersection of two covered rows, which
  * is exactly the shape of gap a grid exists to make visible.
  *

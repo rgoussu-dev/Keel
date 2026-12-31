@@ -60,11 +60,8 @@ const plugin = (id: string, tags: readonly Tag[]): ProductService => ({
 
 /** The image a preset's own facets imply, read independently of the families. */
 const impliedImage = (tags: ReadonlySet<Tag>): string => {
-  for (const framework of ['quarkus', 'spring', 'micronaut']) {
-    if (tags.has(`framework.${framework}`)) return `backend-${framework}`;
-  }
+  if (tags.has('framework.quarkus')) return 'backend-quarkus';
   if (tags.has('lang.go')) return 'backend-go';
-  if (tags.has('lang.rust')) return 'backend-rust';
   if (tags.has('framework.web-components')) return 'frontend-spa';
   return 'backend-ts';
 };
@@ -90,14 +87,6 @@ const contribute = async (adapter: Adapter, services: readonly ProductService[])
 
 const paths = async (services: readonly ProductService[]): Promise<readonly string[]> =>
   ((await contribute(productComposeAdapter, services)).files ?? []).map((file) => file.path);
-
-const dockerfile = async (services: readonly ProductService[]): Promise<string> => {
-  const at = 'backend/Dockerfile';
-  const files = (await contribute(productComposeAdapter, services)).files ?? [];
-  const found = files.find((f) => f.path === at);
-  if (found === undefined) throw new Error(`no file '${at}'`);
-  return String(found.content);
-};
 
 /** The README `product-docs` seeds, as a new product root gets it. */
 const readme = async (services: readonly ProductService[]): Promise<string> => {
@@ -133,35 +122,8 @@ describe('product families', () => {
   it.each([
     ['quarkus-rest', 'gradle', './gradlew quarkusDev'],
     ['quarkus-rest', 'maven', './mvnw -am -pl application/rest/executable quarkus:dev'],
-    ['quarkus-cli-rest-kotlin', 'gradle', './gradlew :application:rest:executable:quarkusDev'],
-    [
-      'spring-cli-rest',
-      'gradle',
-      'SPRING_PROFILES_ACTIVE=dev ./gradlew :application:rest:executable:bootRun',
-    ],
-    [
-      'spring-cli-rest',
-      'maven',
-      'SPRING_PROFILES_ACTIVE=dev ./mvnw -am -pl application/rest/executable spring-boot:run',
-    ],
-    [
-      'micronaut-cli-rest',
-      'gradle',
-      'MICRONAUT_ENVIRONMENTS=dev ./gradlew :application:rest:executable:run',
-    ],
-    [
-      'micronaut-cli-rest',
-      'maven',
-      'MICRONAUT_ENVIRONMENTS=dev ./mvnw -am -pl application/rest/executable mn:run',
-    ],
-    [
-      'spring-cli-rest-kotlin',
-      'maven',
-      'SPRING_PROFILES_ACTIVE=dev ./mvnw -am -pl application/rest/executable spring-boot:run',
-    ],
+    ['quarkus-cli-rest', 'gradle', './gradlew :application:rest:executable:quarkusDev'],
     ['go-cli-http', undefined, 'GO_ENV=dev go run ./cmd/http'],
-    ['rust-http', undefined, 'cargo run'],
-    ['rust-cli-http', undefined, 'cargo build && ./target/debug/*-http'],
     ['ts-cli-http', 'pnpm', 'pnpm run dev:rest'],
     ['ts-http', 'npm', 'npm run dev:rest'],
     ['web-components', 'npm', 'npm run dev'],
@@ -182,9 +144,9 @@ describe('product families', () => {
   });
 
   it('refuse, naming the stack, a JVM service built with neither Gradle nor Maven', () => {
-    const bazel = plugin('acme-spring', ['framework.spring', 'arch.server-http', 'pkg.bazel']);
+    const bazel = plugin('acme-quarkus', ['framework.quarkus', 'arch.server-http', 'pkg.bazel']);
     const family = familyOf(bazel);
-    expect(family?.image).toBe('backend-spring');
+    expect(family?.image).toBe('backend-quarkus');
     for (const read of [() => family?.runHint(bazel), () => family?.imageVars(bazel)]) {
       let thrown: unknown;
       try {
@@ -195,18 +157,12 @@ describe('product families', () => {
       expect(thrown).toBeInstanceOf(DomainError);
       expect((thrown as DomainError).code).toBe(UNBUILDABLE_SERVICE_CODE);
       expect((thrown as DomainError).message).toContain("service 'backend'");
-      expect((thrown as DomainError).message).toContain("'acme-spring'");
+      expect((thrown as DomainError).message).toContain("'acme-quarkus'");
     }
   });
 });
 
 describe("keel's product glue", () => {
-  it('prints a run hint as it is, `&&` included', async () => {
-    const text = await readme([service('rust-cli-http'), frontend]);
-    expect(text).toContain('cd backend && cargo build && ./target/debug/*-http');
-    expect(text).not.toContain('&amp;');
-  });
-
   it('builds nothing for a service no family matches, which keeps containerization to add', async () => {
     const elixir = plugin('acme-elixir', ['lang.elixir', 'arch.server-http']);
     const written = await paths([elixir, frontend]);
@@ -234,20 +190,12 @@ describe("keel's product glue", () => {
     );
   });
 
-  it('builds a Kotlin CLI + REST backend on Maven from its REST assembly', async () => {
-    const text = await dockerfile([service('spring-cli-rest-kotlin', 'maven'), frontend]);
-    expect(text).toContain('FROM maven:3-eclipse-temurin-25 AS build');
-    expect(text).toContain(
-      'COPY --from=build /workspace/application/rest/executable/target/application-rest-executable-0.1.0-SNAPSHOT.jar /app/app.jar',
-    );
-  });
-
   it('writes the image of every service a family matches, each once', async () => {
     const go = service('go-http');
     const once = (await paths([go])).filter((p) => p.startsWith('backend/'));
     expect(once).toEqual([...new Set(once)]);
     expect(once).toContain('backend/Dockerfile');
-    const worker = { ...service('rust-http'), path: 'worker' };
+    const worker = { ...service('ts-http'), path: 'worker' };
     const trio = await paths([go, worker, frontend]);
     expect(trio).toContain('backend/Dockerfile');
     expect(trio).toContain('worker/Dockerfile');

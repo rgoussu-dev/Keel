@@ -393,7 +393,7 @@ describe('a shipped stack, with a plugin registered', () => {
    * action's output is written by `git`, `gradle` or `npm`. Letting
    * them run would compare their determinism instead of keel's —
    * `spotlessApply` in particular is best-effort, so a scaffolded
-   * Kotlin tree is not byte-stable across runs no matter which keel
+   * JVM tree is not byte-stable across runs no matter which keel
    * produced it. What an action does have is its own tests, above.
    *
    * The clock is the factory's pinned one, so even the manifest's
@@ -436,7 +436,7 @@ describe('a shipped stack, with a plugin registered', () => {
   /**
    * One case per shape the registry could plausibly be read
    * differently for: both module layouts, both JVM build systems,
-   * a Kotlin binding, and a family whose stack declares no dials at
+   * and a family whose stack declares no dials at
    * all.
    */
   const SHAPES: readonly {
@@ -458,7 +458,7 @@ describe('a shipped stack, with a plugin registered', () => {
       },
     },
     {
-      stack: 'spring-cli-rest-kotlin',
+      stack: 'quarkus-cli-rest',
       dials: {
         buildSystem: 'maven',
         moduleLayout: 'modulith',
@@ -467,7 +467,7 @@ describe('a shipped stack, with a plugin registered', () => {
         // REST one borrows the CLI one's answers.
         answers: {
           ...VCS_ANSWERS,
-          'walking-skeleton/spring-cli-kotlin-bootstrap': {
+          'walking-skeleton/quarkus-cli-bootstrap': {
             basePackage: 'com.acme.app',
             projectName: 'demo',
           },

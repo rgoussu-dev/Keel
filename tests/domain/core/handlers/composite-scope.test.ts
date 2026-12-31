@@ -141,21 +141,21 @@ function pluginProduct(): Registry {
         {
           ...fullstack,
           id: 'acme-product',
-          description: 'A Kotlin Spring backend behind the web-components frontend.',
+          description: 'A Quarkus backend behind the web-components frontend.',
           verticals: [vcs, glue],
           services: [
-            { path: 'backend', stack: 'spring-rest-kotlin', extraVerticals: [gateway, ci] },
+            { path: 'backend', stack: 'quarkus-rest', extraVerticals: [gateway, ci] },
             { path: 'frontend', stack: 'web-components', extraVerticals: [gateway] },
           ],
         },
         {
           ...fullstack,
           id: 'acme-trio',
-          description: 'Two Kotlin Spring services behind the web-components frontend.',
+          description: 'Two Quarkus services behind the web-components frontend.',
           verticals: [vcs, glue],
           services: [
-            { path: 'backend', stack: 'spring-rest-kotlin' },
-            { path: 'worker', stack: 'spring-rest-kotlin' },
+            { path: 'backend', stack: 'quarkus-rest' },
+            { path: 'worker', stack: 'quarkus-rest' },
             { path: 'frontend', stack: 'web-components' },
           ],
         },
@@ -1010,7 +1010,7 @@ describe('a plugin product whose glue builds no image for its backend', () => {
       kind: 'elsewhere',
       vertical: 'containerization',
       services: [
-        { path: 'backend', stack: 'spring-rest-kotlin', readiness: 'ready' },
+        { path: 'backend', stack: 'quarkus-rest', readiness: 'ready' },
         { path: 'frontend', stack: 'web-components', readiness: 'included', fromProduct: true },
       ],
     });
@@ -1043,7 +1043,7 @@ describe('a plugin product whose glue builds no image for its backend', () => {
       kind: 'elsewhere',
       vertical: 'containerization',
       services: [
-        { path: 'backend', stack: 'spring-rest-kotlin', readiness: 'included' },
+        { path: 'backend', stack: 'quarkus-rest', readiness: 'included' },
         { path: 'frontend', stack: 'web-components', readiness: 'included', fromProduct: true },
       ],
     });
@@ -1075,8 +1075,8 @@ describe('a plugin product whose glue builds no image for its backend', () => {
       kind: 'elsewhere',
       vertical: 'containerization',
       services: [
-        { path: 'backend', stack: 'spring-rest-kotlin', readiness: 'ready' },
-        { path: 'worker', stack: 'spring-rest-kotlin', readiness: 'ready' },
+        { path: 'backend', stack: 'quarkus-rest', readiness: 'ready' },
+        { path: 'worker', stack: 'quarkus-rest', readiness: 'ready' },
         { path: 'frontend', stack: 'web-components', readiness: 'included', fromProduct: true },
       ],
     });

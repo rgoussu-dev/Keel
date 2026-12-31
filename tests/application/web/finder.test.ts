@@ -64,10 +64,10 @@ describe('the page’s stack finder', () => {
   });
 
   it('locates a preset by the path that reaches it', async () => {
-    const here = at(await finder(), 'spring-cli-rest-kotlin');
+    const here = at(await finder(), 'quarkus-cli-rest');
     expect(here.shape.id).toBe('backend');
-    expect(here.language.id).toBe('kotlin@jvm');
-    expect(here.framework.id).toBe('spring');
+    expect(here.language.id).toBe('java@jvm');
+    expect(here.framework.id).toBe('quarkus');
     expect(here.combination.entrypoints).toEqual(['cli', 'server-http']);
   });
 
@@ -84,8 +84,8 @@ describe('the page’s stack finder', () => {
 
   it('keeps the language and framework when the shape moves', async () => {
     const tree = await finder();
-    const here = at(tree, 'spring-rest');
-    expect(pickShape(tree, 'fullstack', here)).toBe('fullstack-spring');
+    const here = at(tree, 'ts-http');
+    expect(pickShape(tree, 'fullstack', here)).toBe('fullstack-ts');
   });
 
   it('carries the half of a set the new shape can still take', async () => {
@@ -99,19 +99,19 @@ describe('the page’s stack finder', () => {
 
   it('falls back where the new shape does not offer the old language', async () => {
     const tree = await finder();
-    const here = at(tree, 'spring-rest');
+    const here = at(tree, 'quarkus-rest');
     // The browser is the only frontend language, so nothing carries.
     expect(pickShape(tree, 'frontend', here)).toBe('web-components');
   });
 
   it('carries a backend to its own product, its language and entrypoints with it', async () => {
     const tree = await finder();
-    const here = at(tree, 'spring-cli-rest-kotlin');
+    const here = at(tree, 'go-cli-http');
     // Every backend that serves HTTP has a product, so nothing is left
     // behind; the kin a missing language lands on is held over a
     // finder of its own, below.
-    expect(pickShape(tree, 'fullstack', here)).toBe('fullstack-spring-cli-kotlin');
-    expect(pickShape(tree, 'fullstack', at(tree, 'spring-cli'))).toBe('fullstack-spring-cli');
+    expect(pickShape(tree, 'fullstack', here)).toBe('fullstack-go-cli');
+    expect(pickShape(tree, 'fullstack', at(tree, 'ts-cli'))).toBe('fullstack-ts-cli');
   });
 
   it('lands a front end moving to the backend where a blank form opens', async () => {
@@ -130,8 +130,8 @@ describe('the page’s stack finder', () => {
   });
 
   it('asks the framework first, then the runtime, then the default — in that order', () => {
-    // The shipped catalog cannot tell the rungs apart — Java has every
-    // framework Kotlin has, on the same runtime — so the tree is
+    // The shipped catalog cannot tell the rungs apart — one language a
+    // runtime, one framework at most a language — so the tree is
     // written out, typed against the contract so it cannot drift from
     // it. Each wrong rung lands somewhere different here.
     const leaf = (stack: string, entrypoints: string[]): Combination => ({
@@ -189,10 +189,10 @@ describe('the page’s stack finder', () => {
     expect(pickShape(tree, 'fullstack', at(tree, 'app-ktor'))).toBe('product-groovy');
   });
 
-  it('keeps the entrypoints and framework when the language moves', async () => {
+  it('keeps the entrypoints when the language moves', async () => {
     const tree = await finder();
-    const here = at(tree, 'spring-cli-rest');
-    expect(pickLanguage(here.shape, 'kotlin@jvm', here)).toBe('spring-cli-rest-kotlin');
+    const here = at(tree, 'go-cli-http');
+    expect(pickLanguage(here.shape, 'typescript@node', here)).toBe('ts-cli-http');
   });
 
   it('falls back where the new language does not offer the old framework', async () => {
@@ -203,16 +203,30 @@ describe('the page’s stack finder', () => {
   });
 
   it('keeps the entrypoints when the framework moves', async () => {
-    const tree = await finder();
-    const here = at(tree, 'quarkus-cli-rest');
-    expect(pickFramework(here.language, 'micronaut', here)).toBe('micronaut-cli-rest');
+    // No shipped language has two frameworks, so a second one is added
+    // beside Java's: Quarkus's own combinations under other ids.
+    const { language, framework, combination } = at(await finder(), 'quarkus-cli-rest');
+    const other = {
+      ...framework,
+      id: 'acme',
+      combinations: framework.combinations.map((shipped) => ({
+        ...shipped,
+        stack: `acme-${shipped.stack}`,
+      })),
+    };
+    const here = {
+      ...at(await finder(), 'quarkus-cli-rest'),
+      language: { ...language, frameworks: [...language.frameworks, other] },
+      combination,
+    };
+    expect(pickFramework(here.language, 'acme', here)).toBe('acme-quarkus-cli-rest');
   });
 
   it('moves to the combination a checkbox group names', async () => {
     const tree = await finder();
-    const here = at(tree, 'micronaut-cli');
-    expect(pickEntrypoints(here.framework, 'cli,server-http')).toBe('micronaut-cli-rest');
-    expect(pickEntrypoints(here.framework, 'server-http')).toBe('micronaut-rest');
+    const here = at(tree, 'quarkus-cli');
+    expect(pickEntrypoints(here.framework, 'cli,server-http')).toBe('quarkus-cli-rest');
+    expect(pickEntrypoints(here.framework, 'server-http')).toBe('quarkus-rest');
   });
 
   it('reads a selection in any order, since a checkbox group reports clicks', async () => {
@@ -239,11 +253,11 @@ describe('the page’s stack finder', () => {
     const tree = await finder();
     // Every back-end language has a product, so the jump is a backend
     // moving to the front end, where only the browser is.
-    const jump = languageJump(tree, 'spring-cli-rest-kotlin', 'web-components');
+    const jump = languageJump(tree, 'go-cli-http', 'web-components');
     expect(jump?.shape.id).toBe('frontend');
-    expect(jump?.from.label).toBe('Kotlin');
+    expect(jump?.from.label).toBe('Go');
     expect(jump?.to.label).toBe('TypeScript (browser)');
-    expect(languageJump(tree, 'spring-cli-rest-kotlin', 'fullstack-spring-cli-kotlin')).toBeNull();
+    expect(languageJump(tree, 'go-cli-http', 'fullstack-go-cli')).toBeNull();
     expect(languageJump(tree, 'web-components', 'quarkus-cli')?.to.id).toBe('java@jvm');
   });
 
@@ -251,10 +265,10 @@ describe('the page’s stack finder', () => {
     const tree = await finder();
     // The new shape has Java: whichever preset under it was reached,
     // a Java one or not, it was reached by choice.
-    expect(languageJump(tree, 'spring-rest', 'fullstack-spring')).toBeNull();
-    expect(languageJump(tree, 'spring-rest', 'fullstack-go')).toBeNull();
+    expect(languageJump(tree, 'quarkus-rest', 'fullstack')).toBeNull();
+    expect(languageJump(tree, 'quarkus-rest', 'fullstack-go')).toBeNull();
     // Within a shape a language only changes when someone changes it.
-    expect(languageJump(tree, 'spring-rest-kotlin', 'go-http')).toBeNull();
+    expect(languageJump(tree, 'quarkus-rest', 'go-http')).toBeNull();
     // And nothing can be said about a preset the finder cannot place.
     expect(languageJump(tree, 'nonsense', 'fullstack')).toBeNull();
     expect(languageJump(tree, undefined, 'fullstack')).toBeNull();
@@ -284,7 +298,7 @@ describe('the page’s stack finder', () => {
 
   it('badges a card by the preset it lands on, best-effort at its default setting', async () => {
     const tree = await finder();
-    expect(tierBadge(tree, 'spring-cli-rest')).toBe('best-effort');
+    expect(tierBadge(tree, 'ts-cli-http')).toBe('best-effort');
     expect(tierBadge(tree, 'go-cli-http')).toBeUndefined();
     expect(tierBadge(tree, 'nonsense')).toBeUndefined();
     expect(tierBadge(tree, null)).toBeUndefined();
@@ -319,13 +333,13 @@ describe('the page’s stack finder', () => {
     expect(ticked('cli')).toBe('go-cli');
     expect(ticked('server-http')).toBe('go-cli-http');
     expect(tierBadge(tree, ticked('server-http'))).toBeUndefined();
-    const spring = at(tree, 'spring-cli');
+    const ts = at(tree, 'ts-cli');
     expect(
       tierBadge(
         tree,
         pickEntrypoints(
-          spring.framework,
-          withEntrypoint(encodeSelection(spring.combination.entrypoints), 'server-http'),
+          ts.framework,
+          withEntrypoint(encodeSelection(ts.combination.entrypoints), 'server-http'),
         ),
       ),
     ).toBe('best-effort');

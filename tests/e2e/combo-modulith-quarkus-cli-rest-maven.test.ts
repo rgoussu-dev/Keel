@@ -75,12 +75,7 @@ describe.skipIf(skipJvmMavenE2E)(
   () => {
     it(
       'builds one hexagon with both entrypoints, greets from the CLI jar and serves /greet',
-      () =>
-        runJvmComboE2E(
-          { stack: 'quarkus-cli-rest', moduleLayout: 'modulith', buildSystem: 'maven' },
-          cwd,
-          mavenRepo,
-        ),
+      () => runJvmComboE2E({ moduleLayout: 'modulith', buildSystem: 'maven' }, cwd, mavenRepo),
       E2E_TIMEOUT_MS,
     );
   },

@@ -1,7 +1,7 @@
 /**
  * The Go end-to-end harness, shared by every `tests/e2e/*go*` suite.
  *
- * Extracted for the reason `rust-e2e.ts` was: the modulith cells and
+ * Extracted because the modulith cells and
  * the peer-context suite need the same scaffolding, the same
  * hermetic toolchain environment and the same HTTP drive as the
  * `basic` suite, and three copies of a `goEnv()` whose one subtle

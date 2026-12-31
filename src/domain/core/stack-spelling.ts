@@ -4,7 +4,7 @@
  *
  * Preset ids grew family by family, so the spelling a user types is
  * often the right preset in the family's other word — `quarkus-cli-http`
- * (the JVM presets say `rest`), `kotlin-quarkus-rest`, `fullstack-go-http`
+ * (the JVM presets say `rest`), `java-quarkus-rest`, `fullstack-go-http`
  * (a product named by its backend). Each of those names exactly one
  * preset by its facets, so it is that preset: the run goes on under the
  * preset's own id, which is what every report and record carries, and
@@ -12,7 +12,7 @@
  * the nearest one (`./nearest-id.ts`).
  *
  * **The reading.** A typed spelling's words name facets — a language
- * (`java`, `kotlin`, `ts`), its runtime (`jvm`, `node`), a framework
+ * (`java`, `go`, `ts`), its runtime (`jvm`, `node`), a framework
  * (`quarkus`, `web-components`), an entrypoint (`cli`, `http`, `rest`,
  * `spa`) and the fullstack shape — and it names stack `S` when
  *

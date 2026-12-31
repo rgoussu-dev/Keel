@@ -38,22 +38,6 @@ interface Backend {
   readonly files: Readonly<Record<string, string>>;
 }
 
-const cargoManifest = (...binaries: readonly string[]): string =>
-  [
-    '[package]',
-    'name = "walking-skeleton"',
-    'version = "0.1.0"',
-    '',
-    '[dependencies]',
-    'axum = "0.8"',
-    ...binaries.flatMap((name) => [
-      '',
-      '[[bin]]',
-      `name = "${name}"`,
-      `path = "src/bin/${name}.rs"`,
-    ]),
-  ].join('\n');
-
 const packageJson = (...scripts: readonly string[]): string =>
   JSON.stringify({ scripts: Object.fromEntries(scripts.map((script) => [script, 'vite'])) });
 
@@ -65,17 +49,12 @@ const BACKENDS = {
     files: { 'settings.gradle.kts': '', 'application/rest/executable/build.gradle.kts': '' },
   },
   maven: {
-    hint: 'SPRING_PROFILES_ACTIVE=dev ./mvnw -am -pl application/rest/executable spring-boot:run',
+    hint: 'QUARKUS_PROFILE=dev ./mvnw -am -pl application/rest/executable quarkus:dev',
     files: { 'pom.xml': '', 'application/rest/executable/pom.xml': '' },
   },
   go: {
     hint: 'GO_ENV=dev go run ./cmd/http',
     files: { 'go.mod': '', 'cmd/http/main.go': 'package main\n' },
-  },
-  'cargo, one binary': { hint: 'cargo run', files: { 'Cargo.toml': cargoManifest() } },
-  'cargo, two binaries': {
-    hint: 'cargo build && ./target/debug/*-http',
-    files: { 'Cargo.toml': cargoManifest('walking-skeleton', 'walking-skeleton-http') },
   },
   pnpm: { hint: 'pnpm run dev:rest', files: { 'package.json': packageJson('dev:rest', 'test') } },
 } satisfies Readonly<Record<string, Backend>>;
@@ -166,14 +145,6 @@ const holds = async (tree: Tree): Promise<boolean> => {
 describe('I13: a monorepo product runs as its root says', () => {
   it.each(Object.entries(BACKENDS))('holds a root whose backend runs by %s', async (_, backend) => {
     expect(await holds(productRoot(backend))).toBe(true);
-  });
-
-  it('holds a binary run by its exact name after cargo build', async () => {
-    const tree = runningBy(
-      BACKENDS['cargo, two binaries'],
-      'cargo build && ./target/debug/walking-skeleton-http',
-    );
-    expect(await holds(tree)).toBe(true);
   });
 
   it('holds a polyrepo root trivially: it has no compose.yaml', async () => {
@@ -299,13 +270,13 @@ describe('I13: a monorepo product runs as its root says', () => {
     ],
     [
       'a Maven module with no POM',
-      runningBy(BACKENDS.maven, './mvnw -am -pl application/api spring-boot:run'),
+      runningBy(BACKENDS.maven, './mvnw -am -pl application/api quarkus:dev'),
     ],
     [
       'a -pl list with one module missing',
       runningBy(
         BACKENDS.maven,
-        './mvnw -am -pl application/rest/executable,application/api spring-boot:run',
+        './mvnw -am -pl application/rest/executable,application/api quarkus:dev',
       ),
     ],
     ['a Go package the service lacks', runningBy(BACKENDS.go, 'go run ./cmd/api')],
@@ -323,45 +294,11 @@ describe('I13: a monorepo product runs as its root says', () => {
         tree.set('frontend/package.json', packageJson('start', 'build')),
       ),
     ],
-    [
-      'cargo build with no Cargo.toml',
-      changed(runningBy(BACKENDS['cargo, two binaries'], 'cargo build'), (tree) =>
-        tree.delete('backend/Cargo.toml'),
-      ),
-    ],
-    ['cargo run with two binaries', runningBy(BACKENDS['cargo, two binaries'], 'cargo run')],
-    [
-      'a glob matching two binaries',
-      changed(productRoot(BACKENDS['cargo, two binaries']), (tree) =>
-        tree.set('backend/Cargo.toml', cargoManifest('admin-http', 'walking-skeleton-http')),
-      ),
-    ],
-    [
-      'a built binary run with no cargo build before it',
-      runningBy(BACKENDS['cargo, two binaries'], './target/debug/walking-skeleton-http'),
-    ],
-    ...['--release', '-r', '--profile release', '--profile=release'].map(
-      (flag): readonly [string, Tree] => [
-        `a built binary after cargo build ${flag}`,
-        runningBy(BACKENDS['cargo, two binaries'], `cargo build ${flag} && ./target/debug/*-http`),
-      ],
-    ),
-    [
-      'a binary named exactly that no [[bin]] declares',
-      runningBy(
-        BACKENDS['cargo, two binaries'],
-        'cargo build && ./target/debug/walking-skeleton-grpc',
-      ),
-    ],
-    [
-      'a binary no [[bin]] names',
-      runningBy(BACKENDS['cargo, two binaries'], 'cargo build && ./target/debug/*-grpc'),
-    ],
     ['a pointer to a README: see its README', runningBy(BACKENDS.gradle, 'see its README')],
     ['a runner it does not know', runningBy(BACKENDS.gradle, 'make run')],
     [
       'an escaped &amp;&amp;',
-      runningBy(BACKENDS['cargo, two binaries'], 'cargo build &amp;&amp; ./target/debug/*-http'),
+      runningBy(BACKENDS.gradle, './gradlew assemble &amp;&amp; ./gradlew quarkusDev'),
     ],
   ])('fails %s', async (_, tree) => {
     expect(await holds(tree)).toBe(false);

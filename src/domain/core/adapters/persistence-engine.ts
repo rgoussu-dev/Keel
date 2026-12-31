@@ -10,7 +10,7 @@
  *
  * PostgreSQL is the sane default on every HTTP stack. MariaDB is the
  * second engine, on the JVM stacks: JDBC is what makes it a spec
- * record there. The Go/Rust/TS drivers (pgx, the sync `postgres`
+ * record there. The Go/TS drivers (pgx, the sync `postgres`
  * crate, `pg`) speak the PostgreSQL wire protocol and nothing else,
  * so the `mariadb` choice declares `runtime.jvm` and is not offered
  * on those stacks — a supplied `mariadb` there is refused as outside
@@ -79,8 +79,6 @@ export interface SqlEngineSpec {
   readonly testcontainers: { readonly artifactId: string; readonly containerClass: string };
   /** The driver's plain `DataSource` the emitted contract test wires. */
   readonly testDataSource: { readonly fqcn: string; readonly className: string };
-  /** Class name of the emitted Micronaut Testcontainers fixture. */
-  readonly testFixtureClass: string;
   /** Engine spellings inside the emitted schema and tests. */
   readonly sql: {
     readonly identityColumn: string;
@@ -127,7 +125,6 @@ export const POSTGRES: SqlEngineSpec = {
   flywayModule: { groupId: 'org.flywaydb', artifactId: 'flyway-database-postgresql' },
   testcontainers: { artifactId: 'postgresql', containerClass: 'PostgreSQLContainer' },
   testDataSource: { fqcn: 'org.postgresql.ds.PGSimpleDataSource', className: 'PGSimpleDataSource' },
-  testFixtureClass: 'PostgresTestFixture',
   sql: {
     identityColumn: 'bigint generated always as identity primary key',
     timestampType: 'timestamptz',
@@ -174,7 +171,6 @@ export const MARIADB: SqlEngineSpec = {
   flywayModule: { groupId: 'org.flywaydb', artifactId: 'flyway-mysql' },
   testcontainers: { artifactId: 'mariadb', containerClass: 'MariaDBContainer' },
   testDataSource: { fqcn: 'org.mariadb.jdbc.MariaDbDataSource', className: 'MariaDbDataSource' },
-  testFixtureClass: 'MariaDbTestFixture',
   sql: {
     identityColumn: 'bigint auto_increment primary key',
     timestampType: 'datetime(6)',
@@ -205,7 +201,7 @@ export const SQL_ENGINE_QUESTION: Question = {
     {
       value: 'mariadb',
       label: 'MariaDB',
-      doc: 'JVM stacks only today — the Go/Rust/TS drivers speak the PostgreSQL wire protocol.',
+      doc: 'JVM stacks only today — the Go/TS drivers speak the PostgreSQL wire protocol.',
       predicate: { requires: ['runtime.jvm'] },
     },
   ],

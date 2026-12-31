@@ -1,22 +1,18 @@
 /**
  * Shared machinery for the JVM **added context** adapters — the
- * `bounded-context/<framework>-context` family that
- * `keel add module <name>` fires under a JVM modulith, and the gateway
+ * `bounded-context/quarkus-context` family that `keel add module
+ * <name>` fires under a JVM modulith, and the gateway
  * `--consumes <other>` adds to it.
  *
  * [`jvm-peer-context.ts`](./jvm-peer-context.ts) is the model and the
- * shape is the same: one shared factory plus a per-(framework,
- * language) `bind` hook, six bindings in
- * `quarkus-context.ts`, `spring-context.ts` and
- * `micronaut-context.ts`, and the same split — a shell writing the
- * context's modules and registering them with the root build, and a
- * wiring adapter per entrypoint (`…-cli`, `…-rest`) writing that
- * assembly's wiring class, its dependencies and the binding, so that
- * `keel add entrypoint` wires every context into the new assembly by
- * installing the one that newly matches (roadmap R.3d). What differs
- * is everything the peer context could take for granted because it is
- * emitted exactly once, into a project whose composition root it is
- * the first thing to touch.
+ * shape is the same: a shell writing the context's modules and
+ * registering them with the root build, and a wiring adapter per
+ * entrypoint (`…-cli`, `…-rest`) writing that assembly's wiring class
+ * and its dependencies, so that `keel add entrypoint` wires every
+ * context into the new assembly by installing the one that newly
+ * matches (roadmap R.3d). What differs is everything the peer context
+ * could take for granted because it is emitted exactly once, into a
+ * project whose composition root it is the first thing to touch.
  *
  * **Four modules where the peer has three.** The
  * `--with-peer-context` context is a pure consumer — contract face,
@@ -38,27 +34,16 @@
  *
  * **Each context gets its own wiring class, and the shared
  * composition root is never appended to.** The peer context adds a
- * `@Produces`/`@Bean`/`@Singleton` method to `MediatorProducer`,
- * `MediatorConfig` or `MediatorFactory`, which works because there is
- * only ever one of it. Two added contexts consuming the same third
+ * `@Produces` method to `MediatorProducer`, which works because there
+ * is only ever one of it. Two added contexts consuming the same third
  * context each declare a `<Consumes>Client` and a `<Consumes>Gateway`
  * in their own packages — different types, identical simple names —
  * and Java has no import aliasing, so one import block cannot name
  * both. A wiring class per context has its own import block, its own
  * method names, and lands as a *new file* rather than a patch, which
- * is idempotency for free. It also matches what the other four
- * families already do: Rust, Go and both TypeScript stacks all emit
- * one wiring file per context.
- *
- * **Every list a container reads has to accumulate.** Spring's
- * `@ComponentScan(basePackages = …)` and Micronaut's
- * `@Import(packages = …)` name each context explicitly, and Micronaut
- * Kotlin hand-wires its handler list; a context missing from any of
- * them is never discovered, with no error and no bean. The peer
- * adapters patch each of those once, anchored on the exact text their
- * own edit destroys. This command runs once per context, so the
- * patches here parse the list, add to it, and re-emit it in a form
- * they can parse again — see {@link rewriteList}.
+ * is idempotency for free. It also matches what the other families
+ * already do: Go and both TypeScript stacks emit one wiring file per
+ * context.
  *
  * Covers no dimension, deliberately: the family is additive and
  * selected purely by the `modules.context` tag — and, for each wiring
@@ -68,7 +53,7 @@
 import { addedContext, CONTEXT_TAG, type AddedContext } from './added-context.js';
 import { jvmBuildSystem } from './jvm-build-system.js';
 import { freshServiceDoc, STALE_SERVICE_DOC, type JvmContextAdapters } from './jvm-peer-context.js';
-import { ARCH_TAG, type JvmArch, type JvmLanguage } from './jvm-bootstrap.js';
+import { ARCH_TAG, type JvmArch } from './jvm-bootstrap.js';
 import {
   MODULITH_LAYOUT_TAG,
   SKELETON_MODULE,
@@ -90,86 +75,21 @@ const TEMPLATE_ROOT = 'composition/bounded-context/jvm-context/templates';
 
 const MAVEN_MODULES_END = '  </modules>';
 
-const SOURCE_ROOT: Readonly<Record<JvmLanguage, string>> = { java: 'java', kotlin: 'kotlin' };
-const EXTENSION: Readonly<Record<JvmLanguage, string>> = { java: 'java', kotlin: 'kt' };
-
-/**
- * The fully-qualified names a framework **binding** writes, derived
- * once so no binding spells a package by hand.
- *
- * Deliberately only the names a binding needs. Every other name this
- * context spends its own on — the seam, its adapter, the driven port,
- * the gateway — is written by the template tree from the flat `vars`
- * record, so listing them here would be a second derivation of the
- * same strings with nothing checking the two agree.
- */
-export interface JvmContextNames {
-  /** e.g. `Ordering`. */
-  readonly Module: string;
-  /** The context's own package root, e.g. `com.example.ordering`. */
-  readonly contextPkg: string;
-  /** e.g. `com.example.ordering.domain.core` — what a container must be told to look in. */
-  readonly corePkg: string;
-  /** e.g. `com.example.ordering.domain.core.OrderingHandler`. */
-  readonly handler: string;
-}
-
-/** Derives the names the bindings need, from the context's own. */
-export function jvmContextNames(basePackage: string, added: AddedContext): JvmContextNames {
-  const Module = pascal(added.name);
-  const contextPkg = `${basePackage}.${added.name}`;
-  return {
-    Module,
-    contextPkg,
-    corePkg: `${contextPkg}.domain.core`,
-    handler: `${contextPkg}.domain.core.${Module}Handler`,
-  };
-}
-
-/**
- * What a framework's binding is handed. Everything is derived from
- * the layout resolver and the bootstrap's answers — no binding
- * computes a path itself.
- */
-export interface JvmContextBinding {
-  /** The wiring adapter the binding's patches belong to, which a refusal or drift error names. */
-  readonly adapterId: string;
-  /** The entrypoint whose assembly this is — a static fact of that wiring adapter. */
-  readonly arch: JvmArch;
-  /** The project's root package, e.g. `com.example`. */
-  readonly basePackage: string;
-  /** The context being added. */
-  readonly added: AddedContext;
-  /** Its derived names. */
-  readonly names: JvmContextNames;
-  /** The assembly's module directory, e.g. `application/api`. */
-  readonly assembly: string;
-  /** The assembly's package segment, e.g. `application.api`. */
-  readonly assemblyPkg: string;
-  /** Path of a source file in the assembly's own package. */
-  sourceFile(className: string): string;
-}
-
-/** Declaration of one JVM added-context combination. */
+/** Declaration of one JVM added-context family. */
 export interface JvmContextSpec {
   /**
-   * The shell's adapter id, e.g. `bounded-context/spring-context`;
+   * The shell's adapter id, e.g. `bounded-context/quarkus-context`;
    * each wiring adapter's is this with its entrypoint after it,
    * `…-cli` or `…-rest`.
    */
   readonly id: string;
-  /** Framework tag suffix: `quarkus`, `spring`, `micronaut`. */
-  readonly framework: string;
-  readonly language: JvmLanguage;
   /**
-   * The bootstrap of each entrypoint of the same framework and
-   * language. One of them holds the `basePackage` / `projectName`
+   * The bootstrap of each entrypoint. One of them holds the `basePackage` / `projectName`
    * answers; each wiring adapter is ordered after its own.
    */
   readonly bootstrapIds: Readonly<Record<JvmArch, string>>;
   /**
-   * The framework's composition-root class — `MediatorProducer`,
-   * `MediatorConfig`, `MediatorFactory`. Nothing is *appended* to it
+   * The composition-root class, `MediatorProducer`. Nothing is *appended* to it
    * (each context brings its own wiring class), but one line inside it
    * stops being true the moment a context consumes the skeleton's
    * seam, and this is what names the file that line lives in.
@@ -177,22 +97,13 @@ export interface JvmContextSpec {
   readonly rootClass: string;
   /**
    * Template subtrees under `jvm-context/templates/` rendered on top
-   * of the language sources — Quarkus' bean-archive marker is the only
-   * one so far.
+   * of the sources — Quarkus' bean-archive marker is the only one so far.
    */
   readonly frameworkTemplates?: readonly string[];
-  /**
-   * Patches telling this framework's container about the new context,
-   * in one assembly. The bindings each context needs are emitted as a
-   * wiring *class* from the template tree; what is left here is
-   * whatever the framework keeps in a list somewhere else.
-   */
-  readonly bind: (binding: JvmContextBinding) => readonly ContributionPatch[];
 }
 
 /**
- * Builds the added-context adapters for one JVM (framework, language)
- * combination: the shell, which writes the context's modules and
+ * Builds the added-context adapters: the shell, which writes the context's modules and
  * registers them with the root build, and a wiring adapter for each
  * entrypoint, which requires that entrypoint's tag and wires the
  * context into its assembly alone — so a project composing `arch.cli`
@@ -204,12 +115,11 @@ export interface JvmContextSpec {
 export function jvmContextAdapters(spec: JvmContextSpec): JvmContextAdapters {
   const requires = [
     'runtime.jvm',
-    `lang.${spec.language}`,
-    `framework.${spec.framework}`,
+    'lang.java',
+    'framework.quarkus',
     MODULITH_LAYOUT_TAG,
     CONTEXT_TAG,
   ];
-  const language = SOURCE_ROOT[spec.language];
   const shell: Adapter = {
     id: spec.id,
     vertical: 'bounded-context',
@@ -222,15 +132,12 @@ export function jvmContextAdapters(spec: JvmContextSpec): JvmContextAdapters {
     async contribute(ctx) {
       const { added, buildSystem, modules, vars } = contextOf(ctx.manifest, spec, spec.id);
       const trees = [
-        `${TEMPLATE_ROOT}/${language}`,
+        `${TEMPLATE_ROOT}/java`,
         ...(spec.frameworkTemplates ?? []).map((t) => `${TEMPLATE_ROOT}/${t}`),
         `${TEMPLATE_ROOT}/build/${buildSystem}`,
         ...(added.consumes === null
           ? []
-          : [
-              `${TEMPLATE_ROOT}/consumes/${language}`,
-              `${TEMPLATE_ROOT}/build/${buildSystem}-consumes`,
-            ]),
+          : [`${TEMPLATE_ROOT}/consumes/java`, `${TEMPLATE_ROOT}/build/${buildSystem}-consumes`]),
       ];
       const rendered = await Promise.all(trees.map((t) => ctx.templates.render(t, '', vars)));
       return {
@@ -252,7 +159,7 @@ export function jvmContextAdapters(spec: JvmContextSpec): JvmContextAdapters {
       predicate: { requires: [...requires, ARCH_TAG[arch]] },
       after: [spec.id, spec.bootstrapIds[arch]],
       async contribute(ctx) {
-        const { added, basePackage, buildSystem, layout, modules, names, vars } = contextOf(
+        const { added, basePackage, buildSystem, layout, modules, vars } = contextOf(
           ctx.manifest,
           spec,
           id,
@@ -262,27 +169,16 @@ export function jvmContextAdapters(spec: JvmContextSpec): JvmContextAdapters {
         // directory and package are both layout decisions — so they
         // render under it rather than at a path of their own.
         const files = await ctx.templates.render(
-          `${TEMPLATE_ROOT}/wiring/${spec.framework}/${language}`,
+          `${TEMPLATE_ROOT}/wiring/quarkus/java`,
           assembly.dir,
           { ...vars, assemblyPkg: assembly.pkg, assemblyPkgPath: assembly.pkg.replace(/\./g, '/') },
         );
-        const binding: JvmContextBinding = {
-          adapterId: id,
-          arch,
-          basePackage,
-          added,
-          names,
-          assembly: assembly.dir,
-          assemblyPkg: assembly.pkg,
-          sourceFile: (className) =>
-            `${assembly.dir}/src/main/${language}/${packageToPath(basePackage)}/${assembly.pkg.replace(/\./g, '/')}/${className}.${EXTENSION[spec.language]}`,
-        };
+        const compositionRoot = `${assembly.dir}/src/main/java/${packageToPath(basePackage)}/${assembly.pkg.replace(/\./g, '/')}/${spec.rootClass}.java`;
         return {
           files,
           patches: [
-            assemblyDepsPatch(id, buildSystem, basePackage, binding.assembly, added, modules),
-            ...(added.consumes === SKELETON_MODULE ? [seamDocPatch(spec, binding)] : []),
-            ...spec.bind(binding),
+            assemblyDepsPatch(id, buildSystem, basePackage, assembly.dir, added, modules),
+            ...(added.consumes === SKELETON_MODULE ? [seamDocPatch(compositionRoot, added)] : []),
           ],
         };
       },
@@ -307,7 +203,6 @@ function contextOf(
   readonly buildSystem: 'gradle' | 'maven';
   readonly layout: JvmLayoutPaths;
   readonly modules: JvmContextModules;
-  readonly names: JvmContextNames;
   readonly vars: Readonly<Record<string, string>>;
 } {
   const added = addedContext(manifest, requesterId);
@@ -319,20 +214,18 @@ function contextOf(
       `${requesterId}: requires a walking-skeleton bootstrap (one of ${spec.bootstrapIds.rest}, ${spec.bootstrapIds.cli}) to have run first; basePackage/projectName not in manifest`,
     );
   }
-  const names = jvmContextNames(basePackage, added);
   return {
     added,
     basePackage,
     buildSystem: jvmBuildSystem(manifest.tags),
     layout: jvmLayout(manifest.tags),
     modules: jvmContextModules(added.name, added.consumes),
-    names,
     vars: {
       basePackage,
       projectName,
       pkgPath: packageToPath(basePackage),
       module: added.name,
-      Module: names.Module,
+      Module: pascal(added.name),
       consumes: added.consumes ?? '',
       Consumes: added.consumes === null ? '' : pascal(added.consumes),
       // ejs has no truthiness helper of its own worth trusting across
@@ -361,20 +254,15 @@ function contextOf(
  * story here, and it is why this is a replacement rather than an
  * append.
  */
-function seamDocPatch(spec: JvmContextSpec, binding: JvmContextBinding): ContributionPatch {
+function seamDocPatch(target: string, added: AddedContext): ContributionPatch {
   const port = `${pascal(SKELETON_MODULE)}Client`;
   return {
-    target: binding.sourceFile(spec.rootClass),
+    target,
     apply: (existing) =>
       existing.replace(STALE_SERVICE_DOC, () =>
-        freshServiceDoc(spec.language, binding.added.name, port, wiringClass(binding.names)),
+        freshServiceDoc(added.name, port, `${pascal(added.name)}Wiring`),
       ),
   };
-}
-
-/** The assembly class holding one context's bindings. */
-function wiringClass(names: JvmContextNames): string {
-  return `${names.Module}Wiring`;
 }
 
 /** The context's modules, in build order, gateway last. */
@@ -495,140 +383,7 @@ function assemblyDepsPatch(
   };
 }
 
-/**
- * Rewrites a delimited list in place, adding `entry` if it is not
- * already there.
- *
- * This is the shape every container-list patch in this family takes,
- * and it exists because the peer context's equivalents cannot be
- * reused: each of those matches one exact rendering of the list — the
- * one the bootstrap emitted — and replaces it with a different one, so
- * a second run finds no anchor. `keel add module` runs once per
- * context, so a patch that works only the first time is a patch that
- * silently stops widening the scan on the context after next.
- *
- * The contract instead is *parse, add, re-emit in a form this same
- * function can parse again*: `render` receives every entry, including
- * the ones already present, and produces the whole list. Round-tripping
- * its own output is the property, and the framework bindings' tests
- * assert it by adding two contexts.
- *
- * Returns the source unchanged when `entry` is already listed, so
- * repetition is a no-op rather than a duplicate.
- *
- * `region` may capture the list through **alternative** groups — one
- * list is spelled either `packages = "one"` or `packages = {…}`, and
- * an alternation is how one regex reads both. The first group that
- * matched is the list, and reading only group 1 silently treats the
- * other form as empty, which drops every entry already there.
- */
-/**
- * The Spotless toggle markers keel fences machine-maintained regions
- * with, and the warning that goes inside the fence.
- *
- * Two problems, one fence. A Java formatter reflows what it is given:
- * prince-of-space collapses
- * `@ComponentScan(\n  basePackages = {…},\n  …)` onto a single line,
- * which moves the anchor these adapters match on and breaks
- * `keel add module` outright. And a human reading the file has no way
- * to know the list is rewritten by a tool, so an edit to it is
- * silently lost on the next run.
- *
- * `spotless:off` / `spotless:on` answers the first — Spotless lifts
- * the fenced text out, formats around it, and puts it back verbatim
- * (`toggleOffOn()`, emitted by `code-style/jvm-format`). The warning
- * inside answers the second. They belong together: the region is
- * exempt from formatting *because* it is machine-maintained, and
- * saying so where the exemption is visible is the whole point.
- */
-export const FENCE_OFF = 'spotless:off';
-
-/** Closes a {@link FENCE_OFF} region. */
-export const FENCE_ON = 'spotless:on';
-
-/** The do-not-edit warning carried inside every fence. */
-export const FENCE_WARNING: readonly string[] = [
-  'keel:managed — do not edit by hand.',
-  '`keel add module <name>` rewrites this list, and anything you change',
-  'here is lost on the next run. The fence also stops the formatter',
-  'reflowing it, which is what keel anchors on.',
-];
-
-/**
- * Renders the commented head of a fenced machine-maintained list:
- * the open marker, the warning, then the caller's own note.
- */
-export function fenceOpen(indent: string, note: readonly string[]): readonly string[] {
-  return [
-    `${indent}// ${FENCE_OFF}`,
-    ...FENCE_WARNING.map((line) => `${indent}// ${line}`),
-    `${indent}//`,
-    ...note.map((line) => `${indent}// ${line}`),
-  ];
-}
-
-/** Renders the closing marker of a fenced region. */
-export function fenceClose(indent: string): string {
-  return `${indent}// ${FENCE_ON}`;
-}
-
-/**
- * Regex tail matching the fence's closing marker when one is present.
- *
- * Folded into each region pattern so the marker is part of the match
- * and therefore part of what `render` replaces — without it, every
- * re-emit would append a second `spotless:on` under the first.
- */
-export const FENCE_ON_TAIL = `(?:[ \\t]*\\r?\\n[ \\t]*\\/\\/[ \\t]*${FENCE_ON})?`;
-
-export function rewriteList(
-  source: string,
-  region: RegExp,
-  entry: string,
-  render: (entries: readonly string[]) => string,
-): string | null {
-  const found = region.exec(source);
-  if (found === null) return null;
-  const whole = found[0];
-  const listed = found.slice(1).find((group) => group !== undefined) ?? '';
-  const entries = splitTopLevel(listed).filter((item) => !item.startsWith('//'));
-  if (entries.includes(entry)) return source;
-  // A function replacer, not the rendered string: `String.replace`
-  // reads `$&` and friends out of its replacement, and what `render`
-  // produces is emitted source rather than a pattern.
-  return source.replace(whole, () => render([...entries, entry]));
-}
-
-/**
- * Splits a comma-separated list on the commas that separate its
- * *entries*, ignoring those nested inside brackets.
- *
- * Depth-aware rather than a plain `split(',')` because one of the
- * lists this parses holds constructor calls —
- * `listOf(GreetHandler(), SignHandler(welcome))` — and the day a
- * handler takes two arguments a naive split turns one entry into two,
- * emitting a list that no longer compiles. Every entry keel itself
- * writes survives either way; the user's edits to the list it wrote
- * are the case worth being right about.
- */
-function splitTopLevel(list: string): readonly string[] {
-  const out: string[] = [];
-  let depth = 0;
-  let start = 0;
-  for (let i = 0; i < list.length; i += 1) {
-    const c = list[i];
-    if (c === '(' || c === '[' || c === '{') depth += 1;
-    else if (c === ')' || c === ']' || c === '}') depth -= 1;
-    else if (c === ',' && depth === 0) {
-      out.push(list.slice(start, i));
-      start = i + 1;
-    }
-  }
-  out.push(list.slice(start));
-  return out.map((item) => item.trim()).filter((item) => item.length > 0);
-}
-
 /** The context name as a JVM type prefix. */
-export function pascal(name: string): string {
+function pascal(name: string): string {
   return `${name.charAt(0).toUpperCase()}${name.slice(1)}`;
 }

@@ -19,8 +19,6 @@ export const QUARKUS_REST_BOOTSTRAP_ID = 'walking-skeleton/quarkus-rest-bootstra
 
 export const quarkusRestBootstrapAdapter = jvmBootstrapAdapter({
   id: QUARKUS_REST_BOOTSTRAP_ID,
-  framework: 'quarkus',
   arch: 'rest',
-  language: 'java',
   templateDir: 'quarkus-rest-bootstrap',
 });

@@ -6,7 +6,7 @@
  * adapter family is additive on `ts-http` and, more to the point,
  * that the seam is **exercised** rather than merely present.
  *
- * The negative case is where this stack differs from Go and Rust, and
+ * The negative case is where this stack differs from Go, and
  * the suite is built to make the difference visible rather than to
  * paper over it. Two walls, two tools:
  *

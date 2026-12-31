@@ -5,7 +5,7 @@
  * Container"), the `devcontainer` CLI, or GitHub Codespaces.
  *
  * One dimension, `definition`, covered per toolchain family: the JVM
- * stacks (JDK 25 + the manifest's build system), Go, Rust, and the
+ * stacks (JDK 25 + the manifest's build system), Go, and the
  * TypeScript stacks (Node 22 + npm/pnpm). When the `dev-env`
  * vertical is installed, the definition attaches to the dev
  * environment: the workspace joins `dev/compose.yaml`'s Compose
@@ -23,7 +23,6 @@
 import { goDevcontainerAdapter } from '../adapters/go-devcontainer.js';
 import { jvmDevcontainerAdapter } from '../adapters/jvm-devcontainer.js';
 import { nodeDevcontainerAdapter } from '../adapters/node-devcontainer.js';
-import { rustDevcontainerAdapter } from '../adapters/rust-devcontainer.js';
 import { DEV_CONTAINER_TAG } from '../adapters/dev-container.js';
 import type { Vertical } from '../../contract/composition.js';
 
@@ -34,10 +33,5 @@ export const devContainerVertical: Vertical = {
     'Dev Container definition: a containerized dev environment that attaches to the dev env when present.',
   dimensions: ['definition'],
   promotes: [DEV_CONTAINER_TAG],
-  adapters: [
-    jvmDevcontainerAdapter,
-    goDevcontainerAdapter,
-    rustDevcontainerAdapter,
-    nodeDevcontainerAdapter,
-  ],
+  adapters: [jvmDevcontainerAdapter, goDevcontainerAdapter, nodeDevcontainerAdapter],
 };

@@ -13,9 +13,8 @@ import {
   JVM_FORMAT_ID,
   addSpotlessToGradle,
   addSpotlessToPom,
+  renderGradleSpotlessBlock,
 } from '../../../../src/domain/core/adapters/jvm-format.js';
-
-const JAVA = ['lang.java', 'runtime.jvm'];
 
 const refusal = (patch: () => string): PathConflictError => {
   try {
@@ -30,12 +29,12 @@ const refusal = (patch: () => string): PathConflictError => {
 
 describe('jvm-format build-file patches', () => {
   it('adds the plugin inside a Gradle script’s plugins block', () => {
-    const patched = addSpotlessToGradle('plugins {\n    java\n}\n', JAVA);
+    const patched = addSpotlessToGradle('plugins {\n    java\n}\n');
     expect(patched).toMatch(/^plugins \{\n {4}id\("com\.diffplug\.spotless"\) version "/);
   });
 
   it('refuses a Gradle script with no plugins block, naming the file', () => {
-    const error = refusal(() => addSpotlessToGradle('// hand-written\n', JAVA));
+    const error = refusal(() => addSpotlessToGradle('// hand-written\n'));
     expect(error.code).toBe('keel.path-conflict');
     expect(error.path).toBe('build.gradle.kts');
     expect(error.adapterId).toBe(JVM_FORMAT_ID);
@@ -53,7 +52,7 @@ describe('jvm-format build-file patches', () => {
   });
 
   it('refuses a POM with no build element, naming the file', () => {
-    const error = refusal(() => addSpotlessToPom('<project></project>\n', JAVA));
+    const error = refusal(() => addSpotlessToPom('<project></project>\n'));
     expect(error.code).toBe('keel.path-conflict');
     expect(error.path).toBe('pom.xml');
     expect(error.adapterId).toBe(JVM_FORMAT_ID);
@@ -62,6 +61,15 @@ describe('jvm-format build-file patches', () => {
 
   it('leaves a file that already names the plugin alone, anchor or not', () => {
     const own = '// com.diffplug.spotless, applied elsewhere\n';
-    expect(addSpotlessToGradle(own, JAVA)).toBe(own);
+    expect(addSpotlessToGradle(own)).toBe(own);
+  });
+
+  it('honours the reader’s own spotless:off / spotless:on markers, on both build systems', () => {
+    expect(renderGradleSpotlessBlock()).toContain('toggleOffOn()');
+    expect(
+      addSpotlessToPom(
+        '<project><build><pluginManagement><plugins></plugins></pluginManagement></build></project>',
+      ),
+    ).toContain('<toggleOffOn/>');
   });
 });

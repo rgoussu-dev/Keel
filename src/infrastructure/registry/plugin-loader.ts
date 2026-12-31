@@ -15,7 +15,7 @@
  * `node_modules` to resolve a name against, so the greenfield flow —
  * the whole reason a stack plugin exists — would be the one flow
  * plugins could not reach. It is also a Node-only convention, and
- * keel scaffolds JVM, Go and Rust projects whose repositories have
+ * keel scaffolds JVM and Go projects whose repositories have
  * no reason to carry a `package.json` at all. A directory is
  * available to every project on day zero, in every language.
  *

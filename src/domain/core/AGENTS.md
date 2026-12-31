@@ -71,9 +71,8 @@ naming its origin) and `RegistryMediator`.
   include) and `placeModules` (the seed's modules, then the CLI's,
   then REST's, then any other — each module at its own place, so one
   put back alone lands beside its siblings),
-  `ts-shared-root.ts`'s root scripts (by name, the order `web-format`
-  sorts them into), and `rust-cli-bootstrap.ts`'s basic `[[bin]]`
-  (above the HTTP unit's tables). Every other writer of those lists —
+  and `ts-shared-root.ts`'s root scripts (by name, the order
+  `web-format` sorts them into). Every other writer of those lists —
   the port fake, the peer context, persistence, an added context — runs
   after the entrypoints and appends, so its entries rank last; a writer
   whose entries must precede an entrypoint's needs a rank of its own.
@@ -103,7 +102,7 @@ naming its origin) and `RegistryMediator`.
   brackets and commas found in `util.ts`'s `codeOnly` (comments and
   literals blanked), and refuses what it cannot write back as it was as
   `keel.path-conflict` with an `anchor`, never a plain throw
-  (`adapters/micronaut-root.ts`, `ts-persistence.ts`, `ts-context.ts`).
+  (`ts-persistence.ts`, `ts-context.ts`).
 - Tests follow Scenario + Factory + port (`tests/support/factory.ts`)
   with the shipped fakes — no mocking libraries.
 
@@ -236,8 +235,7 @@ render: an adapter that matched before the entrypoint and renders
 otherwise after it must be one growth re-renders or one whose context
 it refuses. A family lifts it by splitting its context adapters into a
 shell and one wiring adapter per entrypoint, each writing only its
-assembly's files — Go's since R.3a, Rust's since R.3b, TypeScript's
-since R.3c, the JVM's since R.3d, so every back-end family keel
+assembly's files — Go's since R.3a, TypeScript's since R.3c, the JVM's since R.3d, so every back-end family keel
 ships; the refusal stands for a plugin's family whose context adapter
 still picks its assemblies as it renders (`tests/support/unsplit-peer.ts`
 makes one of Quarkus' peer for the suites that hold its words).
@@ -250,12 +248,11 @@ the converge run: `convergeOf`'s reading of the entrypoint, which
 that newly match (`installVerticals`' `only`), wires each added context
 into the new assembly by a run of `bounded-context` of its own
 (`GrowthPlan.modules`, in recorded order, after every vertical the twin
-lists, as `keel add module` ran it — on Rust, where each wiring
-prepends to the new crate's `Cargo.toml` as observability does, and on
+lists, as `keel add module` ran it — on
 TypeScript, where each splices its handler into the new `main.ts`'s
 mediator array, and on the JVM, where each adds its modules after the
 kernel (on Maven, after the skeleton's seam) in the new assembly's
-build file and its entry to the lists its container reads, that order
+build file, that order
 is in the bytes; TypeScript's and the JVM's peer wiring must run
 first, since it rewrites the one-line form the bootstrap rendered, and
 it does, installed beside the bootstrap by `walking-skeleton`),

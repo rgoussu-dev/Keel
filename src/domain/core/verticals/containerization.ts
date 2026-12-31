@@ -7,8 +7,8 @@
  * the scaffolded build can already produce a GraalVM binary — the
  * answer is recorded either way, as `runtime.graalvm-native` or
  * `runtime.jvm-image`, so it is the whole project's GraalVM dial and
- * not just this Dockerfile's), the Go and Rust HTTP binaries onto
- * distroless bases, the TypeScript HTTP sources onto node, and the
+ * not just this Dockerfile's), the Go HTTP binary onto
+ * a distroless base, the TypeScript HTTP sources onto node, and the
  * SPA bundle onto nginx.
  *
  * House rule, everywhere: the Dockerfile is thin. No build stage —
@@ -24,11 +24,8 @@
  */
 
 import { goHttpImageAdapter } from '../adapters/go-http-image.js';
-import { micronautRestImageAdapter } from '../adapters/micronaut-rest-image.js';
 import { quarkusRestImageAdapter } from '../adapters/quarkus-rest-image.js';
-import { rustHttpImageAdapter } from '../adapters/rust-http-image.js';
 import { tsHttpImageAdapter } from '../adapters/ts-http-image.js';
-import { springRestImageAdapter } from '../adapters/spring-rest-image.js';
 import { wcSpaImageAdapter } from '../adapters/wc-spa-image.js';
 import {
   CONTAINER_IMAGE_TAG,
@@ -44,13 +41,5 @@ export const containerizationVertical: Vertical = {
     'A runtime image for the service: a thin Dockerfile that copies the artifact your build already produced, on a base picked for the stack.',
   dimensions: ['image'],
   promotes: [CONTAINER_IMAGE_TAG, GRAALVM_NATIVE_TAG, JVM_IMAGE_TAG],
-  adapters: [
-    quarkusRestImageAdapter,
-    springRestImageAdapter,
-    micronautRestImageAdapter,
-    goHttpImageAdapter,
-    rustHttpImageAdapter,
-    tsHttpImageAdapter,
-    wcSpaImageAdapter,
-  ],
+  adapters: [quarkusRestImageAdapter, goHttpImageAdapter, tsHttpImageAdapter, wcSpaImageAdapter],
 };

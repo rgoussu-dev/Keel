@@ -419,7 +419,7 @@ export interface TsContextPaths {
  * The generalisation of {@link tsPeerPackage}, which is now the
  * `guestbook` case with its name written in. One workspace package
  * per context, as `tsLayout` rules — so an added context costs one
- * manifest and one `exports` map, against Rust's four crates.
+ * manifest and one `exports` map.
  *
  * `seamPkg` is the entry the peer set has no counterpart for: the
  * `--with-peer-context` context publishes no `./service`, an added one
@@ -457,9 +457,8 @@ export function tsContextPackage(
  * string "greeting". So the one context whose seam predates the
  * convention has its method written down here, once.
  *
- * Rust and Go need no equivalent: their skeleton seams are already
- * `greeting_for` / `GreetingFor`, which is the shape an added context
- * follows.
+ * Go needs no equivalent: its skeleton seam is already `GreetingFor`,
+ * which is the shape an added context follows.
  */
 export const TS_SKELETON_SEAM_METHOD = 'greet';
 
@@ -498,8 +497,7 @@ export function tsSeamPackage(layout: TsLayoutPaths, context: string): string {
  * holds them is called.
  *
  * A bounded context is **one** workspace package here, so the peer is
- * one manifest and one `exports` map — not the four crates Rust pays
- * for. `null` under `basic`, which is a single hexagon with no peer
+ * one manifest and one `exports` map. `null` under `basic`, which is a single hexagon with no peer
  * to compose with.
  *
  * The gateway is the point of the whole thing: it sits at
@@ -508,7 +506,7 @@ export function tsSeamPackage(layout: TsLayoutPaths, context: string): string {
  * what does *not* enforce that. An undeclared workspace dependency
  * resolves anyway under npm hoisting, and TypeScript project
  * references do not restrict which projects a project may import —
- * so unlike the JVM's build scope and Rust's crate graph, nothing in
+ * so unlike the JVM's build scope, nothing in
  * the toolchain stops the gateway importing `@<scope>/greeting`
  * whole. The `exports` map holds the *depth* rule (a deep import is a
  * `TS2307`), and the peer rule is

@@ -43,7 +43,7 @@ describe('style model', () => {
 
   it('matches the indentation keel’s templates already emit', () => {
     // Installing the vertical must reformat nothing; these are the
-    // widths the emitted Java/Kotlin, Rust and TypeScript trees use.
+    // widths the emitted Java and TypeScript trees use.
     expect(styleFor('jvm').indentSize).toBe(4);
     expect(styleFor('rust').indentSize).toBe(4);
     expect(styleFor('web').indentSize).toBe(2);
@@ -174,21 +174,11 @@ describe('editor-baseline adapter', () => {
 describe('linterCommandsFor', () => {
   it('returns undefined for the JVM family — the check rides inside spotlessCheck', () => {
     expect(linterCommandsFor(['lang.java', 'runtime.jvm', 'pkg.gradle'])).toBeUndefined();
-    expect(linterCommandsFor(['lang.kotlin', 'runtime.jvm', 'pkg.maven'])).toBeUndefined();
+    expect(linterCommandsFor(['lang.java', 'runtime.jvm', 'pkg.maven'])).toBeUndefined();
   });
 
   it('gives Go a plain go vet, no new dependency', () => {
     expect(linterCommandsFor(['lang.go', 'pkg.go-modules'])).toEqual({ check: 'go vet ./...' });
-  });
-
-  it('promotes clippy’s allow-by-default lints to hard errors for Rust', () => {
-    // wildcard_imports (pedantic group) and missing_docs are both
-    // allow-by-default — verified against real clippy 0.1.94, where
-    // `-D warnings` alone let both straight through.
-    expect(linterCommandsFor(['lang.rust', 'pkg.cargo'])).toEqual({
-      check:
-        'cargo clippy --workspace --all-targets -- -D warnings -D missing_docs -D clippy::wildcard_imports',
-    });
   });
 
   it('runs ESLint directly rather than through a package.json script', () => {

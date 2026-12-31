@@ -24,7 +24,7 @@
  *
  * **No tag is ever printed.** A gap is a fact about tags, and printed
  * as it stands it reads as advice — `would need framework.quarkus` on
- * a Spring project — while naming something no command can add: a
+ * a Go project — while naming something no command can add: a
  * project's language, framework, runtime, build system and layout are
  * fixed by the preset at `keel new`. So the sentence sorts the gap
  * before it speaks:

@@ -25,15 +25,12 @@ import { walkingSkeletonVertical } from '../../../../src/domain/core/verticals/w
 import { RefusalError } from '../../../../src/domain/contract/refusal.js';
 import { resolveVertical } from '../../../../src/domain/core/resolver.js';
 import { QUARKUS_OBSERVABILITY_ID } from '../../../../src/domain/core/adapters/quarkus-observability.js';
-import { SPRING_OBSERVABILITY_ID } from '../../../../src/domain/core/adapters/spring-observability.js';
-import { MICRONAUT_OBSERVABILITY_KOTLIN_ID } from '../../../../src/domain/core/adapters/micronaut-observability-kotlin.js';
 import { MONITORING_COMPOSE_ID } from '../../../../src/domain/core/adapters/monitoring-compose.js';
 import {
   GO_OBSERVABILITY_ID,
   patchMain,
 } from '../../../../src/domain/core/adapters/go-observability.js';
 import { goLayout } from '../../../../src/domain/core/adapters/go-module-layout.js';
-import { RUST_OBSERVABILITY_ID } from '../../../../src/domain/core/adapters/rust-observability.js';
 import {
   TS_OBSERVABILITY_ID,
   addOtelDependencies,
@@ -89,21 +86,18 @@ afterEach(async () => {
 });
 
 describe('observability resolution (per-stack adapter by predicate)', () => {
-  const jvm = (framework: string, lang: string): string[] => [
-    `lang.${lang}`,
+  const quarkusRest = [
+    'lang.java',
     'runtime.jvm',
     'pkg.gradle',
-    `framework.${framework}`,
+    'framework.quarkus',
     'arch.hexagonal',
     'arch.server-http',
   ];
 
   it.each([
-    [jvm('quarkus', 'java'), QUARKUS_OBSERVABILITY_ID],
-    [jvm('spring', 'java'), SPRING_OBSERVABILITY_ID],
-    [jvm('micronaut', 'kotlin'), MICRONAUT_OBSERVABILITY_KOTLIN_ID],
+    [quarkusRest, QUARKUS_OBSERVABILITY_ID],
     [['lang.go', 'pkg.go-modules', 'arch.hexagonal', 'arch.server-http'], GO_OBSERVABILITY_ID],
-    [['lang.rust', 'pkg.cargo', 'arch.hexagonal', 'arch.server-http'], RUST_OBSERVABILITY_ID],
     [
       ['lang.typescript', 'runtime.node', 'pkg.npm', 'arch.hexagonal', 'arch.server-http'],
       TS_OBSERVABILITY_ID,
@@ -323,95 +317,6 @@ describe('the monitoring stack shape question', () => {
   });
 });
 
-describe('observability on the Spring REST skeleton (Java, Maven)', () => {
-  it('patches the executable pom and the actuator probe config', async () => {
-    const { tree, cwd } = await installBoth([
-      'lang.java',
-      'runtime.jvm',
-      'pkg.maven',
-      'framework.spring',
-      'arch.hexagonal',
-      'arch.server-http',
-    ]);
-    cwds.push(cwd);
-
-    const pom = read(tree, 'application/rest/executable/pom.xml');
-    expect(pom).toContain('<artifactId>spring-boot-starter-actuator</artifactId>');
-    expect(pom).toContain('<artifactId>micrometer-tracing-bridge-otel</artifactId>');
-    expect(pom).toContain('<artifactId>opentelemetry-exporter-otlp</artifactId>');
-
-    const properties = read(
-      tree,
-      'application/rest/executable/src/main/resources/application.properties',
-    );
-    expect(properties).toContain('management.endpoint.health.probes.enabled=true');
-    expect(properties).toContain('serviceReady');
-
-    expect(
-      tree.exists(
-        'application/rest/executable/src/main/java/com/example/rest/observability/ServiceReadyHealthIndicator.java',
-      ),
-    ).toBe(true);
-    expect(read(tree, 'README.md')).toContain('/actuator/health/readiness');
-  });
-});
-
-describe('observability on the Micronaut REST skeleton (Kotlin, Gradle)', () => {
-  it('renders Kotlin sources and patches logback with the MDC pattern', async () => {
-    const { tree, cwd } = await installBoth([
-      'lang.kotlin',
-      'runtime.jvm',
-      'pkg.gradle',
-      'framework.micronaut',
-      'arch.hexagonal',
-      'arch.server-http',
-    ]);
-    cwds.push(cwd);
-
-    expect(
-      tree.exists(
-        'application/rest/executable/src/main/kotlin/com/example/rest/observability/RequestContextFilter.kt',
-      ),
-    ).toBe(true);
-    const build = read(tree, 'application/rest/executable/build.gradle.kts');
-    expect(build).toContain('io.micronaut:micronaut-management');
-    expect(build).toContain('io.micronaut.tracing:micronaut-tracing-opentelemetry-http');
-
-    const logback = read(tree, 'application/rest/executable/src/main/resources/logback.xml');
-    expect(logback).toContain('%X{correlationId}');
-    expect(read(tree, 'README.md')).toContain('/health/readiness');
-  });
-});
-
-describe('observability on the Micronaut REST skeleton (Java, Maven)', () => {
-  it('pins protobuf-java, which Maven would otherwise resolve too old to start', async () => {
-    // The OTLP registry ships protobuf-generated classes whose gencode
-    // version must not exceed the protobuf-java runtime, and the
-    // Micronaut platform BOM manages a runtime older than that gencode
-    // — so the same coordinates give Gradle (highest version wins) a
-    // working classpath and Maven (BOM wins) a broken one, and the
-    // emitted project has to say which it wants. Unpinned, every
-    // @MicronautTest in the assembly dies before a single route is
-    // exercised.
-    const { tree, cwd } = await installBoth([
-      'lang.java',
-      'runtime.jvm',
-      'pkg.maven',
-      'framework.micronaut',
-      'arch.hexagonal',
-      'arch.server-http',
-    ]);
-    cwds.push(cwd);
-
-    const pom = read(tree, 'application/rest/executable/pom.xml');
-    expect(pom).toContain('<artifactId>micronaut-micrometer-registry-otlp</artifactId>');
-    const protobuf =
-      /<dependency>(?:(?!<\/dependency>)[\s\S])*protobuf-java[\s\S]*?<\/dependency>/.exec(pom);
-    expect(protobuf, 'the assembly must pin protobuf-java').not.toBeNull();
-    expect(protobuf?.[0]).toContain('<version>4.35.1</version>');
-  });
-});
-
 describe('observability on the Go HTTP skeleton', () => {
   it('renders the observability package and wires main.go at its anchors', async () => {
     const { tree, cwd, actions } = await installBoth([
@@ -439,32 +344,6 @@ describe('observability on the Go HTTP skeleton', () => {
   it('leaves a hand-edited main.go unchanged (drift guard)', () => {
     const drifted = 'package main\n\nfunc main() { custom() }\n';
     expect(patchMain(drifted, goLayout([], 'example.com/walking-skeleton'), 'demo')).toBe(drifted);
-  });
-});
-
-describe('observability on the Rust HTTP skeleton', () => {
-  it('renders the modules and patches Cargo.toml + main.rs', async () => {
-    const { tree, cwd } = await installBoth([
-      'lang.rust',
-      'pkg.cargo',
-      'arch.hexagonal',
-      'arch.server-http',
-    ]);
-    cwds.push(cwd);
-
-    expect(tree.exists('src/bin/http/observability.rs')).toBe(true);
-    expect(tree.exists('src/bin/http/health.rs')).toBe(true);
-
-    const cargo = read(tree, 'Cargo.toml');
-    expect(cargo).toContain('tracing-opentelemetry');
-    expect(cargo).toContain('opentelemetry-otlp');
-    expect(cargo).toContain('uuid');
-
-    const main = read(tree, 'src/bin/http/main.rs');
-    expect(main).toContain('mod observability;');
-    expect(main).toContain('observability::init("walking-skeleton");');
-    expect(main).toContain('health::router(ready.clone())');
-    expect(read(tree, 'README.md')).toContain('/health/ready');
   });
 });
 

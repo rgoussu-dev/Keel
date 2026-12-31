@@ -1,7 +1,6 @@
 /**
- * `agent-harness/jvm-claude-kit` adapter — the Claude kit for all
- * twelve JVM stacks. One adapter serves the whole family: framework,
- * build system, entrypoint shape and module layout are read from the
+ * `agent-harness/jvm-claude-kit` adapter — the Claude kit for the
+ * JVM stacks. One adapter serves the whole family: build system, entrypoint shape and module layout are read from the
  * manifest tag set, and every command below is spelled through
  * `jvmLayout` so nothing here hand-computes a module path.
  *
@@ -20,12 +19,7 @@ import {
   type LifecycleFacts,
   type RunbookCommand,
 } from './claude-kit.js';
-import {
-  jvmBuildSystem,
-  jvmRestFramework,
-  type JvmBuildSystem,
-  type JvmRestFramework,
-} from './container-image.js';
+import { jvmBuildSystem, type JvmBuildSystem } from './container-image.js';
 import { SKELETON_MODULE, jvmLayout, type JvmLayoutPaths } from './jvm-module-layout.js';
 
 export const JVM_CLAUDE_KIT_ID = 'agent-harness/jvm-claude-kit';
@@ -33,72 +27,37 @@ export const JVM_CLAUDE_KIT_ID = 'agent-harness/jvm-claude-kit';
 const PROBE = "curl 'http://localhost:8080/greet?name=World'";
 const CLI_ARGS = 'hello --name World';
 
-const FRAMEWORK_LABEL: Readonly<Record<JvmRestFramework, string>> = {
-  quarkus: 'Quarkus',
-  spring: 'Spring Boot',
-  micronaut: 'Micronaut',
-};
-
 /** The dev-mode (or run) command for the REST deployment unit. */
-function restRunCommand(
-  framework: JvmRestFramework,
-  build: JvmBuildSystem,
-  layout: JvmLayoutPaths,
-): string {
+function restRunCommand(build: JvmBuildSystem, layout: JvmLayoutPaths): string {
   const unit = layout.restRuntime;
-  if (build === 'gradle') {
-    const project = layout.gradleProject(unit);
-    const task =
-      framework === 'quarkus' ? 'quarkusDev' : framework === 'spring' ? 'bootRun' : 'run';
-    return `./gradlew ${project}:${task}`;
-  }
-  const goal =
-    framework === 'quarkus' ? 'quarkus:dev' : framework === 'spring' ? 'spring-boot:run' : 'mn:run';
-  return `./mvnw -am -pl ${unit} ${goal}`;
+  return build === 'gradle'
+    ? `./gradlew ${layout.gradleProject(unit)}:quarkusDev`
+    : `./mvnw -am -pl ${unit} quarkus:dev`;
 }
 
-/** The run command for the CLI deployment unit, sample args included. */
-function cliRunCommand(
-  framework: JvmRestFramework,
-  build: JvmBuildSystem,
-  layout: JvmLayoutPaths,
-): string {
+/**
+ * The run command for the CLI deployment unit, sample args included.
+ * Quarkus applies no `application` plugin, so there is no `run` task:
+ * dev mode takes the arguments through `--quarkus-args`.
+ */
+function cliRunCommand(build: JvmBuildSystem, layout: JvmLayoutPaths): string {
   const unit = layout.cliRuntime;
-  if (build === 'gradle') {
-    const project = layout.gradleProject(unit);
-    // Quarkus applies no `application` plugin, so there is no `run`
-    // task: dev mode takes the arguments through `--quarkus-args`.
-    if (framework === 'quarkus') {
-      return `./gradlew ${project}:quarkusDev --quarkus-args="${CLI_ARGS}"`;
-    }
-    const task = framework === 'spring' ? 'bootRun' : 'run';
-    return `./gradlew ${project}:${task} --args="${CLI_ARGS}"`;
-  }
-  if (framework === 'quarkus') {
-    return `./mvnw -am -pl ${unit} quarkus:dev -Dquarkus.args="${CLI_ARGS}"`;
-  }
-  if (framework === 'spring') {
-    return `./mvnw -am -pl ${unit} spring-boot:run -Dspring-boot.run.arguments="${CLI_ARGS}"`;
-  }
-  // Micronaut's CLI has no Maven run goal: package, then run the jar.
-  return `./mvnw package && java -jar ${unit}/target/*-SNAPSHOT.jar ${CLI_ARGS}`;
+  return build === 'gradle'
+    ? `./gradlew ${layout.gradleProject(unit)}:quarkusDev --quarkus-args="${CLI_ARGS}"`
+    : `./mvnw -am -pl ${unit} quarkus:dev -Dquarkus.args="${CLI_ARGS}"`;
 }
 
-/** The class that builds the mediator in each framework's composition root. */
-const MEDIATOR_BUILDER: Readonly<Record<JvmRestFramework, string>> = {
-  quarkus: 'MediatorProducer',
-  spring: 'MediatorConfig',
-  micronaut: 'MediatorFactory',
-};
+/** The class that builds the mediator in the composition root. */
+const MEDIATOR_BUILDER = 'MediatorProducer';
 
 /** The JVM dispatch stance — the binding spec's seam, spelled for this family alone. */
-function jvmStance(layout: JvmLayoutPaths, framework: JvmRestFramework): string {
+function jvmStance(layout: JvmLayoutPaths): string {
   const kernel = layout.layout === 'modulith' ? '`platform/kernel`' : '`domain/kernel`';
   return (
     `Registry Mediator. \`Command\`, \`Handler\` and \`Mediator\` live in ${kernel}; handlers ` +
     'self-declare via `supports()` and carry the domain-owned `@DomainHandler` marker ' +
     '(`@Singleton` pseudo-scope, `jakarta.inject` only, compile-time dependency), which each ' +
-    `composition root collects in its own ${FRAMEWORK_LABEL[framework]} idiom — the Mediator builds ` +
+    `composition root collects in its own Quarkus idiom — the Mediator builds ` +
     'its registry from that collection, never from an injected `Map`. A handler that must dispatch ' +
     'takes `Provider<Mediator>`, never `Mediator`. No reflection, no service locators outside the ' +
     'composition root.'
@@ -106,15 +65,8 @@ function jvmStance(layout: JvmLayoutPaths, framework: JvmRestFramework): string 
 }
 
 /** The layout map — the path grammar of the shape that was scaffolded. */
-function jvmLayoutRows(
-  layout: JvmLayoutPaths,
-  framework: JvmRestFramework,
-  lang: 'java' | 'kotlin',
-  rest: boolean,
-  cli: boolean,
-): string[] {
-  const builder = MEDIATOR_BUILDER[framework];
-  const src = `Sources sit under \`src/main/${lang}/<package>/…\` in every module, tests under \`src/test/${lang}\`.`;
+function jvmLayoutRows(layout: JvmLayoutPaths, rest: boolean, cli: boolean): string[] {
+  const src = `Sources sit under \`src/main/java/<package>/…\` in every module, tests under \`src/test/java\`.`;
   if (layout.layout === 'modulith') {
     return [
       '`platform/kernel/` — `Command`, `Handler`, `Mediator`, `RegistryMediator`, `@DomainHandler`; depends on nothing.',
@@ -135,12 +87,12 @@ function jvmLayoutRows(
       '`modules/<ctx>/infra/<peer>-gateway/` — `<Peer>Gateway` implements `<ctx>`’s `<Peer>Client` port over `<peer>`’s service seam; other driven adapters sit beside it (`infra/clock/fake`).',
       ...(rest
         ? [
-            `\`${layout.restRuntime}/\` — the REST assembly (package \`${layout.restRuntimePkg}\`): \`${builder}\` builds the mediator, \`<Ctx>Wiring\` wires each context’s service and gateways into it.`,
+            `\`${layout.restRuntime}/\` — the REST assembly (package \`${layout.restRuntimePkg}\`): \`${MEDIATOR_BUILDER}\` builds the mediator, \`<Ctx>Wiring\` wires each context’s service and gateways into it.`,
           ]
         : []),
       ...(cli
         ? [
-            `\`${layout.cliRuntime}/\` — the CLI assembly (package \`${layout.cliRuntimePkg}\`): \`Main\`, \`${builder}\`, and \`<Ctx>Wiring\` per context.`,
+            `\`${layout.cliRuntime}/\` — the CLI assembly (package \`${layout.cliRuntimePkg}\`): \`Main\`, \`${MEDIATOR_BUILDER}\`, and \`<Ctx>Wiring\` per context.`,
           ]
         : []),
       '`migrations/sql/V<n>__<name>.sql` — schema migrations, once `keel add persistence` installs them.',
@@ -151,12 +103,12 @@ function jvmLayoutRows(
     '`domain/kernel/` — `Command`, `Handler`, `Mediator`; `domain/contract/` — commands, errors, driven ports (`Clock`), `@DomainHandler`; `domain/core/` — one handler package per aggregate + `RegistryMediator`.',
     ...(rest
       ? [
-          `\`${layout.restContract}/\` — request/response DTOs and \`ProblemDetails\`; \`${layout.restAdapters}/\` — resources, error mappers and \`${builder}\`: the REST composition root.`,
+          `\`${layout.restContract}/\` — request/response DTOs and \`ProblemDetails\`; \`${layout.restAdapters}/\` — resources, error mappers and \`${MEDIATOR_BUILDER}\`: the REST composition root.`,
         ]
       : []),
     ...(cli
       ? [
-          `\`${layout.cliRuntime}/\` — picocli commands, \`Main\` and \`${builder}\`: the CLI composition root.`,
+          `\`${layout.cliRuntime}/\` — picocli commands, \`Main\` and \`${MEDIATOR_BUILDER}\`: the CLI composition root.`,
         ]
       : []),
     '`infrastructure/<port>/{<impl>,fake}/` — driven adapters, the canonical fake beside each real one (`infrastructure/clock/fake`).',
@@ -166,25 +118,16 @@ function jvmLayoutRows(
 }
 
 /**
- * How each framework's container finds a handler — the list a
- * context missing from compiles and starts perfectly, never found.
+ * How the container finds a handler — what a context missing from it
+ * compiles and starts perfectly without, never found.
  */
-function discovery(framework: JvmRestFramework, lang: 'java' | 'kotlin'): string {
-  if (framework === 'quarkus') {
-    return 'Quarkus (ArC) finds a handler only in a module carrying a `beans.xml` — a `domain/core` without one is invisible to it';
-  }
-  if (framework === 'spring') {
-    return 'Spring finds a handler only in a package the boot class’s `@ComponentScan(basePackages = …)` names';
-  }
-  return lang === 'kotlin'
-    ? 'Micronaut (Kotlin) finds a handler only in `MediatorFactory`’s hand-wired `listOf(…)`, the handler taken as a parameter'
-    : 'Micronaut finds a handler only in a package `MediatorFactory`’s `@Import(packages = …)` names, and does not recurse into subpackages';
-}
+const DISCOVERY =
+  'Quarkus (ArC) finds a handler only in a module carrying a `beans.xml` — a `domain/core` without one is invisible to it';
 
 /**
  * The JVM half of the two layout lifecycle skills.
  *
- * The `add-module` bullets are the four failures the 24-cell
+ * The `add-module` bullets are the four failures the
  * `add-module` grid exists to catch, and every one of them is
  * **silent**: an unregistered module compiles as an unused directory,
  * a handler the container never found starts perfectly, and a seam
@@ -193,9 +136,7 @@ function discovery(framework: JvmRestFramework, lang: 'java' | 'kotlin'): string
  */
 function jvmLifecycle(
   layout: JvmLayoutPaths,
-  framework: JvmRestFramework,
   build: JvmBuildSystem,
-  lang: 'java' | 'kotlin',
   rest: boolean,
   cli: boolean,
 ): LifecycleFacts {
@@ -206,12 +147,11 @@ function jvmLifecycle(
     ...(rest ? [`\`${layout.restRuntime}/\``] : []),
     ...(cli ? [`\`${layout.cliRuntime}/\``] : []),
   ].join(' and ');
-  const builder = MEDIATOR_BUILDER[framework];
   return {
     addModule: [
       `Every emitted module is registered in ${registry} in the same run. A context directory that is not there is on no classpath, and the build says nothing about it.`,
-      `A \`<Ctx>Wiring\` class per context lands in ${assemblies}, beside \`${builder}\`. It is what mounts the context’s user-side adapters and its gateways into that assembly.`,
-      `${discovery(framework, lang)} — so a handler outside it compiles, the application starts, and only dispatch fails. The emitted \`<Ctx>WiringTest\` dispatches through the real container: that test is the only thing that sees it.`,
+      `A \`<Ctx>Wiring\` class per context lands in ${assemblies}, beside \`${MEDIATOR_BUILDER}\`. It is what mounts the context’s user-side adapters and its gateways into that assembly.`,
+      `${DISCOVERY} — so a handler outside it compiles, the application starts, and only dispatch fails. The emitted \`<Ctx>WiringTest\` dispatches through the real container: that test is the only thing that sees it.`,
       `The gateway module depends on the peer’s \`user-side/service\` with ${seamScope}, which keeps the peer’s \`domain\` off your compile classpath. Widening that scope re-merges the two contexts and nothing fails to tell you.`,
       'A gateway takes its peer as a deferred handle (`Provider<…>`), because `mediator → handler → client → peer service → mediator` is a real construction cycle only the container closes.',
     ],
@@ -220,12 +160,12 @@ function jvmLifecycle(
       `\`${layout.domainContract}/\` and \`${layout.domainCore}/\` → \`modules/<ctx>/domain/{contract,core}/\`, unchanged inside.`,
       ...(rest
         ? [
-            `\`${layout.restContract}/\` → \`modules/<ctx>/user-side/api/contract/\` and the resources in \`${layout.restAdapters}/\` → \`modules/<ctx>/user-side/api/adapters/\`. \`${builder}\` stays behind: the composition root is the assembly’s, and \`application/api/\` becomes that assembly.`,
+            `\`${layout.restContract}/\` → \`modules/<ctx>/user-side/api/contract/\` and the resources in \`${layout.restAdapters}/\` → \`modules/<ctx>/user-side/api/adapters/\`. \`${MEDIATOR_BUILDER}\` stays behind: the composition root is the assembly’s, and \`application/api/\` becomes that assembly.`,
           ]
         : []),
       ...(cli
         ? [
-            `The picocli commands in \`${layout.cliRuntime}/\` → \`modules/<ctx>/user-side/cli/\`; \`Main\` and \`${builder}\` stay in \`application/cli/\`.`,
+            `The picocli commands in \`${layout.cliRuntime}/\` → \`modules/<ctx>/user-side/cli/\`; \`Main\` and \`${MEDIATOR_BUILDER}\` stay in \`application/cli/\`.`,
           ]
         : []),
       `\`infrastructure/<port>/\` → \`modules/<ctx>/infra/<port>/\` for an adapter the context owns; anything no context owns (the \`Clock\`) goes to \`platform/\`.`,
@@ -238,13 +178,10 @@ function jvmLifecycle(
 /** The JVM per-layer docs — one per top-level directory the layout scaffolds. */
 function jvmDocs(
   layout: JvmLayoutPaths,
-  framework: JvmRestFramework,
   build: JvmBuildSystem,
-  lang: 'java' | 'kotlin',
   rest: boolean,
   cli: boolean,
 ): LayerDoc[] {
-  const builder = MEDIATOR_BUILDER[framework];
   const test = build === 'gradle' ? './gradlew test' : './mvnw test';
   const provider =
     'A handler that dispatches another command takes `Provider<Mediator>`, never `Mediator`: the mediator is built from every handler, so a direct one closes a construction cycle.';
@@ -252,13 +189,13 @@ function jvmDocs(
     ...(rest
       ? [
           layout.layout === 'modulith'
-            ? `\`${layout.restRuntime}/\` — the REST assembly; \`${builder}\` builds the mediator.`
-            : `\`${layout.restContract}/\` — DTOs and \`ProblemDetails\`; \`${layout.restAdapters}/\` — resources, error mappers and \`${builder}\`, the REST composition root.`,
+            ? `\`${layout.restRuntime}/\` — the REST assembly; \`${MEDIATOR_BUILDER}\` builds the mediator.`
+            : `\`${layout.restContract}/\` — DTOs and \`ProblemDetails\`; \`${layout.restAdapters}/\` — resources, error mappers and \`${MEDIATOR_BUILDER}\`, the REST composition root.`,
         ]
       : []),
     ...(cli
       ? [
-          `\`${layout.cliRuntime}/\` — picocli commands, \`Main\` and \`${builder}\`, the CLI composition root.`,
+          `\`${layout.cliRuntime}/\` — picocli commands, \`Main\` and \`${MEDIATOR_BUILDER}\`, the CLI composition root.`,
         ]
       : []),
   ];
@@ -292,7 +229,7 @@ function jvmDocs(
         bullets: [
           ...assemblies,
           '`<Ctx>Wiring` wires one context’s service and gateways into the mediator; transport maps to a command and back, with no business logic.',
-          `${discovery(framework, lang)}. A context missing from it is never discovered — no error, an application that starts perfectly — and its \`<Ctx>WiringTest\`, dispatching through the real container, is the only thing that goes red.`,
+          `${DISCOVERY}. A context missing from it is never discovered — no error, an application that starts perfectly — and its \`<Ctx>WiringTest\`, dispatching through the real container, is the only thing that goes red.`,
         ],
       },
     ];
@@ -306,7 +243,7 @@ function jvmDocs(
         '`kernel/` — `Command`, `Handler`, `Mediator`; `contract/` — commands, errors, driven ports (`Clock`), `@DomainHandler`; `core/` — the handlers and `RegistryMediator`. Each is its own build module.',
         'A new use case is a command in `contract/` and a handler in `core/` that self-declares via `supports()` and carries `@DomainHandler` — never an entry in a `Map`.',
         provider,
-        `Tests are Scenario + Factory over the fakes in \`infrastructure/\`, under each module’s \`src/test/${lang}\`: \`${test}\`.`,
+        `Tests are Scenario + Factory over the fakes in \`infrastructure/\`, under each module’s \`src/test/java\`: \`${test}\`.`,
       ],
     },
     {
@@ -316,7 +253,7 @@ function jvmDocs(
       bullets: [
         ...assemblies,
         'A resource or picocli command maps transport to a `Command`, dispatches it, and maps the result or domain error back — no business logic here.',
-        `${discovery(framework, lang)}; a handler it never found compiles, and the application starts perfectly without it.`,
+        `${DISCOVERY}; a handler it never found compiles, and the application starts perfectly without it.`,
       ],
     },
     {
@@ -332,19 +269,17 @@ function jvmDocs(
 }
 
 function jvmFamily(ctx: Ctx): ClaudeKitFamily {
-  const framework = jvmRestFramework(ctx.manifest, JVM_CLAUDE_KIT_ID);
   const build = jvmBuildSystem(ctx.manifest, JVM_CLAUDE_KIT_ID);
   const layout = jvmLayout(ctx.manifest.tags);
   const tags: readonly Tag[] = ctx.manifest.tags;
   const rest = tags.includes('arch.server-http');
   const cli = tags.includes('arch.cli');
-  const lang = tags.includes('lang.kotlin') ? 'kotlin' : 'java';
 
   const verifyCommand = build === 'gradle' ? './gradlew build' : './mvnw --batch-mode verify';
   // A combo stack ships both deployment units off one hexagon, and an
   // agent gets a command and a check for each — not the REST half alone.
-  const restRun = rest ? restRunCommand(framework, build, layout) : null;
-  const cliRun = cli || !rest ? cliRunCommand(framework, build, layout) : null;
+  const restRun = rest ? restRunCommand(build, layout) : null;
+  const cliRun = cli || !rest ? cliRunCommand(build, layout) : null;
 
   const commands: RunbookCommand[] = [
     { label: 'Build', command: build === 'gradle' ? './gradlew build' : './mvnw package' },
@@ -362,13 +297,13 @@ function jvmFamily(ctx: Ctx): ClaudeKitFamily {
   ];
 
   const shape = restRun !== null && cliRun !== null ? 'REST + CLI' : rest ? 'REST' : 'CLI';
-  const title = `${FRAMEWORK_LABEL[framework]} ${shape} on ${build === 'gradle' ? 'Gradle' : 'Maven'} (${layout.layout})`;
+  const title = `Quarkus ${shape} on ${build === 'gradle' ? 'Gradle' : 'Maven'} (${layout.layout})`;
 
   const runbook = renderRunbook({
     title,
     commands,
-    stance: jvmStance(layout, framework),
-    layout: jvmLayoutRows(layout, framework, lang, rest, cli || !rest),
+    stance: jvmStance(layout),
+    layout: jvmLayoutRows(layout, rest, cli || !rest),
     notes: ['The wrapper is the build entrypoint — never invoke a host `gradle`/`mvn` directly.'],
   });
 
@@ -429,8 +364,8 @@ non-zero with the domain error.`,
     runSkill,
     verifyCommand,
     layout: layout.layout,
-    lifecycle: jvmLifecycle(layout, framework, build, lang, rest, cli || !rest),
-    docs: jvmDocs(layout, framework, build, lang, rest, cli || !rest),
+    lifecycle: jvmLifecycle(layout, build, rest, cli || !rest),
+    docs: jvmDocs(layout, build, rest, cli || !rest),
   };
 }
 

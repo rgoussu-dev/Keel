@@ -1,24 +1,16 @@
 /**
- * `code-style/jvm-format` adapter — Spotless for all twelve JVM
+ * `code-style/jvm-format` adapter — Spotless for the JVM
  * stacks, on Gradle and Maven alike.
  *
- * Two formatters behind one plugin, and the choice of each is
- * load-bearing:
- *
- *   - **Java: prince-of-space.** The two mainstream Java formatters
- *     (google-java-format, palantir-java-format) are unconfigurable
- *     by design, which makes a single cross-language style model
- *     impossible to honour on Java. prince-of-space exposes exactly
- *     the knobs EditorConfig speaks — indent style, indent size,
- *     line length — so keel can render Java's formatter config from
- *     the same {@link STYLE_MODEL} that produced `.editorconfig`.
- *     It ignores `.editorconfig` itself, so this is a **co-render**,
- *     not a read.
- *   - **Kotlin: ktlint.** ktlint treats `.editorconfig` as its
- *     *primary* configuration and reads it at build time, so Kotlin
- *     genuinely follows the emitted file live. keel's per-language
- *     section resolves `*.kt` to the same 4-space/120 the Java side
- *     is configured with, so the two agree.
+ * The formatter behind it is prince-of-space, and the choice is
+ * load-bearing: the two mainstream Java formatters
+ * (google-java-format, palantir-java-format) are unconfigurable by
+ * design, which makes a single cross-language style model impossible
+ * to honour on Java. prince-of-space exposes exactly the knobs
+ * EditorConfig speaks — indent style, indent size, line length — so
+ * keel can render Java's formatter config from the same
+ * {@link STYLE_MODEL} that produced `.editorconfig`. It ignores
+ * `.editorconfig` itself, so this is a **co-render**, not a read.
  *
  * **`spotlessCheck` is deliberately kept out of `check`** —
  * `isEnforceCheck = false` on Gradle, and no `<executions>` binding
@@ -36,22 +28,19 @@
  * run green.
  *
  * **Wildcard imports are forbidden here, in the formatter's own
- * block, not in a separate `code-style/jvm-lint` step.** Kotlin
- * already gets this for free — `ktlint`'s default ruleset fires
- * `standard:no-wildcard-imports` — and Spotless allows exactly one
- * `java { }` / `kotlin { }` block per project, so a second Spotless
- * format spec for the same language is not an option: the aggregate
+ * block, not in a separate `code-style/jvm-lint` step.** Spotless
+ * allows exactly one `java { }` block per project, so a second format
+ * spec for the same language is not an option: the aggregate
  * `spotlessApply` task applies *every* registered format, and a
  * lint-only step Spotless "cannot auto-fix" (its own message) fails
  * that task rather than being silently skipped — verified on real
  * Gradle. `forbidWildcardImports()` was chosen over its autofixing
- * sibling `expandWildcardImports()` for the same reason: the point is
- * parity with Kotlin's existing behaviour (the hook already blocks a
- * wildcard-importing commit today, since #103), not a quieter
- * rewrite. `code-style/jvm-lint` exists only to declare the `linter`
- * dimension covered; the enforcement itself lives here, gated by
- * *this* adapter's existing predicate and template, at zero marginal
- * build cost.
+ * sibling `expandWildcardImports()` so that the hook blocks a
+ * wildcard-importing commit rather than quietly rewriting it.
+ * `code-style/jvm-lint` exists only to declare the `linter` dimension
+ * covered; the enforcement itself lives here, gated by *this*
+ * adapter's existing predicate and template, at zero marginal build
+ * cost.
  */
 
 import {
@@ -89,13 +78,6 @@ export const SPOTLESS_MAVEN_VERSION = '3.10.0';
  */
 export const PRINCE_OF_SPACE_VERSION = '2.2.0';
 
-/**
- * ktlint version. Pinned to the last release under the
- * `com.pinterest.ktlint` coordinates; 2.0 moves to `io.github.ktlint`
- * and reorders rule execution, so it waits for a deliberate bump.
- */
-export const KTLINT_VERSION = '1.8.0';
-
 const GRADLE_TARGET = 'build.gradle.kts';
 const MAVEN_TARGET = 'pom.xml';
 
@@ -104,11 +86,6 @@ export const GRADLE_STYLE_BEGIN = '// keel:code-style:begin';
 
 /** Closes the keel-managed Spotless block in a Gradle build script. */
 export const GRADLE_STYLE_END = '// keel:code-style:end';
-
-/** Whether the project's sources are Java or Kotlin. */
-function jvmLanguage(tags: readonly string[]): 'java' | 'kotlin' {
-  return tags.includes('lang.kotlin') ? 'kotlin' : 'java';
-}
 
 /**
  * Renders the Spotless block appended to the root `build.gradle.kts`.
@@ -124,35 +101,23 @@ function jvmLanguage(tags: readonly string[]): 'java' | 'kotlin' {
  * plugin is applied in the same scope — inside `subprojects` it is
  * not.
  */
-export function renderGradleSpotlessBlock(tags: readonly string[]): string {
+export function renderGradleSpotlessBlock(): string {
   const style = styleFor('jvm');
-  const language = jvmLanguage(tags);
-  const formatterBlock =
-    language === 'kotlin'
-      ? [
-          '        kotlin {',
-          '            target("src/**/*.kt")',
-          '            toggleOffOn()',
-          `            ktlint("${KTLINT_VERSION}")`,
-          '            endWithNewline()',
-          '            trimTrailingWhitespace()',
-          '        }',
-        ]
-      : [
-          '        java {',
-          '            target("src/**/*.java")',
-          '            toggleOffOn()',
-          `            princeOfSpace("${PRINCE_OF_SPACE_VERSION}")`,
-          '                .indentStyle("SPACES")',
-          `                .indentSize(${style.indentSize})`,
-          `                .lineLength(${style.lineWidth ?? 120})`,
-          '            endWithNewline()',
-          '            trimTrailingWhitespace()',
-          "            // linter dimension: parity with ktlint's default",
-          '            // standard:no-wildcard-imports on the Kotlin side.',
-          '            forbidWildcardImports()',
-          '        }',
-        ];
+  const formatterBlock = [
+    '        java {',
+    '            target("src/**/*.java")',
+    '            toggleOffOn()',
+    `            princeOfSpace("${PRINCE_OF_SPACE_VERSION}")`,
+    '                .indentStyle("SPACES")',
+    `                .indentSize(${style.indentSize})`,
+    `                .lineLength(${style.lineWidth ?? 120})`,
+    '            endWithNewline()',
+    '            trimTrailingWhitespace()',
+    "            // linter dimension: parity with ktlint's default",
+    '            // standard:no-wildcard-imports on the Kotlin side.',
+    '            forbidWildcardImports()',
+    '        }',
+  ];
   return [
     GRADLE_STYLE_BEGIN,
     '// Managed by keel — regenerated by `keel add code-style --reapply`.',
@@ -183,7 +148,7 @@ export function renderGradleSpotlessBlock(tags: readonly string[]): string {
  * refused as a {@link PathConflictError} naming it: the anchor is the
  * user's to add, since keel patches the file and never rewrites it.
  */
-export function addSpotlessToGradle(existing: string, tags: readonly string[]): string {
+export function addSpotlessToGradle(existing: string): string {
   if (existing.includes('com.diffplug.spotless')) return existing;
   const pluginsAt = existing.indexOf('plugins {');
   if (pluginsAt === -1) {
@@ -194,41 +159,28 @@ export function addSpotlessToGradle(existing: string, tags: readonly string[]): 
     existing.slice(0, insertAt) +
     `    id("com.diffplug.spotless") version "${SPOTLESS_GRADLE_VERSION}"\n` +
     existing.slice(insertAt);
-  return `${withPlugin.trimEnd()}\n\n${renderGradleSpotlessBlock(tags)}`;
+  return `${withPlugin.trimEnd()}\n\n${renderGradleSpotlessBlock()}`;
 }
 
 /** Renders the `<plugin>` element for the Maven build. */
-function renderMavenSpotlessPlugin(tags: readonly string[]): string {
+function renderMavenSpotlessPlugin(): string {
   const style = styleFor('jvm');
-  const language = jvmLanguage(tags);
-  const formatterBlock =
-    language === 'kotlin'
-      ? [
-          '            <kotlin>',
-          '              <toggleOffOn/>',
-          '              <ktlint>',
-          `                <version>${KTLINT_VERSION}</version>`,
-          '              </ktlint>',
-          '              <endWithNewline/>',
-          '              <trimTrailingWhitespace/>',
-          '            </kotlin>',
-        ]
-      : [
-          '            <java>',
-          '              <toggleOffOn/>',
-          '              <princeOfSpace>',
-          `                <version>${PRINCE_OF_SPACE_VERSION}</version>`,
-          '                <indentStyle>SPACES</indentStyle>',
-          `                <indentSize>${style.indentSize}</indentSize>`,
-          `                <lineLength>${style.lineWidth ?? 120}</lineLength>`,
-          '              </princeOfSpace>',
-          '              <endWithNewline/>',
-          '              <trimTrailingWhitespace/>',
-          "              <!-- linter dimension: parity with ktlint's default",
-          '                   standard:no-wildcard-imports on the Kotlin side. -->',
-          '              <forbidWildcardImports/>',
-          '            </java>',
-        ];
+  const formatterBlock = [
+    '            <java>',
+    '              <toggleOffOn/>',
+    '              <princeOfSpace>',
+    `                <version>${PRINCE_OF_SPACE_VERSION}</version>`,
+    '                <indentStyle>SPACES</indentStyle>',
+    `                <indentSize>${style.indentSize}</indentSize>`,
+    `                <lineLength>${style.lineWidth ?? 120}</lineLength>`,
+    '              </princeOfSpace>',
+    '              <endWithNewline/>',
+    '              <trimTrailingWhitespace/>',
+    "              <!-- linter dimension: parity with ktlint's default",
+    '                   standard:no-wildcard-imports on the Kotlin side. -->',
+    '              <forbidWildcardImports/>',
+    '            </java>',
+  ];
   return [
     '        <!-- Managed by keel. Deliberately unbound to any lifecycle',
     '             phase: the pre-commit hook auto-fixes and CI runs',
@@ -260,21 +212,20 @@ function maskPluginManagement(slice: string): string {
 /**
  * Adds the Spotless plugin to a root POM.
  *
- * Handles both shapes keel emits: the Java roots carry only a
- * `<pluginManagement>` block, so a `<plugins>` is created; the Kotlin
- * roots already have a direct `<plugins>` for the Kotlin compiler, so
- * the element is inserted into it. Idempotent. A POM with no
+ * The root keel emits carries only a `<pluginManagement>` block, so a
+ * `<plugins>` is created; one the user gave a direct `<plugins>` has
+ * the element inserted into it. Idempotent. A POM with no
  * `<build>` element is refused as {@link addSpotlessToGradle} refuses
  * a script with no `plugins {` block.
  */
-export function addSpotlessToPom(existing: string, tags: readonly string[]): string {
+export function addSpotlessToPom(existing: string): string {
   if (existing.includes('spotless-maven-plugin')) return existing;
   const buildOpen = existing.indexOf('<build>');
   const buildClose = existing.indexOf('</build>', buildOpen);
   if (buildOpen === -1 || buildClose === -1) {
     throw new PathConflictError(MAVEN_TARGET, JVM_FORMAT_ID, '<build> element');
   }
-  const plugin = renderMavenSpotlessPlugin(tags);
+  const plugin = renderMavenSpotlessPlugin();
   const masked = maskPluginManagement(existing.slice(buildOpen, buildClose));
   const directPlugins = masked.indexOf('<plugins>');
   if (directPlugins !== -1) {
@@ -349,8 +300,8 @@ export const jvmFormatAdapter: Adapter = {
     return {
       patches: [
         maven
-          ? { target: MAVEN_TARGET, apply: eolAware((e) => addSpotlessToPom(e, tags)) }
-          : { target: GRADLE_TARGET, apply: eolAware((e) => addSpotlessToGradle(e, tags)) },
+          ? { target: MAVEN_TARGET, apply: eolAware((e) => addSpotlessToPom(e)) }
+          : { target: GRADLE_TARGET, apply: eolAware((e) => addSpotlessToGradle(e)) },
       ],
       harnessPatches: [formatStepPatch(commands.format)],
       actions: [formatAction(ctx.manifest)],

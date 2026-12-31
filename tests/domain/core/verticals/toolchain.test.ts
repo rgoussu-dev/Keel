@@ -99,9 +99,9 @@ describe('toolchain vertical', () => {
   it('records Maven instead of Gradle when the manifest says so', async () => {
     const { manifest } = await install(
       baseManifest([
-        'lang.kotlin',
+        'lang.java',
         'runtime.jvm',
-        'framework.spring',
+        'framework.quarkus',
         'arch.server-http',
         'pkg.maven',
       ]),
@@ -120,14 +120,6 @@ describe('toolchain vertical', () => {
 
     expect(manifest.toolchain?.needs).toEqual([
       { tool: 'go', version: pinValue('go-toolchain'), source: 'go-toolchain' },
-    ]);
-  });
-
-  it('records the Rust toolchain major for the Rust stacks', async () => {
-    const { manifest } = await install(baseManifest(['lang.rust', 'pkg.cargo', 'arch.cli']));
-
-    expect(manifest.toolchain?.needs).toEqual([
-      { tool: 'rust', version: pinValue('image-rust'), source: 'image-rust' },
     ]);
   });
 

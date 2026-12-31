@@ -16,7 +16,7 @@
  * Two constraints are the seam's, not a convention:
  *
  * - **A hook is a shell script and assumes no runtime.** A scaffolded
- *   Go, Rust or JVM project cannot count on Node, jq or Python on the
+ *   Go or JVM project cannot count on Node, jq or Python on the
  *   machine, so the script runs under `sh` or `bash` and invokes none
  *   of them. The schema refuses one that does.
  * - **Reminders are a budget.** Every line a hook can feed back into

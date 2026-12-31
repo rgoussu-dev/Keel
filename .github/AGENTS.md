@@ -50,17 +50,16 @@ post-merge, not a restatement of the changes.
   Node 22 and 24; `tests/e2e/` self-skips there, since it is opt-in on
   CI.
 - **`e2e`** is the other half, running with `KEEL_RUN_E2E=1` and
-  **sharded by toolchain**: 40 `jvm-*` shards (JDK 25 + Gradle 9.7.0,
-  plus Maven on every `jvm-modulith-*`, every `jvm-combo-*` and every
-  `jvm-add-module-*-maven`), `go` (Go + Docker), `rust` (cargo), `web`
+  **sharded by toolchain**: 8 `jvm-*` shards (JDK 25 + Gradle 9.7.0,
+  plus Maven on `jvm-modulith-quarkus`, `jvm-combo-quarkus` and every
+  `jvm-add-module-*-maven`), `go` (Go + Docker), `web`
   (npm/pnpm + Chrome), `web-combo` (npm/pnpm) and `dev-compose` (Docker
   alone). Each shard provisions only what its suites probe for. Between
   the two jobs, nothing in the suite is skipped for want of a tool.
 
 Docker is the runner's own daemon, on every shard whether its `tools:`
 names it or not, so a Testcontainers case runs wherever its build does:
-`rust` and the shards carrying the JVM persistence cells pull a database
-without naming `docker`. The `e2e` job's first step after checkout
+the shards carrying the JVM persistence cells pull a database without naming `docker`. The `e2e` job's first step after checkout
 therefore points that daemon at `mirror.gcr.io`, Google's pull-through
 cache of Docker Hub, on every shard, and fails the shard if the daemon
 does not answer or does not take the setting. Docker Hub limits
@@ -125,9 +124,10 @@ actionable.
   `verify` reads on the opening dials only. Node alone, no toolchain:
   every dispatch goes through the mediator with a fake process runner.
   Its first three runs took 29.4 to 47.9 minutes, with one `extras`
-  file the long pole, so `extras` now runs in four files, one per
-  JVM framework and one for every other family, which the runner's three vitest workers take in turn
-  alongside `arrival` and `choices`. It is never a gate; a red run is the report,
+  file the long pole, so `extras` runs in files of its own per
+  family — Quarkus' and one for every other family today — which the
+  runner's three vitest workers take in turn alongside `arrival` and
+  `choices`. It is never a gate; a red run is the report,
   one failing test per preset, each finding with the command line that
   reproduces it.
   `tests/ci-workflow.test.ts` holds it to a schedule and a dispatch,
@@ -139,7 +139,7 @@ actionable.
   `docs/development.md` → The composition sweep.
 - **`harness-evals.yml`** runs the agent-harness evals (`evals/`),
   report-only and never a PR gate — the `mutation.yml` posture, and then
-  some: a task campaign spawns fifteen real agent sessions, each ending
+  some: a task campaign spawns twelve real agent sessions, each ending
   in a real build. Its `solvable` job is weekly and needs no key: it
   proves every task case's reference `solve.sh` still turns a red oracle
   green, which is the drift guard between the cases and the templates.

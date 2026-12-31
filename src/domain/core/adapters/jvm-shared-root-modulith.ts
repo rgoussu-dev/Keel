@@ -10,8 +10,7 @@
  * hit two whole-file writes on one path — a conflict per
  * {@link import('../apply.js').applyContribution} even when the bytes
  * match. The fix is the same shared-file upsert: one seed per root
- * file, shared by every entrypoint of a (framework, language, build
- * system) triple, plus an idempotent per-arch `apply`.
+ * file, shared by every entrypoint on one build system, plus an idempotent per-arch `apply`.
  *
  * What is *not* the same is the tree the seed describes, and this is
  * where the modulith earns its own module rather than a flag on the
@@ -29,11 +28,10 @@
  *   grows sideways as contexts are added rather than downwards as
  *   layers are.
  * - **The `archiveBaseName` block is unconditional.** Under `basic`
- *   it is a Spring/Micronaut concern that Quarkus's packaging dodges.
- *   Here every framework needs it: leaf project names repeat by
+ *   Quarkus's packaging needs none. Here it does: leaf project names repeat by
  *   construction (`contract` under both `domain/` and
  *   `user-side/api/`, `cli` under both `application/` and
- *   `user-side/`), and on Quarkus a colliding archive name puts an
+ *   `user-side/`), and a colliding archive name puts an
  *   assembly's own jar among its dependencies.
  * - **The README describes a different project.** Not a layer listing
  *   plus a deployment unit, but a context with a seam, and the
@@ -48,7 +46,6 @@ import type { ContributionPatch } from '../../contract/composition.js';
 import { readmeUpsert } from './adopted-files.js';
 import {
   addReadmeSection,
-  FRAMEWORKS,
   gradleBuildSeed,
   gradlePropertiesSeed,
   gradleSettingsSeed,
@@ -92,43 +89,6 @@ const MODULES: RootModules = {
   },
 };
 
-/**
- * Reactor-root dependency management, per framework.
- *
- * Only Micronaut needs any, and only on Maven: its assembly parents
- * `micronaut-parent` to get the plugin and its dependency management,
- * every other module parents this reactor root instead, and Maven
- * allows one parent. Without the same platform BOM imported here,
- * those modules' `io.micronaut:*` coordinates carry no version and
- * the reactor cannot be read at all. Quarkus and Spring manage their
- * modules through BOM imports in the module poms themselves.
- */
-const MAVEN_DEPENDENCY_MANAGEMENT: Readonly<Record<JvmRootInputs['framework'], string>> = {
-  quarkus: '',
-  spring: '',
-  micronaut: `
-  <!-- The assembly parents \`micronaut-parent\` and inherits its
-       dependency management from there; every other module parents
-       this reactor root instead, and Maven allows only one parent. So
-       the root imports the same platform BOM those modules need, or
-       their \`io.micronaut:*\` coordinates carry no version and the
-       reactor cannot even be read. Gradle needs no equivalent — the
-       Micronaut plugin applies the platform to each project it is
-       applied to. -->
-  <dependencyManagement>
-    <dependencies>
-      <dependency>
-        <groupId>io.micronaut.platform</groupId>
-        <artifactId>micronaut-platform</artifactId>
-        <version>\${micronaut.version}</version>
-        <type>pom</type>
-        <scope>import</scope>
-      </dependency>
-    </dependencies>
-  </dependencyManagement>
-`,
-};
-
 const GROUP_NOTE = `    // Leaf project names repeat across the modulith — \`contract\` under
     // both domain/ and user-side/api/, \`cli\` under both application/
     // and user-side/ — and Gradle conflict-resolves subprojects sharing
@@ -145,8 +105,8 @@ const ARCHIVE_NOTE = `    // Archive *file* names must be unique for the same re
 
 /**
  * The root-file patches one JVM entrypoint bootstrap contributes
- * under the modulith layout. Every entrypoint of the same
- * (framework, language, build system) triple supplies the identical
+ * under the modulith layout. Every entrypoint on the same
+ * build system supplies the identical
  * seed for each target, so whichever resolves first creates the file
  * and the rest compose onto it, each entry at its rank.
  */
@@ -164,8 +124,6 @@ function gradlePatches(inputs: JvmRootInputs): readonly ContributionPatch[] {
     {
       target: 'build.gradle.kts',
       seed: gradleBuildSeed({
-        framework: inputs.framework,
-        language: inputs.language,
         basePackage: inputs.basePackage,
         groupNote: GROUP_NOTE,
         archiveNote: ARCHIVE_NOTE,
@@ -174,7 +132,7 @@ function gradlePatches(inputs: JvmRootInputs): readonly ContributionPatch[] {
     },
     {
       target: 'gradle.properties',
-      seed: gradlePropertiesSeed(inputs.framework),
+      seed: gradlePropertiesSeed(),
       apply: (existing) => existing,
     },
     readmeUpsert(readmeSeed(inputs, './gradlew test'), (existing) =>
@@ -188,12 +146,9 @@ function mavenPatches(inputs: JvmRootInputs): readonly ContributionPatch[] {
     {
       target: 'pom.xml',
       seed: mavenPomSeed({
-        language: inputs.language,
         basePackage: inputs.basePackage,
         projectName: inputs.projectName,
-        frameworkProperties: FRAMEWORKS[inputs.framework].mavenProperties,
         modules: MODULES.seed,
-        dependencyManagement: MAVEN_DEPENDENCY_MANAGEMENT[inputs.framework],
       }),
       apply: (existing) => placeModules(existing, MODULES, inputs.arch),
     },
@@ -211,7 +166,7 @@ function mavenPatches(inputs: JvmRootInputs): readonly ContributionPatch[] {
 function readmeSeed(inputs: JvmRootInputs, testCmd: string): string {
   return `# ${inputs.projectName}
 
-${FRAMEWORKS[inputs.framework].label} modulith walking skeleton scaffolded by keel — hexagonal, mediator-driven.
+Quarkus modulith walking skeleton scaffolded by keel — hexagonal, mediator-driven.
 
 ## Layout
 
@@ -248,7 +203,7 @@ ${testCmd}
 }
 
 /** The `modules/…` + `application/…` listing one arch contributes. */
-function layoutBlock(arch: JvmRootArch, framework: JvmRootInputs['framework']): string {
+function layoutBlock(arch: JvmRootArch): string {
   if (arch === 'cli') {
     return `\`\`\`
 modules/${SKELETON_MODULE}/user-side/
@@ -258,18 +213,12 @@ application/
                    roots, runtime configuration
 \`\`\``;
   }
-  const resource =
-    framework === 'quarkus'
-      ? 'the Jakarta REST resource'
-      : framework === 'spring'
-        ? 'the Spring MVC controller'
-        : 'the Micronaut controller';
   return `\`\`\`
 modules/${SKELETON_MODULE}/user-side/
   api/
     contract/    — transport DTOs (GreetResponse, ProblemDetails);
                    the artifact a downstream client consumes
-    adapters/    — ${resource} and the domain-error →
+    adapters/    — the Jakarta REST resource and the domain-error →
                    RFC 9457 Problem Details mapper
 application/
   api/           — the runnable HTTP assembly: main class, composition
@@ -288,7 +237,7 @@ function section(
     inputs.arch === 'rest' ? `\n# then:\ncurl 'http://localhost:8080/greet?name=World'` : '';
   return {
     arch: inputs.arch,
-    body: `${layoutBlock(inputs.arch, inputs.framework)}
+    body: `${layoutBlock(inputs.arch)}
 
 #### Run
 
@@ -307,69 +256,22 @@ ${build}
 
 function gradleReadmeSection(inputs: JvmRootInputs): { arch: JvmRootArch; body: string } {
   if (inputs.arch === 'cli') {
-    const run =
-      inputs.framework === 'spring'
-        ? `./gradlew :application:cli:bootRun --args="hello --name World"`
-        : inputs.framework === 'micronaut'
-          ? `./gradlew :application:cli:run --args="hello --name World"`
-          : `./gradlew :application:cli:quarkusDev --quarkus-args="hello --name World"\n# or once built:\njava -jar application/cli/build/quarkus-app/quarkus-run.jar hello --name World`;
-    const build =
-      inputs.framework === 'quarkus'
-        ? `./gradlew :application:cli:build -Dquarkus.package.type=native`
-        : inputs.framework === 'spring'
-          ? `./gradlew build\njava -jar application/cli/build/libs/application-cli-0.1.0-SNAPSHOT.jar hello --name World`
-          : `./gradlew build\njava -jar application/cli/build/libs/application-cli-0.1.0-SNAPSHOT-all.jar hello --name World`;
-    return section(
-      inputs,
-      run,
-      inputs.framework === 'quarkus' ? 'Build a native binary' : 'Build',
-      build,
-    );
+    const run = `./gradlew :application:cli:quarkusDev --quarkus-args="hello --name World"\n# or once built:\njava -jar application/cli/build/quarkus-app/quarkus-run.jar hello --name World`;
+    const build = `./gradlew :application:cli:build -Dquarkus.package.type=native`;
+    return section(inputs, run, 'Build a native binary', build);
   }
-  const run =
-    inputs.framework === 'spring'
-      ? `./gradlew :application:api:bootRun`
-      : inputs.framework === 'micronaut'
-        ? `./gradlew :application:api:run`
-        : `./gradlew :application:api:quarkusDev`;
-  const build =
-    inputs.framework === 'quarkus'
-      ? `./gradlew build\njava -jar application/api/build/quarkus-app/quarkus-run.jar`
-      : inputs.framework === 'spring'
-        ? `./gradlew build\njava -jar application/api/build/libs/application-api-0.1.0-SNAPSHOT.jar`
-        : `./gradlew build\njava -jar application/api/build/libs/application-api-0.1.0-SNAPSHOT-all.jar`;
+  const run = `./gradlew :application:api:quarkusDev`;
+  const build = `./gradlew build\njava -jar application/api/build/quarkus-app/quarkus-run.jar`;
   return section(inputs, run, 'Build', build);
 }
 
 function mavenReadmeSection(inputs: JvmRootInputs): { arch: JvmRootArch; body: string } {
   if (inputs.arch === 'cli') {
-    const jar = `java -jar application/cli/target/application-cli-0.1.0-SNAPSHOT.jar hello --name World`;
-    const run =
-      inputs.framework === 'spring'
-        ? `./mvnw -am -pl application/cli spring-boot:run -Dspring-boot.run.arguments="hello --name World"`
-        : inputs.framework === 'micronaut'
-          ? `./mvnw package\n${jar}`
-          : `./mvnw -am -pl application/cli quarkus:dev -Dquarkus.args="hello --name World"\n# or once built:\njava -jar application/cli/target/quarkus-app/quarkus-run.jar hello --name World`;
-    const build =
-      inputs.framework === 'quarkus'
-        ? `./mvnw -am -pl application/cli package -Dnative`
-        : `./mvnw package\n${jar}`;
-    return section(
-      inputs,
-      run,
-      inputs.framework === 'quarkus' ? 'Build a native binary' : 'Build',
-      build,
-    );
+    const run = `./mvnw -am -pl application/cli quarkus:dev -Dquarkus.args="hello --name World"\n# or once built:\njava -jar application/cli/target/quarkus-app/quarkus-run.jar hello --name World`;
+    const build = `./mvnw -am -pl application/cli package -Dnative`;
+    return section(inputs, run, 'Build a native binary', build);
   }
-  const run =
-    inputs.framework === 'spring'
-      ? `./mvnw -am -pl application/api spring-boot:run`
-      : inputs.framework === 'micronaut'
-        ? `./mvnw -am -pl application/api mn:run`
-        : `./mvnw -am -pl application/api quarkus:dev`;
-  const build =
-    inputs.framework === 'quarkus'
-      ? `./mvnw package\njava -jar application/api/target/quarkus-app/quarkus-run.jar`
-      : `./mvnw package\njava -jar application/api/target/application-api-0.1.0-SNAPSHOT.jar`;
+  const run = `./mvnw -am -pl application/api quarkus:dev`;
+  const build = `./mvnw package\njava -jar application/api/target/quarkus-app/quarkus-run.jar`;
   return section(inputs, run, 'Build', build);
 }

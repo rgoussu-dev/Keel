@@ -46,9 +46,6 @@ export { E2E_TIMEOUT_MS, skipJvmMavenE2E } from './jvm-e2e.js';
 /** Whether the composed-entrypoint JVM e2e cells should be skipped. */
 export const skipJvmComboE2E = skipJvmE2E;
 
-/** The version every emitted JVM assembly packages under. */
-const VERSION = '0.1.0-SNAPSHOT';
-
 /** The two module layouts a combo stack ships under. */
 export type ComboLayout = 'basic' | 'modulith';
 
@@ -72,136 +69,39 @@ const ASSEMBLIES: Readonly<Record<ComboLayout, { cli: string[]; rest: string[] }
 };
 
 /**
- * How a framework names the runnable jar its build produces, given
- * the assembly's module path.
- *
- * Three shapes, and the differences are not cosmetic: Quarkus
- * packages a run-jar plus a `lib/` tree under a fixed directory name,
- * Spring packages one fat jar named after the module, and Micronaut
- * appends `-all` to its shadow jar — but only on Gradle, its Maven
- * packaging producing the plain name.
+ * The runnable jar the build leaves in an assembly: Quarkus packages a
+ * run-jar plus a `lib/` tree under a fixed directory name.
  */
-const JAR: Readonly<Record<string, (assembly: readonly string[], build: ComboBuild) => string[]>> =
-  {
-    quarkus: (assembly, build) => [
-      ...assembly,
-      build === 'maven' ? 'target' : 'build',
-      'quarkus-app',
-      'quarkus-run.jar',
-    ],
-    spring: (assembly, build) =>
-      build === 'maven'
-        ? [...assembly, 'target', `${assembly.join('-')}-${VERSION}.jar`]
-        : [...assembly, 'build', 'libs', `${assembly.join('-')}-${VERSION}.jar`],
-    micronaut: (assembly, build) =>
-      build === 'maven'
-        ? [...assembly, 'target', `${assembly.join('-')}-${VERSION}.jar`]
-        : [...assembly, 'build', 'libs', `${assembly.join('-')}-${VERSION}-all.jar`],
-  };
+const runJar = (assembly: readonly string[], build: ComboBuild): readonly string[] => [
+  ...assembly,
+  build === 'maven' ? 'target' : 'build',
+  'quarkus-app',
+  'quarkus-run.jar',
+];
 
-/** How one framework's two entrypoints announce themselves. */
-interface ComboFramework {
-  /** Which {@link JAR} naming scheme the framework's packaging uses. */
-  readonly packaging: keyof typeof JAR;
-  /** Bootstrap adapter ids the two entrypoints record answers under. */
-  readonly bootstrapIds: readonly string[];
-  /** What running the CLI assembly's jar must print. */
-  readonly cli: JvmCliContract;
-  /** What booting the REST assembly's jar must answer. */
-  readonly rest: JvmRestContract;
-}
+/** The combo stack every cell scaffolds. */
+const STACK = 'quarkus-cli-rest';
 
-const GREET_ARGV = ['hello', '--name', 'E2E'] as const;
-const GREET_STDOUT = 'Hello, E2E!';
+/** Bootstrap adapter ids the two entrypoints record answers under. */
+const BOOTSTRAP_IDS = [
+  'walking-skeleton/quarkus-cli-bootstrap',
+  'walking-skeleton/quarkus-rest-bootstrap',
+] as const;
 
-const FRAMEWORKS: Readonly<Record<string, ComboFramework>> = {
-  quarkus: {
-    packaging: 'quarkus',
-    bootstrapIds: [
-      'walking-skeleton/quarkus-cli-bootstrap',
-      'walking-skeleton/quarkus-rest-bootstrap',
-    ],
-    cli: { argv: GREET_ARGV, expectedStdout: GREET_STDOUT },
-    rest: {
-      randomPortFlag: '-Dquarkus.http.port=0',
-      announceRe: /Listening on: https?:\/\/[^:\s]+:(\d+)/,
-      healthLivePath: '/q/health/live',
-      healthReadyPath: '/q/health/ready',
-      extraJvmFlags: ['-Dquarkus.otel.sdk.disabled=true'],
-    },
-  },
-  spring: {
-    packaging: 'spring',
-    bootstrapIds: [
-      'walking-skeleton/spring-cli-bootstrap',
-      'walking-skeleton/spring-rest-bootstrap',
-    ],
-    cli: { argv: GREET_ARGV, expectedStdout: GREET_STDOUT },
-    rest: {
-      randomPortFlag: '-Dserver.port=0',
-      announceRe: /Tomcat started on port(?:\(s\))?:? (\d+)/,
-      healthLivePath: '/actuator/health/liveness',
-      healthReadyPath: '/actuator/health/readiness',
-      extraJvmFlags: [
-        '-Dmanagement.tracing.enabled=false',
-        '-Dmanagement.otlp.tracing.export.enabled=false',
-        '-Dmanagement.otlp.metrics.export.enabled=false',
-      ],
-    },
-  },
-  micronaut: {
-    packaging: 'micronaut',
-    bootstrapIds: [
-      'walking-skeleton/micronaut-cli-bootstrap',
-      'walking-skeleton/micronaut-rest-bootstrap',
-    ],
-    cli: { argv: GREET_ARGV, expectedStdout: GREET_STDOUT },
-    rest: {
-      randomPortFlag: '-Dmicronaut.server.port=0',
-      announceRe: /Server Running: https?:\/\/[^:\s]+:(\d+)/,
-      healthLivePath: '/health/liveness',
-      healthReadyPath: '/health/readiness',
-      extraJvmFlags: ['-Dmicronaut.metrics.export.otlp.enabled=false'],
-    },
-  },
+/** What running the CLI assembly's jar must print. */
+const CLI: JvmCliContract = { argv: ['hello', '--name', 'E2E'], expectedStdout: 'Hello, E2E!' };
+
+/** What booting the REST assembly's jar must answer. */
+const REST: JvmRestContract = {
+  randomPortFlag: '-Dquarkus.http.port=0',
+  announceRe: /Listening on: https?:\/\/[^:\s]+:(\d+)/,
+  healthLivePath: '/q/health/live',
+  healthReadyPath: '/q/health/ready',
+  extraJvmFlags: ['-Dquarkus.otel.sdk.disabled=true'],
 };
-
-/**
- * The six JVM stacks that compose both entrypoints, mapped to the
- * framework whose packaging and probes they inherit.
- *
- * Language is not an axis of {@link FRAMEWORKS} on purpose: Kotlin
- * changes the sources, the Gradle plugins and the Maven reactor
- * block, and none of the three reaches the jar's name or the line the
- * server prints when it binds. It is very much an axis of the *grid*
- * — each of these six is its own set of cells — just not of this
- * table.
- */
-const COMBO_STACKS: Readonly<Record<string, keyof typeof FRAMEWORKS>> = {
-  'quarkus-cli-rest': 'quarkus',
-  'quarkus-cli-rest-kotlin': 'quarkus',
-  'spring-cli-rest': 'spring',
-  'spring-cli-rest-kotlin': 'spring',
-  'micronaut-cli-rest': 'micronaut',
-  'micronaut-cli-rest-kotlin': 'micronaut',
-};
-
-/**
- * The bootstrap ids a combo stack's identity answers are keyed to: the
- * framework's, in their Kotlin spelling on a Kotlin stack. A Java id
- * on a Kotlin stack reaches no adapter, and a run refuses an answer no
- * adapter reads (`keel.unknown-answer`) rather than scaffolding the
- * defaults under it.
- */
-function bootstrapIdsOf(stack: string, framework: ComboFramework): readonly string[] {
-  if (!stack.endsWith('-kotlin')) return framework.bootstrapIds;
-  return framework.bootstrapIds.map((id) => id.replace(/-bootstrap$/, '-kotlin-bootstrap'));
-}
 
 /** One cell of the composed-entrypoint grid. */
 export interface JvmComboCell {
-  /** Combo stack preset to scaffold; a key of {@link COMBO_STACKS}. */
-  readonly stack: string;
   /** Module layout the cell covers. */
   readonly moduleLayout: ComboLayout;
   /** Build system the cell covers. */
@@ -275,10 +175,9 @@ export async function runJvmComboE2E(
   cwd: string,
   depCache: string,
 ): Promise<void> {
-  const framework = FRAMEWORKS[COMBO_STACKS[cell.stack] as string] as ComboFramework;
   const spec: JvmProjectSpec = {
-    stack: cell.stack,
-    bootstrapId: bootstrapIdsOf(cell.stack, framework),
+    stack: STACK,
+    bootstrapId: BOOTSTRAP_IDS,
     moduleLayout: cell.moduleLayout,
     buildSystem: cell.buildSystem,
     ...(cell.moduleLayout === 'modulith' ? { withPeerContext: true } : {}),
@@ -291,15 +190,11 @@ export async function runJvmComboE2E(
   buildProject(spec, cwd, depCache, []);
 
   const assemblies = ASSEMBLIES[cell.moduleLayout];
-  const naming = JAR[framework.packaging] as (
-    assembly: readonly string[],
-    build: ComboBuild,
-  ) => string[];
-  const cliJar = path.join(cwd, ...naming(assemblies.cli, cell.buildSystem));
-  const restJar = path.join(cwd, ...naming(assemblies.rest, cell.buildSystem));
+  const cliJar = path.join(cwd, ...runJar(assemblies.cli, cell.buildSystem));
+  const restJar = path.join(cwd, ...runJar(assemblies.rest, cell.buildSystem));
   expect(await fs.pathExists(cliJar), `missing ${cliJar}`).toBe(true);
   expect(await fs.pathExists(restJar), `missing ${restJar}`).toBe(true);
 
-  driveCliJar(cliJar, framework.cli, cwd, env);
-  await driveRestJar(restJar, framework.rest, cwd, env);
+  driveCliJar(cliJar, CLI, cwd, env);
+  await driveRestJar(restJar, REST, cwd, env);
 }

@@ -105,9 +105,9 @@ const TABLE: readonly {
   },
   {
     why: 'a framework swap as no adapter, naming the nearest stack that carries it',
-    refusal: unavailable({ identity: ['framework.quarkus'] }, ['spring-cli-rest']),
+    refusal: unavailable({ identity: ['framework.quarkus'] }, ['go-cli-http']),
     sentence:
-      "Observability has no adapter for this project's stack; the nearest stack that carries it: spring-cli-rest",
+      "Observability has no adapter for this project's stack; the nearest stack that carries it: go-cli-http",
   },
   {
     why: 'every stack tied for nearest',
@@ -145,7 +145,7 @@ const TABLE: readonly {
   },
   {
     why: 'a build system alone by its label, the dial being the way forward rather than a stack',
-    refusal: unavailable({ identity: ['pkg.maven'] }, ['spring-rest']),
+    refusal: unavailable({ identity: ['pkg.maven'] }, ['go-http']),
     sentence:
       "Observability has no adapter for this project's build system; it needs Maven — convention-first declarative build (POM)",
   },
@@ -208,11 +208,11 @@ const TABLE: readonly {
     // sentence of what carries it stays true, and the same.
     why: 'a nearest stack that comes with it as carrying it, word for word',
     refusal: {
-      ...unavailable({ identity: ['framework.quarkus'] }, ['spring-cli-rest']),
-      comesWith: ['spring-cli-rest'],
+      ...unavailable({ identity: ['framework.quarkus'] }, ['go-cli-http']),
+      comesWith: ['go-cli-http'],
     },
     sentence:
-      "Observability has no adapter for this project's stack; the nearest stack that carries it: spring-cli-rest",
+      "Observability has no adapter for this project's stack; the nearest stack that carries it: go-cli-http",
   },
   {
     why: "a product's other service that can take it, after what stops it here",
@@ -346,7 +346,7 @@ const TABLE: readonly {
       kind: 'elsewhere',
       vertical: 'containerization',
       services: [
-        { path: 'backend', stack: 'spring-rest-kotlin', readiness: 'included' },
+        { path: 'backend', stack: 'quarkus-rest', readiness: 'included' },
         { path: 'frontend', stack: 'web-components', readiness: 'included', fromProduct: true },
       ],
     },
@@ -449,12 +449,12 @@ const TABLE: readonly {
     why: 'a file already using the name keel adds something under',
     refusal: {
       kind: 'path-conflict',
-      path: 'MediatorFactory.kt',
-      adapterId: 'bounded-context/micronaut-context-kotlin-rest',
+      path: 'main.go',
+      adapterId: 'acme-context/wiring',
       taken: 'clock',
     },
     sentence:
-      "'MediatorFactory.kt' already has a 'clock' where keel adds one of that name — keel renames neither, and the two would not build; rename the one there, then re-run",
+      "'main.go' already has a 'clock' where keel adds one of that name — keel renames neither, and the two would not build; rename the one there, then re-run",
   },
   {
     why: 'a file whose change keel would rewrite, leaving the step to the user',

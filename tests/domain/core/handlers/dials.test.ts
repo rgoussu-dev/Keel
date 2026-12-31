@@ -47,7 +47,7 @@ async function dials(
 describe('keel.dials — the settled cell’s tier', () => {
   it('reads the cell its target settles at, a facet spelling at its preset', async () => {
     expect((await dials({ stack: 'go-cli' })).support).toBe('first-class');
-    expect((await dials({ stack: 'spring-cli-rest' })).support).toBe('best-effort');
+    expect((await dials({ stack: 'ts-cli-http' })).support).toBe('best-effort');
     const spelled = await dials({ stack: 'go-rest' });
     expect([spelled.target, spelled.support]).toEqual([
       expect.objectContaining({ stack: 'go-http' }),
@@ -56,12 +56,11 @@ describe('keel.dials — the settled cell’s tier', () => {
   });
 
   it('moves with each dial: the build system, the module layout, the peer context', async () => {
-    // quarkus-cli-rest-kotlin's basic suite builds it on Maven, not on
-    // Gradle, its default; its modulith suites build it with the peer
-    // context.
-    const stack = 'quarkus-cli-rest-kotlin';
+    // ts-cli-http's basic suite builds it on pnpm, not on npm, its
+    // default; its modulith suites build it with the peer context.
+    const stack = 'ts-cli-http';
     expect((await dials({ stack })).support).toBe('best-effort');
-    expect((await dials({ stack, buildSystem: 'maven' })).support).toBe('first-class');
+    expect((await dials({ stack, buildSystem: 'pnpm' })).support).toBe('first-class');
     expect((await dials({ stack, moduleLayout: 'modulith' })).support).toBe('best-effort');
     expect((await dials({ stack, moduleLayout: 'modulith', withPeerContext: true })).support).toBe(
       'first-class',
@@ -70,7 +69,7 @@ describe('keel.dials — the settled cell’s tier', () => {
 
   it('reads a cell without the agent harness by its twin with it (P1)', async () => {
     expect((await dials({ stack: 'go-cli', agentHarness: false })).support).toBe('first-class');
-    expect((await dials({ stack: 'spring-cli-rest', agentHarness: false })).support).toBe(
+    expect((await dials({ stack: 'ts-cli-http', agentHarness: false })).support).toBe(
       'best-effort',
     );
   });

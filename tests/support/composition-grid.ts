@@ -19,8 +19,8 @@
  * ({@link seededBeforeNew}) — the identity samples I9
  * answers with ({@link answerBodies}), because a free-form answer's
  * shape is not something a question declares, and the runners a
- * product's run hint may use ({@link RUNNERS}), because what Gradle or
- * Cargo needs in a directory is not something keel declares.
+ * product's run hint may use ({@link RUNNERS}), because what Gradle
+ * needs in a directory is not something keel declares.
  *
  * **Factory.** {@link installMediator} over the real templates and
  * filesystem, with a {@link FakeProcessRunner} and a deferred-action
@@ -106,7 +106,7 @@ export const INVARIANTS = {
   I10: 'keel new X, and on a modulith keel new X with a keel add module history, then keel add entrypoint e leaves the tree, manifest and queued actions (less the repository setup) that keel new of the twin, given the same history, leaves on the same dials — or is refused as growth reads it',
   I11: 'a project re-rendered whole — one keel add --reapply naming every recorded vertical keel add can name, as a dry run — comes back Ok, resolves an adapter of every vertical it names, and stages nothing; and each of those re-rendered alone, by keel add v --reapply or by --refresh v beside an add, comes back Ok and resolves an adapter of it — by --reapply, staging nothing',
   I12: 'arriving later equals one run: keel new X then keel add y (with the refresh its preview proposes) leaves every file of keel new X --with y, its manifest byte for byte; and keel new X --no-agent-harness, with or without --with y, then keel add agent-harness leaves those of keel new X, with or without --with y',
-  I13: "a monorepo product runs as its root says: every service the root's compose.yaml builds finds its Dockerfile under its context, every file it mounts from the root is there, and each development command the root README.md gives names what its service holds — a Gradle project, a Maven module, a Go package, an npm script, a Cargo manifest, a single Cargo binary",
+  I13: "a monorepo product runs as its root says: every service the root's compose.yaml builds finds its Dockerfile under its context, every file it mounts from the root is there, and each development command the root README.md gives names what its service holds — a Gradle project, a Maven module, a Go package, an npm script",
 } as const;
 
 /** One of {@link INVARIANTS}. */
@@ -919,9 +919,7 @@ export async function holdRerenders(
  * - Every such line names a directory of the product, relative (not
  *   `/…` or `~…`), inside the root and not the root itself, and each
  *   step of the command, split on `&&` with any leading `VAR=value`
- *   dropped, names what its runner needs there ({@link RUNNERS}). A
- *   `./target/debug/…` step needs a debug `cargo build` step before it
- *   (no `--release`, `-r`, or `--profile` but `dev`). A runner the
+ *   dropped, names what its runner needs there ({@link RUNNERS}). A runner the
  *   table does not know fails the line. So does an HTML entity
  *   anywhere in it, since what a reader pastes into a shell is then
  *   not what the glue meant, and any of {@link OPERATOR}'s characters,
@@ -1046,22 +1044,10 @@ async function runsAt(root: string, line: string): Promise<boolean> {
   const service = path.join(root, dir);
   const inside = insideOf(root, dir);
   if (inside === '' || inside.startsWith('..') || !(await isDirectory(service))) return false;
-  let built = false;
   for (const [runner = '', ...args] of steps) {
-    if (DEBUG_BINARY.test(runner) && !built) return false;
-    if (!(await runs(service, runner, args))) return false;
-    built ||= runner === 'cargo' && isDebugBuild(args);
+    if (!((await RUNNERS.get(runner)?.(service, args)) ?? false)) return false;
   }
   return true;
-}
-
-/** Whether `cargo <args>` builds into `target/debug`: a build on the `dev` profile. */
-function isDebugBuild(args: readonly string[]): boolean {
-  if (args[0] !== 'build' || args.includes('--release') || args.includes('-r')) return false;
-  const at = args.indexOf('--profile');
-  const named = args.find((arg) => arg.startsWith('--profile='))?.slice('--profile='.length);
-  const profile = at < 0 ? named : args[at + 1];
-  return profile === undefined || profile === 'dev';
 }
 
 /** A step's words, its leading `VAR=value` assignments dropped. */
@@ -1084,17 +1070,7 @@ const RUNNERS: ReadonlyMap<string, (dir: string, args: readonly string[]) => Pro
     ['go', goRuns],
     ['npm', scriptRuns],
     ['pnpm', scriptRuns],
-    ['cargo', cargoRuns],
   ]);
-
-/** The path of a binary `cargo build` leaves, by its name or, globbed, the end of it. */
-const DEBUG_BINARY = /^\.\/target\/debug\/(\*?)([^*/]+)$/;
-
-async function runs(dir: string, runner: string, args: readonly string[]): Promise<boolean> {
-  const binary = DEBUG_BINARY.exec(runner);
-  if (binary !== null) return builtBinary(dir, binary[1] === '*', binary[2] ?? '');
-  return (await RUNNERS.get(runner)?.(dir, args)) ?? false;
-}
 
 /** `./gradlew <task>…`: each task's project (`:a:b:task` → `a/b`) has a build file. */
 async function gradleRuns(dir: string, args: readonly string[]): Promise<boolean> {
@@ -1134,47 +1110,6 @@ async function scriptRuns(dir: string, args: readonly string[]): Promise<boolean
     readonly scripts?: Readonly<Record<string, string>>;
   };
   return Object.hasOwn(scripts, script);
-}
-
-/**
- * `cargo build`: a Cargo manifest. `cargo run`: one declaring a single
- * binary, since with two it cannot tell which to run.
- */
-async function cargoRuns(dir: string, args: readonly string[]): Promise<boolean> {
-  const binaries = await cargoBinaries(dir);
-  if (binaries === null) return false;
-  return args[0] === 'build' || (args[0] === 'run' && binaries.length === 1);
-}
-
-/** `./target/debug/<name>`, or `*<end>`: exactly one binary the manifest declares, so named. */
-async function builtBinary(dir: string, glob: boolean, name: string): Promise<boolean> {
-  const binaries = (await cargoBinaries(dir)) ?? [];
-  const named = binaries.filter((binary) => (glob ? binary.endsWith(name) : binary === name));
-  return named.length === 1;
-}
-
-/**
- * The binaries the Cargo manifest in `dir` declares — each `[[bin]]`'s
- * name, or the package's where it declares none — or null where there
- * is no manifest. Read line by line: keel's manifests name each on a
- * line of its own. It reads declared targets only: it discovers no
- * `src/main.rs` or `src/bin/*.rs`, and a `[lib]`-only package still
- * counts its own name as a binary.
- */
-async function cargoBinaries(dir: string): Promise<readonly string[] | null> {
-  const manifest = path.join(dir, 'Cargo.toml');
-  if (!(await fs.pathExists(manifest))) return null;
-  const bins: string[] = [];
-  let pkg: string | undefined;
-  let table = '';
-  for (const line of (await fs.readFile(manifest, 'utf8')).split('\n')) {
-    const header = /^\s*(\[\[?[^\]"]+\]\]?)\s*(?:#.*)?$/.exec(line)?.[1];
-    if (header !== undefined) table = header;
-    const name = /^\s*name\s*=\s*"([^"]*)"/.exec(line)?.[1];
-    if (name !== undefined && table === '[[bin]]') bins.push(name);
-    if (name !== undefined && table === '[package]') pkg = name;
-  }
-  return bins.length > 0 ? bins : pkg === undefined ? [] : [pkg];
 }
 
 async function isDirectory(dir: string): Promise<boolean> {

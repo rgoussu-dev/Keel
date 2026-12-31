@@ -5,38 +5,24 @@ a REST backend and the [`web-components`](web-components.md) SPA —
 scaffolded together and wired through the
 [gateway seam](../verticals/gateway.md).
 
-| Stack                            | Backend service                       | Frontend service |
-| -------------------------------- | ------------------------------------- | ---------------- |
-| `fullstack`                      | [`quarkus-rest`](jvm.md)              | `web-components` |
-| `fullstack-spring`               | [`spring-rest`](jvm.md)               | `web-components` |
-| `fullstack-micronaut`            | [`micronaut-rest`](jvm.md)            | `web-components` |
-| `fullstack-go`                   | [`go-http`](go.md)                    | `web-components` |
-| `fullstack-rust`                 | [`rust-http`](rust.md)                | `web-components` |
-| `fullstack-ts`                   | [`ts-http`](ts-http.md)               | `web-components` |
-| `fullstack-kotlin`               | [`quarkus-rest-kotlin`](jvm.md)       | `web-components` |
-| `fullstack-cli`                  | [`quarkus-cli-rest`](jvm.md)          | `web-components` |
-| `fullstack-cli-kotlin`           | [`quarkus-cli-rest-kotlin`](jvm.md)   | `web-components` |
-| `fullstack-spring-kotlin`        | [`spring-rest-kotlin`](jvm.md)        | `web-components` |
-| `fullstack-spring-cli`           | [`spring-cli-rest`](jvm.md)           | `web-components` |
-| `fullstack-spring-cli-kotlin`    | [`spring-cli-rest-kotlin`](jvm.md)    | `web-components` |
-| `fullstack-micronaut-kotlin`     | [`micronaut-rest-kotlin`](jvm.md)     | `web-components` |
-| `fullstack-micronaut-cli`        | [`micronaut-cli-rest`](jvm.md)        | `web-components` |
-| `fullstack-micronaut-cli-kotlin` | [`micronaut-cli-rest-kotlin`](jvm.md) | `web-components` |
-| `fullstack-go-cli`               | [`go-cli-http`](go.md)                | `web-components` |
-| `fullstack-ts-cli`               | [`ts-cli-http`](ts-http.md)           | `web-components` |
-| `fullstack-rust-cli`             | [`rust-cli-http`](rust.md)            | `web-components` |
+| Stack              | Backend service              | Frontend service |
+| ------------------ | ---------------------------- | ---------------- |
+| `fullstack`        | [`quarkus-rest`](jvm.md)     | `web-components` |
+| `fullstack-go`     | [`go-http`](go.md)           | `web-components` |
+| `fullstack-ts`     | [`ts-http`](ts-http.md)      | `web-components` |
+| `fullstack-cli`    | [`quarkus-cli-rest`](jvm.md) | `web-components` |
+| `fullstack-go-cli` | [`go-cli-http`](go.md)       | `web-components` |
+| `fullstack-ts-cli` | [`ts-cli-http`](ts-http.md)  | `web-components` |
 
 A product is named by its backend: `fullstack` plus the backend's id,
 less `quarkus`, `rest` and `http`, which every product says already.
-The first six were the only ones until the product rule listed every
-single-service preset that serves HTTP. The composition grid holds the
-twelve after them to every invariant. The three off the JVM,
-`fullstack-go-cli`, `fullstack-ts-cli` and `fullstack-rust-cli`, are
-first-class at their default setting, a suite building each; the nine
-JVM ones are [best-effort](README.md#support-tiers) on every setting,
-no CI job building one.
+There is one product per single-service preset that serves HTTP, and
+the composition grid holds each to every invariant. The four on Go and
+TypeScript are first-class at their default setting, a suite building
+each; the two on Quarkus are [best-effort](README.md#support-tiers) on
+every setting, no CI job building one.
 
-All eighteen select the **same** frontend gateway adapters, because the
+All six select the **same** frontend gateway adapters, because the
 seam is driven by peer tags, not by the backend's language or
 framework — see
 [peers in the composition model](../composition.md#peer-tags-and-products).
@@ -54,7 +40,7 @@ npx @rgoussu.dev/keel new --stack=fullstack --build-system backend=maven,fronten
 
 The union of both services' prerequisites — the backend's
 ([JVM](jvm.md#prerequisites) / [Go](go.md#prerequisites) /
-[Rust](rust.md#prerequisites) / [ts-http](ts-http.md#prerequisites))
+[ts-http](ts-http.md#prerequisites))
 plus the frontend's
 ([web-components](web-components.md#prerequisites)) — and:
 

@@ -47,7 +47,6 @@ const GATES = [
   './gradlew build',
   './mvnw --batch-mode verify',
   'go build ./... && go test ./...',
-  'cargo fmt --check && cargo test --workspace',
   'pnpm run --if-present lint && pnpm run typecheck && pnpm test',
 ];
 

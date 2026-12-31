@@ -6,7 +6,7 @@
  * A family is what a service *is* — a platform and an entrypoint,
  * matched on the service's tags (`Ctx.services`) — never the preset it
  * came from, so every preset those tags describe gets the family's
- * image and run hint: `quarkus-rest` and `quarkus-cli-rest-kotlin`
+ * image and run hint: `quarkus-rest` and `quarkus-cli-rest`
  * alike. Each family's predicate is the one the service's own
  * `containerization` image adapter selects on, so the root builds an
  * image for exactly the services that could build one themselves.
@@ -24,18 +24,10 @@
  */
 
 import type { Predicate, ProductService, Tag } from '../../contract/composition.js';
-import {
-  jvmRestArtifact,
-  jvmRestFramework,
-  type JvmBuildSystem,
-  type JvmRestFramework,
-} from './container-image.js';
+import { jvmRestArtifact, type JvmBuildSystem } from './container-image.js';
 import { gradleProject, jvmLayout } from './jvm-module-layout.js';
 import { matches } from '../predicate.js';
 import { DomainError } from '../../kernel/result.js';
-
-/** Requester id the shared helpers name in a failure. */
-const GLUE_ID = 'fullstack';
 
 /** One family of service a product root builds an image for and knows how to run. */
 export interface ServiceFamily {
@@ -59,17 +51,6 @@ export interface ServiceFamily {
 const JVM_BUILDERS: Readonly<Record<JvmBuildSystem, { image: string; command: string }>> = {
   gradle: { image: 'gradle:jdk25', command: 'gradle build -x test' },
   maven: { image: 'maven:3-eclipse-temurin-25', command: 'mvn -B package -DskipTests' },
-};
-
-/**
- * How each JVM framework runs its REST assembly in development: the
- * Gradle task, the Maven goal, and the environment that switches on
- * its dev-only CORS accommodation where it needs one.
- */
-const JVM_DEV: Readonly<Record<JvmRestFramework, { task: string; goal: string; env: string }>> = {
-  quarkus: { task: 'quarkusDev', goal: 'quarkus:dev', env: '' },
-  spring: { task: 'bootRun', goal: 'spring-boot:run', env: 'SPRING_PROFILES_ACTIVE=dev ' },
-  micronaut: { task: 'run', goal: 'mn:run', env: 'MICRONAUT_ENVIRONMENTS=dev ' },
 };
 
 /** Whether the service carries a second runnable assembly beside its HTTP one. */
@@ -99,55 +80,36 @@ function buildOf(service: ProductService): JvmBuildSystem {
   );
 }
 
-function jvmFamily(framework: JvmRestFramework, image: string): ServiceFamily {
-  return {
-    serves: { requires: [`framework.${framework}`, 'arch.server-http'] },
-    image,
-    imageVars(service) {
-      const build = buildOf(service);
-      const builder = JVM_BUILDERS[build];
-      const unit = jvmLayout(service.tags).restRuntime;
-      return {
-        builderImage: builder.image,
-        buildCommand: builder.command,
-        artifactPath: jvmRestArtifact(jvmRestFramework(service, GLUE_ID), build, 'jvm', unit)
-          .artifactPath,
-      };
-    },
-    runHint(service) {
-      const dev = JVM_DEV[framework];
-      const unit = jvmLayout(service.tags).restRuntime;
-      if (buildOf(service) === 'maven') {
-        return `${dev.env}./mvnw -am -pl ${unit} ${dev.goal}`;
-      }
-      // An unqualified task runs in every project that has it: with a
-      // CLI assembly beside the REST one, that is the CLI first.
-      const task = hasCli(service) ? `${gradleProject(unit)}:${dev.task}` : dev.task;
-      return `${dev.env}./gradlew ${task}`;
-    },
-  };
-}
+const QUARKUS_FAMILY: ServiceFamily = {
+  serves: { requires: ['framework.quarkus', 'arch.server-http'] },
+  image: 'backend-quarkus',
+  imageVars(service) {
+    const build = buildOf(service);
+    const builder = JVM_BUILDERS[build];
+    const unit = jvmLayout(service.tags).restRuntime;
+    return {
+      builderImage: builder.image,
+      buildCommand: builder.command,
+      artifactPath: jvmRestArtifact(build, 'jvm', unit).artifactPath,
+    };
+  },
+  runHint(service) {
+    const unit = jvmLayout(service.tags).restRuntime;
+    if (buildOf(service) === 'maven') return `./mvnw -am -pl ${unit} quarkus:dev`;
+    // An unqualified task runs in every project that has it: with a
+    // CLI assembly beside the REST one, that is the CLI first.
+    return `./gradlew ${hasCli(service) ? `${gradleProject(unit)}:quarkusDev` : 'quarkusDev'}`;
+  },
+};
 
 /** Every family, in the order a service is matched against them. */
 export const SERVICE_FAMILIES: readonly ServiceFamily[] = [
-  jvmFamily('quarkus', 'backend-quarkus'),
-  jvmFamily('spring', 'backend-spring'),
-  jvmFamily('micronaut', 'backend-micronaut'),
+  QUARKUS_FAMILY,
   {
     serves: { requires: ['lang.go', 'arch.server-http'] },
     image: 'backend-go',
     imageVars: () => ({}),
     runHint: () => 'GO_ENV=dev go run ./cmd/http',
-  },
-  {
-    serves: { requires: ['lang.rust', 'arch.server-http'] },
-    image: 'backend-rust',
-    imageVars: () => ({}),
-    // `cargo run` picks the one binary; beside a CLI's there are two,
-    // and the HTTP one's name is the service's own answer, which the
-    // root never sees — so run it by the suffix every one carries, as
-    // the image does. A debug build keeps the dev-only CORS layer on.
-    runHint: (service) => (hasCli(service) ? 'cargo build && ./target/debug/*-http' : 'cargo run'),
   },
   {
     serves: { requires: ['lang.typescript', 'runtime.node', 'arch.server-http'] },

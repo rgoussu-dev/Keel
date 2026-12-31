@@ -31,7 +31,7 @@ interface Shape {
   readonly answers: Readonly<Record<string, Readonly<Record<string, string>>>>;
 }
 
-/** One representative tag set per family — the golden's five keys. */
+/** One representative tag set per family — the golden's four keys. */
 const SHAPES: Readonly<Record<keyof typeof golden, Shape>> = {
   jvm: {
     tags: [
@@ -54,10 +54,6 @@ const SHAPES: Readonly<Record<keyof typeof golden, Shape>> = {
         modulePath: 'example.com/shipper',
       },
     },
-  },
-  rust: {
-    tags: ['lang.rust', 'pkg.cargo', 'arch.hexagonal', 'arch.server-http', 'arch.cli'],
-    answers: { 'walking-skeleton/rust-bootstrap': { projectName: 'ledger' } },
   },
   ts: {
     tags: ['lang.typescript', 'runtime.node', 'arch.hexagonal', 'arch.server-http', 'pkg.pnpm'],

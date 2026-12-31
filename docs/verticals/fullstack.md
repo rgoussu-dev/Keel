@@ -26,9 +26,9 @@ done: `product-compose` names the families it has a Dockerfile for
 and writes one exactly for the services they match, wherever each sits
 among the product's services. A family is a
 predicate over the stack's tags, the one that family's own
-`containerization` adapter selects on: Quarkus, Spring or Micronaut
-serving HTTP, Java or Kotlin, with a CLI beside it or not; Go, Rust or
-TypeScript on Node serving HTTP; and the web-components SPA. The
+`containerization` adapter selects on: Quarkus serving
+HTTP, with a CLI beside it or not; Go or TypeScript on Node serving
+HTTP; and the web-components SPA. The
 family also gives the README's run hint for the service. A Node
 service installs with pnpm under `pkg.pnpm` and npm otherwise; a JVM
 one on neither Gradle nor Maven (only a plugin's stack can be) is

@@ -2,7 +2,7 @@
  * Shared machinery of the `dev-container` vertical — the Dev
  * Container definition (`.devcontainer/`) every family adapter
  * renders from one template tree. The family adapters
- * (`jvm-devcontainer`, `go-devcontainer`, `rust-devcontainer`,
+ * (`jvm-devcontainer`, `go-devcontainer`,
  * `node-devcontainer`) differ only in the toolchain features they
  * request; everything else — the definition's shape, the dev-env
  * attachment, the README section — is decided here so the four

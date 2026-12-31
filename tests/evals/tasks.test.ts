@@ -40,7 +40,6 @@ describe('the tasks campaign', () => {
     expect(campaign.resolved.map((c) => c.id).sort()).toEqual([
       'task/go-http',
       'task/quarkus-rest',
-      'task/rust-http',
       'task/ts-http',
       'task/web-components',
     ]);

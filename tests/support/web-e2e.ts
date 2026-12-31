@@ -4,7 +4,7 @@
  *
  * One module for both stacks because they share a runtime, a package
  * manager dial and a skip rule; what differs is what each suite
- * drives afterwards. Extracted for the reason `rust-e2e.ts` was: the
+ * drives afterwards. Extracted for the reason `go-e2e.ts` was: the
  * modulith cells and the peer-context suites need the same
  * scaffolding as the `basic` ones, and the Chromium render is twenty
  * lines nobody should own twice.

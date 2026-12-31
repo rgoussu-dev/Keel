@@ -16,26 +16,24 @@ keel add code-style
 
 ## Dimensions
 
-| Dimension         | Covered by                                                                                                      |
-| ----------------- | --------------------------------------------------------------------------------------------------------------- |
-| `editor-baseline` | `editor-baseline` — `.editorconfig` + `.gitattributes`, unconditionally                                         |
-| `formatter`       | one adapter per family — `jvm-format`, `go-format`, `rust-format`, `web-format` (the latter serves the SPA too) |
-| `linter`          | one adapter per family — `jvm-lint`, `go-lint`, `rust-lint`, `web-lint` (see [below](#the-linter-dimension))    |
+| Dimension         | Covered by                                                                                       |
+| ----------------- | ------------------------------------------------------------------------------------------------ |
+| `editor-baseline` | `editor-baseline` — `.editorconfig` + `.gitattributes`, unconditionally                          |
+| `formatter`       | one adapter per family — `jvm-format`, `go-format`, `web-format` (the latter serves the SPA too) |
+| `linter`          | one adapter per family — `jvm-lint`, `go-lint`, `web-lint` (see [below](#the-linter-dimension))  |
 
 ## The one thing to understand
 
 **There is no runtime "one config to rule them all", and pretending
 otherwise is the trap.** `.editorconfig` is the closest thing to a
-universal standard, but it reaches the _formatter_ in only two of the
-five families keel emits:
+universal standard, but it reaches the _formatter_ in only one of the
+three languages keel emits:
 
-| Family    | Does the formatter read `.editorconfig`?                                                   |
-| --------- | ------------------------------------------------------------------------------------------ |
-| Kotlin    | **Yes, natively** — ktlint treats it as its _primary_ configuration                        |
-| Web (TS…) | **Yes** — Prettier reads `end_of_line`, `indent_style`, `indent_size`, `max_line_length`   |
-| Java      | No — google-java-format and palantir-java-format are unconfigurable by design              |
-| Go        | No — `gofmt` has never had a style option; the `-tabs` flags were removed                  |
-| Rust      | No — [rustfmt#2938](https://github.com/rust-lang/rustfmt/issues/2938) closed unimplemented |
+| Family    | Does the formatter read `.editorconfig`?                                                 |
+| --------- | ---------------------------------------------------------------------------------------- |
+| Web (TS…) | **Yes** — Prettier reads `end_of_line`, `indent_style`, `indent_size`, `max_line_length` |
+| Java      | No — google-java-format and palantir-java-format are unconfigurable by design            |
+| Go        | No — `gofmt` has never had a style option; the `-tabs` flags were removed                |
 
 So `.editorconfig` is the **editor** contract, not the formatting
 contract. Shipping it alone would be a placebo; shipping one that
@@ -53,9 +51,9 @@ no `treefmt`, no `dprint`, no meta-formatter.
 The consequence, stated plainly because it is the thing readers get
 wrong:
 
-- For **Kotlin**, the emitted `.editorconfig` is **live input**.
+- For the **web family**, the emitted `.editorconfig` is **live input**.
   Editing it moves the formatter.
-- For **Java, Go and Rust**, it is a **co-render**. The same numbers
+- For **Java and Go**, it is a **co-render**. The same numbers
   reach the formatter through its own config; hand-editing
   `.editorconfig` alone drifts the two apart.
   `keel add code-style --reapply` re-syncs them.
@@ -63,8 +61,9 @@ wrong:
 The emitted file says so in its own header.
 
 One deliberate consequence: the `.editorconfig` carries **every**
-language section, not only the ones the project uses — a Rust
-scaffold still has a `[*.go]` block. That is intentional. The web and
+language section, not only the ones the project uses — a Java
+scaffold still has a `[*.go]` block, and every one a `[*.kt]` and a
+`[*.rs]` block. That is intentional. The web and
 shell sections apply everywhere anyway (every project has CI YAML,
 JSON manifests and the hook script), the layout contract then reads
 identically across a polyglot product's repositories, and a file
@@ -78,11 +77,10 @@ stack — buys a few lines and costs that uniformity.
 | JVM/Gradle | Spotless block in `build.gradle.kts`  | `./gradlew spotlessApply` | `./gradlew spotlessCheck` |
 | JVM/Maven  | Spotless plugin in `pom.xml`          | `./mvnw … spotless:apply` | `./mvnw … spotless:check` |
 | Go         | **none** — `gofmt` has no options     | `gofmt -w .`              | `test -z "$(gofmt -l .)"` |
-| Rust       | `rustfmt.toml`                        | `cargo fmt --all`         | `cargo fmt --all --check` |
 | Web / SPA  | `.prettierrc.json`, `.prettierignore` | `<pm> run format`         | `<pm> run format:check`   |
 
-Go and Rust cost the project **nothing**: both formatters ship with
-the toolchain the project already requires. Only the JVM and web
+Go costs the project **nothing**: `gofmt` ships with the toolchain the
+project already requires. Only the JVM and web
 families gain a dependency.
 
 ### The JVM: why prince-of-space
@@ -96,9 +94,9 @@ honour on Java.
 [prince-of-space](https://github.com/agustafson/prince-of-space)
 exposes exactly the knobs EditorConfig speaks (`indentStyle`,
 `indentSize`, `lineLength`), so keel renders Java's formatter config
-from the same model that produced `.editorconfig`. Kotlin uses
-ktlint, which reads the file directly. Both run through Spotless, so
-there is one plugin and one pair of commands whatever the language.
+from the same model that produced `.editorconfig`. It runs through
+Spotless, so there is one plugin and one pair of commands on Gradle
+and Maven alike.
 
 ## The linter dimension
 
@@ -111,31 +109,22 @@ Checkstyle, detekt and golangci-lint would extend this further into
 general bug-finding; that stays a separately-argued follow-up (see
 `docs/roadmap.md` item O), not shipped here.
 
-| Family    | Naming case                               | Wildcard imports                                                                | Public doc comments                          | New dependency?                           |
-| --------- | ----------------------------------------- | ------------------------------------------------------------------------------- | -------------------------------------------- | ----------------------------------------- |
-| Rust      | ✅ rustc, warn-by-default                 | ✅ `clippy::wildcard_imports`                                                   | ✅ rustc `missing_docs`                      | none — clippy ships with the toolchain    |
-| Go        | — (`golangci-lint`, not shipped)          | n/a — no wildcard-import syntax                                                 | — (`golangci-lint`, not shipped)             | none — `go vet` ships with the toolchain  |
-| JVM       | — (Checkstyle/detekt, not shipped)        | ✅ ktlint (Kotlin, free since #103) / Spotless `forbidWildcardImports()` (Java) | — (Checkstyle/detekt, not shipped)           | none — rides the existing Spotless plugin |
-| Web (TS…) | ✅ `@typescript-eslint/naming-convention` | n/a — no wildcard-import syntax                                                 | ✅ `eslint-plugin-jsdoc`, `publicOnly: true` | ESLint + two rule packages                |
+| Family    | Naming case                               | Wildcard imports                      | Public doc comments                          | New dependency?                           |
+| --------- | ----------------------------------------- | ------------------------------------- | -------------------------------------------- | ----------------------------------------- |
+| Go        | — (`golangci-lint`, not shipped)          | n/a — no wildcard-import syntax       | — (`golangci-lint`, not shipped)             | none — `go vet` ships with the toolchain  |
+| JVM       | — (Checkstyle/detekt, not shipped)        | ✅ Spotless `forbidWildcardImports()` | — (Checkstyle/detekt, not shipped)           | none — rides the existing Spotless plugin |
+| Web (TS…) | ✅ `@typescript-eslint/naming-convention` | n/a — no wildcard-import syntax       | ✅ `eslint-plugin-jsdoc`, `publicOnly: true` | ESLint + two rule packages                |
 
 Two things worth calling out because they are not obvious from the
 table:
 
-**Rust and Go get their checks for free, and neither claim was
-assumed.** Naming case and wildcard imports both needed verifying
-against real clippy 0.1.94 rather than a survey: rustc's naming lints
-are warn-by-default, so plain `-D warnings` catches them, but
-`clippy::wildcard_imports` (the pedantic group) and `missing_docs`
-(also a rustc lint) are _not_ — a scratch crate with a `use x::*` and
-an undocumented `pub fn` compiled clean under `-D warnings` alone. The
-CI command names both explicitly:
-`cargo clippy --workspace --all-targets -- -D warnings -D missing_docs -D clippy::wildcard_imports`.
-Go runs `go vet ./...`; naming case and doc comments stay unenforced
-there until `golangci-lint`'s `revive` lands (a paid-tier follow-up),
-and Go has no wildcard-import syntax to begin with.
+**Go gets its check for free.** It runs `go vet ./...`; naming case and
+doc comments stay unenforced there until `golangci-lint`'s `revive`
+lands (a paid-tier follow-up), and Go has no wildcard-import syntax to
+begin with.
 
 **The JVM's wildcard-import check lives inside `jvm-format`, not a new
-command**, because Spotless allows exactly one `java`/`kotlin` block
+command**, because Spotless allows exactly one `java` block
 per project. A second, lint-only format for the same language was the
 first idea tried, and real Gradle and Maven both rejected it: the
 aggregate `spotlessApply` task applies _every_ registered format, and
@@ -144,10 +133,7 @@ outright rather than being skipped — which would have turned the
 pre-commit hook into something that sometimes blocks a commit, quietly
 breaking the "hook auto-fixes" half of the enforcement model below.
 The fix keeps the check inside the _existing_ Java Spotless block —
-`forbidWildcardImports()` — and treats it as parity with Kotlin's
-already-shipping behaviour (ktlint's default ruleset has forbidden
-Kotlin wildcard imports, hook included, since #103) rather than a
-quieter autofixing rewrite. `code-style/jvm-lint` exists only so the
+`forbidWildcardImports()` — rather than a quieter autofixing rewrite. `code-style/jvm-lint` exists only so the
 `linter` dimension shows covered for the JVM family; there is no
 command of its own to gate CI on.
 
@@ -240,10 +226,10 @@ whose hook was deleted fails loudly naming the file.
 
 None beyond the stack's own toolchain, except that the JVM and web
 families resolve a plugin/dependency on first use (Spotless +
-prince-of-space or ktlint; Prettier, plus ESLint and its two rule
-packages for the `linter` dimension). Go and Rust add nothing for
-either dimension — `gofmt`/`go vet` and `rustfmt`/`clippy` all ship
-with the toolchain the project already requires.
+prince-of-space; Prettier, plus ESLint and its two rule
+packages for the `linter` dimension). Go adds nothing for
+either dimension — `gofmt` and `go vet` ship with the toolchain the
+project already requires.
 
 ## Related
 

@@ -4,7 +4,7 @@
 
 What lives here: the provisioning bounded context, its own hexagon
 (`contract/` + `core/`) — provider records (mise, asdf, nvm, corepack,
-sdkman, rustup, go-native), the manager dial that computes which
+sdkman, go-native), the manager dial that computes which
 providers cover a needs set whole, and the `keel toolchain
 install|check` engine. It meets the rest of keel only at
 `domain/contract`; `.dependency-cruiser.cjs` holds that seam both ways.
@@ -48,8 +48,7 @@ install|check` engine. It meets the rest of keel only at
   answers: half a combination is the half-install the invariant
   exists to prevent.
 - Version spellings that embed a keel-chosen value (the JDK
-  distribution for mise, asdf and sdkman; the `stable` channel rustup
-  spells a bare-major Rust need as) and versions a record names (the
+  distribution for mise, asdf and sdkman) and versions a record names (the
   nvm release its bootstrap installs) register in
   `assets/composition/version-pins.json`; the sweep in
   `tests/version-pins.test.ts` scans this directory.

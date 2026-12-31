@@ -485,92 +485,6 @@ describe('layout-dependent verticals under layout.modulith', () => {
   });
 });
 
-describe('the Micronaut modulith reactor on Maven', () => {
-  // Only the assembly parents `micronaut-parent`; every other module
-  // parents the reactor root, and Maven allows one parent. So the
-  // root has to import the platform BOM itself, or the library module
-  // holding the framework-facing adapter declares `io.micronaut:*`
-  // with no version and Maven cannot even read the reactor. A real
-  // defect: it shipped, and stayed invisible for as long as no
-  // Micronaut project had been built by Maven in any layout.
-  const combos = [
-    {
-      arch: 'arch.server-http',
-      lang: 'lang.java',
-      module: 'modules/greeting/user-side/api/adapters',
-    },
-    {
-      arch: 'arch.server-http',
-      lang: 'lang.kotlin',
-      module: 'modules/greeting/user-side/api/adapters',
-    },
-    { arch: 'arch.cli', lang: 'lang.java', module: 'modules/greeting/user-side/cli' },
-    { arch: 'arch.cli', lang: 'lang.kotlin', module: 'modules/greeting/user-side/cli' },
-  ] as const;
-
-  for (const { arch, lang, module } of combos) {
-    it(`manages Micronaut versions from the root for ${lang} ${arch}`, async () => {
-      const { tree, cwd } = await install(walkingSkeletonVertical, [
-        lang,
-        'runtime.jvm',
-        'pkg.maven',
-        'framework.micronaut',
-        'arch.hexagonal',
-        arch,
-        MODULITH_LAYOUT_TAG,
-      ]);
-      cwds.push(cwd);
-
-      const root = tree.read('pom.xml')?.toString() ?? '';
-      const managed =
-        /<dependencyManagement>[\s\S]*?<\/dependencyManagement>/.exec(root)?.[0] ?? '';
-      expect(managed, 'the reactor root must manage dependency versions').not.toBe('');
-      expect(managed).toContain('<groupId>io.micronaut.platform</groupId>');
-      expect(managed).toContain('<artifactId>micronaut-platform</artifactId>');
-      expect(managed).toContain('<scope>import</scope>');
-
-      // …which is load-bearing precisely because this module asks for
-      // Micronaut without naming a version, and does not inherit one.
-      const pom = tree.read(`${module}/pom.xml`)?.toString() ?? '';
-      const micronautDep =
-        /<dependency>(?:(?!<\/dependency>)[\s\S])*<groupId>io\.micronaut[\s\S]*?<\/dependency>/.exec(
-          pom,
-        );
-      expect(micronautDep, `${module} must depend on Micronaut`).not.toBeNull();
-      expect(micronautDep?.[0]).not.toContain('<version>');
-      expect(pom).toContain('<relativePath>');
-    });
-
-    it(`runs the Micronaut annotation processor in ${module} for ${lang} ${arch}`, async () => {
-      // Micronaut resolves beans at compile time, per compiled module.
-      // The assembly's own processor does not reach into a sibling
-      // jar, so a library module holding a @Controller or @Command
-      // that does not process itself contributes no bean definition —
-      // and nothing says so: it compiles, packages, and starts, then
-      // 404s every route. The Gradle twin gets this from applying
-      // `io.micronaut.library`.
-      const { tree, cwd } = await install(walkingSkeletonVertical, [
-        lang,
-        'runtime.jvm',
-        'pkg.maven',
-        'framework.micronaut',
-        'arch.hexagonal',
-        arch,
-        MODULITH_LAYOUT_TAG,
-      ]);
-      cwds.push(cwd);
-
-      const pom = tree.read(`${module}/pom.xml`)?.toString() ?? '';
-      expect(pom).toContain('<annotationProcessorPath');
-      expect(pom).toContain('<artifactId>micronaut-inject-java</artifactId>');
-      if (lang === 'lang.kotlin') {
-        // On Kotlin the processor runs through kapt, not javac.
-        expect(pom).toContain('<goal>kapt</goal>');
-      }
-    });
-  }
-});
-
 /**
  * A tag set carrying both `arch.cli` and `arch.server-http` resolves
  * both JVM bootstrap adapters under the modulith too — the same
@@ -583,20 +497,17 @@ describe('the Micronaut modulith reactor on Maven', () => {
  * in, so the second adapter to resolve threw
  * `ContributionConflictError` on a path the first had created.
  *
- * The matrix is every (framework, language, build system) the JVM
- * bootstraps cover, because the seeds differ along all three axes —
- * Kotlin moves the Gradle plugins and the Maven reactor block,
- * Micronaut adds a reactor-root BOM import, and the two build systems
- * carry the module list in different files.
+ * Both build systems are covered, because they carry the module list
+ * in different files.
  */
 describe('walking-skeleton under layout.modulith (composed cli + server-http)', () => {
   const read = (tree: FsTree, file: string): string => tree.read(file)?.toString() ?? '';
 
-  const comboTags = (framework: string, lang: string, build: string): string[] => [
-    lang,
+  const comboTags = (build: string): string[] => [
+    'lang.java',
     'runtime.jvm',
     `pkg.${build}`,
-    `framework.${framework}`,
+    'framework.quarkus',
     'arch.hexagonal',
     'arch.cli',
     'arch.server-http',
@@ -616,89 +527,70 @@ describe('walking-skeleton under layout.modulith (composed cli + server-http)', 
     'application/api',
   ];
 
-  for (const framework of ['quarkus', 'spring', 'micronaut']) {
-    for (const lang of ['lang.java', 'lang.kotlin']) {
-      const ext = lang === 'lang.java' ? 'java' : 'kt';
-      const src = lang === 'lang.java' ? 'java' : 'kotlin';
+  it('registers both entrypoints once in settings.gradle.kts', async () => {
+    const { tree, cwd } = await install(walkingSkeletonVertical, comboTags('gradle'));
+    cwds.push(cwd);
 
-      it(`registers both entrypoints once in settings.gradle.kts for ${framework} ${lang}`, async () => {
-        const { tree, cwd } = await install(
-          walkingSkeletonVertical,
-          comboTags(framework, lang, 'gradle'),
-        );
-        cwds.push(cwd);
-
-        const settings = read(tree, 'settings.gradle.kts');
-        for (const module of MODULES) {
-          const include = `include(":${module.split('/').join(':')}")`;
-          expect(settings, `missing ${include}`).toContain(include);
-          // Exactly once: the shared seed is upserted, never re-emitted
-          // whole by the second adapter to resolve.
-          expect(settings.split(include)).toHaveLength(2);
-        }
-      });
-
-      it(`registers both entrypoints once in the reactor pom for ${framework} ${lang}`, async () => {
-        const { tree, cwd } = await install(
-          walkingSkeletonVertical,
-          comboTags(framework, lang, 'maven'),
-        );
-        cwds.push(cwd);
-
-        const root = read(tree, 'pom.xml');
-        for (const module of MODULES) {
-          const entry = `<module>${module}</module>`;
-          expect(root, `missing ${entry}`).toContain(entry);
-          expect(root.split(entry)).toHaveLength(2);
-        }
-      });
-
-      it(`emits both deployment units onto one hexagon for ${framework} ${lang}`, async () => {
-        const { tree, cwd } = await install(
-          walkingSkeletonVertical,
-          comboTags(framework, lang, 'gradle'),
-        );
-        cwds.push(cwd);
-
-        // One context, two driving adapters, two assemblies.
-        for (const file of [
-          `modules/greeting/domain/core/src/main/${src}/com/example/greeting/domain/core/greet/GreetHandler.${ext}`,
-          `modules/greeting/user-side/service/src/main/${src}/com/example/greeting/userside/service/GreetingService.${ext}`,
-          `modules/greeting/user-side/cli/build.gradle.kts`,
-          `modules/greeting/user-side/api/contract/build.gradle.kts`,
-          `modules/greeting/user-side/api/adapters/build.gradle.kts`,
-          `application/cli/build.gradle.kts`,
-          `application/api/build.gradle.kts`,
-        ]) {
-          expect(tree.read(file), `missing ${file}`).not.toBeNull();
-        }
-
-        const readme = read(tree, 'README.md');
-        expect(readme).toContain('### cli');
-        expect(readme).toContain('### rest');
-      });
-
-      it(`unifies the domain on the richer (REST) shape for ${framework} ${lang}`, async () => {
-        // The CLI-only modulith used to ship a handler that never
-        // refused; composing the two would otherwise mean two
-        // different GreetHandlers writing one path.
-        const { tree, cwd } = await install(
-          walkingSkeletonVertical,
-          comboTags(framework, lang, 'gradle'),
-        );
-        cwds.push(cwd);
-
-        const contract = `modules/greeting/domain/contract/src/main/${src}/com/example/greeting/domain/contract/greet`;
-        expect(tree.read(`${contract}/GreetRejected.${ext}`)).not.toBeNull();
-        expect(
-          read(
-            tree,
-            `modules/greeting/domain/core/src/main/${src}/com/example/greeting/domain/core/greet/GreetHandler.${ext}`,
-          ),
-        ).toContain('GreetRejected');
-      });
+    const settings = read(tree, 'settings.gradle.kts');
+    for (const module of MODULES) {
+      const include = `include(":${module.split('/').join(':')}")`;
+      expect(settings, `missing ${include}`).toContain(include);
+      // Exactly once: the shared seed is upserted, never re-emitted
+      // whole by the second adapter to resolve.
+      expect(settings.split(include)).toHaveLength(2);
     }
-  }
+  });
+
+  it('registers both entrypoints once in the reactor pom', async () => {
+    const { tree, cwd } = await install(walkingSkeletonVertical, comboTags('maven'));
+    cwds.push(cwd);
+
+    const root = read(tree, 'pom.xml');
+    for (const module of MODULES) {
+      const entry = `<module>${module}</module>`;
+      expect(root, `missing ${entry}`).toContain(entry);
+      expect(root.split(entry)).toHaveLength(2);
+    }
+  });
+
+  it('emits both deployment units onto one hexagon', async () => {
+    const { tree, cwd } = await install(walkingSkeletonVertical, comboTags('gradle'));
+    cwds.push(cwd);
+
+    // One context, two driving adapters, two assemblies.
+    for (const file of [
+      'modules/greeting/domain/core/src/main/java/com/example/greeting/domain/core/greet/GreetHandler.java',
+      'modules/greeting/user-side/service/src/main/java/com/example/greeting/userside/service/GreetingService.java',
+      'modules/greeting/user-side/cli/build.gradle.kts',
+      'modules/greeting/user-side/api/contract/build.gradle.kts',
+      'modules/greeting/user-side/api/adapters/build.gradle.kts',
+      'application/cli/build.gradle.kts',
+      'application/api/build.gradle.kts',
+    ]) {
+      expect(tree.read(file), `missing ${file}`).not.toBeNull();
+    }
+
+    const readme = read(tree, 'README.md');
+    expect(readme).toContain('### cli');
+    expect(readme).toContain('### rest');
+  });
+
+  it('unifies the domain on the richer (REST) shape', async () => {
+    // The CLI-only modulith used to ship a handler that never
+    // refused; composing the two would otherwise mean two
+    // different GreetHandlers writing one path.
+    const { tree, cwd } = await install(walkingSkeletonVertical, comboTags('gradle'));
+    cwds.push(cwd);
+
+    const contract = `modules/greeting/domain/contract/src/main/java/com/example/greeting/domain/contract/greet`;
+    expect(tree.read(`${contract}/GreetRejected.java`)).not.toBeNull();
+    expect(
+      read(
+        tree,
+        'modules/greeting/domain/core/src/main/java/com/example/greeting/domain/core/greet/GreetHandler.java',
+      ),
+    ).toContain('GreetRejected');
+  });
 
   it('gives the whole reactor one identity when only one bootstrap was answered', async () => {
     // Both bootstraps declare the same two sticky questions, and
@@ -713,7 +605,7 @@ describe('walking-skeleton under layout.modulith (composed cli + server-http)', 
       vertical: walkingSkeletonVertical,
       manifest: {
         ...emptyManifestV2('2026-08-14T00:00:00Z', '0.5.0-alpha'),
-        tags: comboTags('quarkus', 'lang.java', 'maven'),
+        tags: comboTags('maven'),
         answers: {
           [QUARKUS_CLI_BOOTSTRAP_ID]: { basePackage: 'com.acme', projectName: 'answered-once' },
         },
@@ -753,21 +645,15 @@ describe('walking-skeleton under layout.modulith (composed cli + server-http)', 
     expect(tree.read(fake), `${fake} — a downstream adapter read a stale answer`).not.toBeNull();
   });
 
-  it('keeps every module archive uniquely named, whichever framework composed it', async () => {
+  it('keeps every module archive uniquely named', async () => {
     // `contract` names two modules once both entrypoints are present
     // (`domain/contract` and `user-side/api/contract`), and a flat
     // lib/ layout packs by file name — so under the modulith the
-    // archive rename is unconditional rather than Spring/Micronaut's
-    // concern alone.
-    for (const framework of ['quarkus', 'spring', 'micronaut']) {
-      const { tree, cwd } = await install(
-        walkingSkeletonVertical,
-        comboTags(framework, 'lang.java', 'gradle'),
-      );
-      cwds.push(cwd);
-      expect(read(tree, 'build.gradle.kts'), framework).toContain(
-        `archiveBaseName.set(project.path.removePrefix(":").replace(':', '-'))`,
-      );
-    }
+    // archive rename is unconditional.
+    const { tree, cwd } = await install(walkingSkeletonVertical, comboTags('gradle'));
+    cwds.push(cwd);
+    expect(read(tree, 'build.gradle.kts')).toContain(
+      `archiveBaseName.set(project.path.removePrefix(":").replace(':', '-'))`,
+    );
   });
 });

@@ -94,7 +94,7 @@ async function sweepNewPreset(paths: PathsSweep, stack: string): Promise<void> {
  * files behind.
  */
 const Q34_FINDING_2 = {
-  stacks: ['quarkus-cli-rest', 'quarkus-cli-rest-kotlin'],
+  stacks: ['quarkus-cli-rest'],
   buildSystem: 'gradle',
   first: 'distribution',
   then: 'containerization',

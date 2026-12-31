@@ -2,7 +2,7 @@
  * Shared machinery of the agent-harness's Claude-kit adapters —
  * the "Claude Code workflow kit" half of keel's identity. One family
  * adapter per stack family (`jvm-claude-kit`, `go-claude-kit`,
- * `rust-claude-kit`, `ts-claude-kit`, `wc-claude-kit`) contributes
+ * `ts-claude-kit`, `wc-claude-kit`) contributes
  * three things on top of the universal binding spec `claude-core`
  * emits:
  *
@@ -92,7 +92,7 @@ export const PRE_COMMIT_HOOK_NAME = 'pre-commit-format';
  * genuinely language-agnostic: pure `git`, POSIX `sh`, no per-language
  * parser. Function-size, comment-removal and duplication detectors
  * need real tooling per family to avoid regex slop across Java,
- * Kotlin, Go, Rust and TypeScript; they are deferred until the evals
+ * Go and TypeScript; they are deferred until the evals
  * can price them, not forgotten.
  */
 export const DIFF_SIZE_HOOK_NAME = 'diff-size';
@@ -139,7 +139,7 @@ export interface ClaudeKitFamily {
   readonly runSkill: SkillSpec;
   /**
    * Auto-fix command the pre-commit hook runs before verifying —
-   * `gofmt -w .`, `cargo fmt`. Absent where the scaffold ships no
+   * `gofmt -w .`. Absent where the scaffold ships no
    * formatter; the hook then verifies only.
    */
   readonly formatCommand?: string;
@@ -350,7 +350,7 @@ export const DIFF_SIZE_STAMP = 'keel-diff-size';
  *     yet, a threshold of `0` — every one of those exits 0. A habit
  *     hook that breaks a session is worse than no habit hook.
  *
- * POSIX `sh` and `git` only: a scaffolded Go, Rust or JVM project
+ * POSIX `sh` and `git` only: a scaffolded Go or JVM project
  * cannot assume anything else, and this is the same rule the
  * pre-commit hook follows.
  */
@@ -558,7 +558,7 @@ export type HookCommands = Pick<ClaudeKitFamily, 'formatCommand' | 'verifyComman
  * substitution and `+x`.
  *
  * The `git commit` detection is a substring probe over the raw hook
- * payload, deliberately: unlike keel itself, a scaffolded Go, Rust
+ * payload, deliberately: unlike keel itself, a scaffolded Go
  * or JVM project cannot assume Node (or jq) on the machine, and the
  * worst a false positive costs is one extra verify run.
  */

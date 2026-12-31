@@ -9,8 +9,7 @@
  *
  *   - `health` — liveness ("restart me") and readiness ("route
  *     traffic to me") probe endpoints, framework-native where the
- *     framework has them (SmallRye Health, Actuator, Micronaut
- *     Management), hand-rolled `/health/live` + `/health/ready` on
+ *     framework has them (SmallRye Health), hand-rolled `/health/live` + `/health/ready` on
  *     the stdlib stacks — plus a template readiness check to hang
  *     real dependency checks on. Liveness stays dependency-free by
  *     design: a dead database must not restart-storm the fleet.
@@ -40,14 +39,8 @@
  */
 
 import { goObservabilityAdapter } from '../adapters/go-observability.js';
-import { micronautObservabilityAdapter } from '../adapters/micronaut-observability.js';
 import { monitoringComposeAdapter } from '../adapters/monitoring-compose.js';
-import { micronautObservabilityKotlinAdapter } from '../adapters/micronaut-observability-kotlin.js';
 import { quarkusObservabilityAdapter } from '../adapters/quarkus-observability.js';
-import { quarkusObservabilityKotlinAdapter } from '../adapters/quarkus-observability-kotlin.js';
-import { rustObservabilityAdapter } from '../adapters/rust-observability.js';
-import { springObservabilityAdapter } from '../adapters/spring-observability.js';
-import { springObservabilityKotlinAdapter } from '../adapters/spring-observability-kotlin.js';
 import { tsObservabilityAdapter } from '../adapters/ts-observability.js';
 import type { Vertical } from '../../contract/composition.js';
 
@@ -58,13 +51,7 @@ export const observabilityVertical: Vertical = {
   dimensions: ['health', 'request-context', 'telemetry', 'monitoring-stack'],
   adapters: [
     quarkusObservabilityAdapter,
-    quarkusObservabilityKotlinAdapter,
-    springObservabilityAdapter,
-    springObservabilityKotlinAdapter,
-    micronautObservabilityAdapter,
-    micronautObservabilityKotlinAdapter,
     goObservabilityAdapter,
-    rustObservabilityAdapter,
     tsObservabilityAdapter,
     monitoringComposeAdapter,
   ],

@@ -27,43 +27,27 @@ describe('nearestStack', () => {
     // Facet words that together name no preset, as reach this reading.
     ['java-cli', 'quarkus-cli'],
     ['go-spa', 'fullstack-go'],
-    ['quarkus-kotlin', 'quarkus-cli-kotlin'],
-    ['fullstack-kotlin-go', 'fullstack-kotlin'],
     // A facet in the family's other spelling — resolved before this
     // reading by `stack-spelling`, held here as the reading's own.
     ['quarkus-cli-http', 'quarkus-cli-rest'],
-    ['micronaut-http', 'micronaut-rest'],
-    // …and Go, Rust and TypeScript say `http`.
+    // …and Go and TypeScript say `http`.
     ['go-rest', 'go-http'],
     ['ts-rest', 'ts-http'],
     ['typescript-http', 'ts-http'],
     // A product named by its engine: the Quarkus one is plain `fullstack`.
     ['fullstack-quarkus', 'fullstack'],
-    ['fullstack-spring-boot', 'fullstack-spring'],
     // Words in another order, another case, or run together.
-    ['kotlin-quarkus-rest', 'quarkus-rest-kotlin'],
+    ['rest-cli-quarkus', 'quarkus-cli-rest'],
     ['Quarkus-CLI', 'quarkus-cli'],
     ['quarkuscli', 'quarkus-cli'],
     // Words run together are split into the ids' words before they are
     // read. Read whole, each counted for nothing, which named the id
     // with one word fewer.
     ['quarkus-clirest', 'quarkus-cli-rest'],
-    ['springcli-rest-kotlin', 'spring-cli-rest-kotlin'],
-    ['micronaut-restkotlin', 'micronaut-rest-kotlin'],
     ['gocli-http', 'go-cli-http'],
-    ['rust-clihttp', 'rust-cli-http'],
     ['fullstackts', 'fullstack-ts'],
-    // Read whole, `quarkuscli` counts for nothing and `kotlin` alone
-    // names the product that spells it least: `fullstack-kotlin`.
-    ['quarkuscli-kotlin', 'quarkus-cli-kotlin'],
-    ['quarkusrest-kotlin', 'quarkus-rest-kotlin'],
-    ['springcli-kotlin', 'spring-cli-kotlin'],
-    ['springrest-kotlin', 'spring-rest-kotlin'],
-    ['micronautcli-kotlin', 'micronaut-cli-kotlin'],
-    ['micronautrest-kotlin', 'micronaut-rest-kotlin'],
     // A slip inside a word.
-    ['quarkus-cli-kotin', 'quarkus-cli-kotlin'],
-    ['micronaunt-cli', 'micronaut-cli'],
+    ['quarkuss-cli-rest', 'quarkus-cli-rest'],
     // A front end, by what it is.
     ['spa', 'web-components'],
     ['web', 'web-components'],

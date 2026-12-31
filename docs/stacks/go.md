@@ -117,9 +117,9 @@ of them rather than a linter:
 A second context is a sibling directory under `internal/modules/`,
 and it reaches this one through `userside/service`.
 
-That seam is here for a different reason than the JVM's or Rust's.
-There it _narrows_ what a peer may reach — build scope and the crate
-graph make everything else unreachable. **Go has no such lever**:
+That seam is here for a different reason than the JVM's.
+There it _narrows_ what a peer may reach — build scope makes
+everything else unreachable. **Go has no such lever**:
 `internal/` is scoped to the project root, so every package under it
 may import every other, this context's facade included, and the seam
 narrows nothing.
@@ -169,23 +169,20 @@ greetings. Only the gateway knows, and only the assembly wires it.
 
 **The forbidden import does not compile**, which is the part worth
 having. Add `modules/greeting/internal/domain` to that gateway and
-`go build` fails with `use of internal package … not allowed`. On
-that one point Go's wall is stronger than Rust's, where a domain type
-can still _flow_ across the seam because inference supplies the name
-the consumer cannot write — here there is nothing to flow, because
-the package cannot be reached.
+`go build` fails with `use of internal package … not allowed`. Nothing
+can _flow_ across the seam either, because the package cannot be
+reached.
 
-Binding differs too, and in Go's favour. Rust must patch
-`mod guestbook;` into the assembly root and the JVM must tell its
-container to scan the new package, since both can emit a context that
-compiles and is wired into nothing. A Go file in a `cmd/` directory
+Binding differs too, and in Go's favour. The JVM needs its container
+to discover the new package, so it can hold a context that compiles
+and is wired into nothing. A Go file in a `cmd/` directory
 joins that package by existing, so `cmd/<unit>/guestbook.go` is bound
 the moment it lands — there is no declaration to forget. It ships
 with `cmd/<unit>/guestbook_test.go`, which drives the cross-context
 call for real, with no fakes anywhere.
 
-The peer ships five packages to Rust's four crates. The extra one is
-`userside/signing`, a driving adapter, and it is not padding: a `cmd/`
+One of the peer's five packages is `userside/signing`, a driving
+adapter, and it is not padding: a `cmd/`
 main cannot name `domain.SignCommand`, so the translation from the
 assembly's primitives into the context's command has to happen inside
 the context — exactly as `userside/cli` does it for greeting.

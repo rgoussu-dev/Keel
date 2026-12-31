@@ -9,7 +9,7 @@
  *
  * One dimension, `needs`, covered per toolchain family (the
  * `dev-container` pattern): the JVM stacks (JDK + the build system
- * the `pkg.*` tag names), Go, Rust, and the TypeScript stacks (Node
+ * the `pkg.*` tag names), Go, and the TypeScript stacks (Node
  * + pnpm when tagged; npm rides with Node). Versions come from
  * `assets/composition/version-pins.json` — see
  * `adapters/toolchain.ts` for the shared machinery.
@@ -25,7 +25,6 @@
 import { goToolchainAdapter } from '../adapters/go-toolchain.js';
 import { jvmToolchainAdapter } from '../adapters/jvm-toolchain.js';
 import { nodeToolchainAdapter } from '../adapters/node-toolchain.js';
-import { rustToolchainAdapter } from '../adapters/rust-toolchain.js';
 import { TOOLCHAIN_DIMENSION } from '../adapters/toolchain.js';
 import type { Vertical } from '../../contract/composition.js';
 
@@ -35,5 +34,5 @@ export const toolchainVertical: Vertical = {
   description:
     "Records the project's toolchain needs in the manifest's toolchain block, versions from the pin registry.",
   dimensions: [TOOLCHAIN_DIMENSION],
-  adapters: [jvmToolchainAdapter, goToolchainAdapter, rustToolchainAdapter, nodeToolchainAdapter],
+  adapters: [jvmToolchainAdapter, goToolchainAdapter, nodeToolchainAdapter],
 };

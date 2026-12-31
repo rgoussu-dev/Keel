@@ -3,7 +3,7 @@
  *
  * The point of `parseModuleName` is that it is the *only* place a
  * bounded-context name is judged, so these tests are written as the
- * six spellings the name has to survive rather than as regex
+ * five spellings the name has to survive rather than as regex
  * exercises: each rejection case names the family that would have
  * broken, so a future widening has to argue with the family rather
  * than with the pattern.
@@ -16,10 +16,6 @@ import {
   toElementTag,
   type ModuleName,
 } from '../../../../src/domain/core/adapters/module-name.js';
-import {
-  toCrateIdent,
-  toCrateName,
-} from '../../../../src/domain/core/adapters/rust-module-layout.js';
 
 /** Unwraps an accepted name, failing loudly when it was rejected. */
 function accepted(raw: string): ModuleName {
@@ -81,7 +77,7 @@ describe('parseModuleName', () => {
     expect(accepted('a'.repeat(32))).toHaveLength(32);
   });
 
-  it.each(['main', 'type', 'object', 'impl', 'record'])(
+  it.each(['main', 'type', 'extends', 'package', 'record'])(
     'rejects %s, a keyword in at least one target language',
     (name) => {
       expect(rejected(name)).toContain('reserved');
@@ -99,11 +95,11 @@ describe('parseModuleName', () => {
   // sentence at the front door.
   it.each([
     ['case', 'Java and Go'],
-    ['when', 'Kotlin'],
     ['map', 'Go'],
-    ['match', 'Rust'],
     ['public', 'Java'],
-    ['struct', 'Go and Rust'],
+    ['struct', 'Go'],
+    ['function', 'TypeScript'],
+    ['await', 'a TypeScript module'],
   ])('rejects %s, a keyword in %s', (name) => {
     expect(rejected(name)).toContain('reserved');
   });
@@ -124,7 +120,7 @@ describe('parseModuleName', () => {
   });
 });
 
-describe('the accepted name in each of its six spellings', () => {
+describe('the accepted name in each of its five spellings', () => {
   const name = accepted('ordering');
 
   it('is a directory segment', () => {
@@ -133,13 +129,6 @@ describe('the accepted name in each of its six spellings', () => {
 
   it('is a legal Go package clause — no dash survives validation', () => {
     expect(name).toMatch(/^[a-z][a-z0-9]*$/);
-  });
-
-  it('is a Cargo package name and its use identifier, via the existing helpers', () => {
-    expect(toCrateName(`modules/${name}/domain/contract`)).toBe('ordering-domain-contract');
-    expect(toCrateIdent(toCrateName(`modules/${name}/domain/contract`))).toBe(
-      'ordering_domain_contract',
-    );
   });
 
   it('is an npm package name under a scope', () => {

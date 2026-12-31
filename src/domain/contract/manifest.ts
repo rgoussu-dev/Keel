@@ -149,7 +149,7 @@ export interface ServiceRef {
    * `npm`, `pnpm`), recorded so root-level glue (the compose
    * Dockerfiles, the product README) follows the same choice the
    * service's own manifest carries as its `pkg.*` tag. Absent when
-   * the service stack pins a single build system (Go, Rust), and on
+   * the service stack pins a single build system (Go), and on
    * manifests written before the choice existed — readers fall back
    * to the service stack's default.
    */

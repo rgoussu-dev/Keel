@@ -21,11 +21,11 @@ import { emptyManifestV2 } from '../../../../src/domain/contract/manifest.js';
 import { FsTree } from '../../../../src/infrastructure/tree/fs-tree.js';
 import type { InstallVerticalResult } from '../../../../src/domain/core/install.js';
 
-const mavenTags = (framework: string, arch: string, lang = 'lang.java'): string[] => [
-  lang,
+const mavenTags = (arch: string): string[] => [
+  'lang.java',
   'runtime.jvm',
   'pkg.maven',
-  `framework.${framework}`,
+  'framework.quarkus',
   'arch.hexagonal',
   arch,
 ];
@@ -68,7 +68,7 @@ afterEach(async () => {
 
 describe('walking-skeleton vertical (Maven, Quarkus REST)', () => {
   it('renders the runnable project with poms instead of Gradle files', async () => {
-    const { tree, cwd } = await installWith(mavenTags('quarkus', 'arch.server-http'));
+    const { tree, cwd } = await installWith(mavenTags('arch.server-http'));
     cwds.push(cwd);
 
     const expected = [
@@ -99,7 +99,7 @@ describe('walking-skeleton vertical (Maven, Quarkus REST)', () => {
   });
 
   it('registers the fake module by patching the root pom modules block', async () => {
-    const { tree, cwd } = await installWith(mavenTags('quarkus', 'arch.server-http'));
+    const { tree, cwd } = await installWith(mavenTags('arch.server-http'));
     cwds.push(cwd);
     const rootPom = tree.read('pom.xml')?.toString() ?? '';
     expect(rootPom).toContain('<module>domain/kernel</module>');
@@ -111,7 +111,7 @@ describe('walking-skeleton vertical (Maven, Quarkus REST)', () => {
   });
 
   it('substitutes basePackage and projectName into the poms', async () => {
-    const { tree, cwd } = await installWith(mavenTags('quarkus', 'arch.server-http'), {
+    const { tree, cwd } = await installWith(mavenTags('arch.server-http'), {
       'walking-skeleton/quarkus-rest-bootstrap': {
         basePackage: 'com.acme.tooling',
         projectName: 'shipper',
@@ -134,7 +134,7 @@ describe('walking-skeleton vertical (Maven, Quarkus REST)', () => {
   });
 
   it('emits a deferred maven wrapper action instead of the gradle one', async () => {
-    const { result, cwd } = await installWith(mavenTags('quarkus', 'arch.server-http'));
+    const { result, cwd } = await installWith(mavenTags('arch.server-http'));
     cwds.push(cwd);
     const wrapper = result.applyResult.actions.find(
       (a) => a.id === 'walking-skeleton/maven-wrapper',
@@ -147,59 +147,14 @@ describe('walking-skeleton vertical (Maven, Quarkus REST)', () => {
   });
 });
 
-describe('walking-skeleton vertical (Maven, other Java combos)', () => {
-  it.each([
-    [
-      'spring',
-      'arch.server-http',
-      'application/rest/executable/pom.xml',
-      'spring-boot-maven-plugin',
-    ],
-    ['micronaut', 'arch.server-http', 'application/rest/executable/pom.xml', 'micronaut-parent'],
-    ['quarkus', 'arch.cli', 'application/cli/pom.xml', 'quarkus-maven-plugin'],
-    ['spring', 'arch.cli', 'application/cli/pom.xml', 'picocli-spring-boot-starter'],
-    ['micronaut', 'arch.cli', 'application/cli/pom.xml', 'micronaut-picocli'],
-  ])('renders a %s %s Maven project', async (framework, arch, appPom, marker) => {
-    const { tree, cwd } = await installWith(mavenTags(framework, arch));
+describe('walking-skeleton vertical (Maven, Quarkus CLI)', () => {
+  it('renders the CLI assembly as a Maven project', async () => {
+    const { tree, cwd } = await installWith(mavenTags('arch.cli'));
     cwds.push(cwd);
     expect(tree.read('pom.xml'), 'missing root pom').not.toBeNull();
-    const pom = tree.read(appPom)?.toString() ?? '';
-    expect(pom).toContain(marker);
+    const pom = tree.read('application/cli/pom.xml')?.toString() ?? '';
+    expect(pom).toContain('quarkus-maven-plugin');
     expect(tree.read('build.gradle.kts')).toBeNull();
-  });
-});
-
-describe('walking-skeleton vertical (Maven, Kotlin combos)', () => {
-  it.each([
-    ['quarkus', 'arch.server-http', 'application/rest/executable/pom.xml', 'kotlin-maven-allopen'],
-    ['quarkus', 'arch.cli', 'application/cli/pom.xml', 'kotlin-maven-allopen'],
-    [
-      'spring',
-      'arch.server-http',
-      'application/rest/executable/pom.xml',
-      '<plugin>spring</plugin>',
-    ],
-    ['spring', 'arch.cli', 'application/cli/pom.xml', '<plugin>spring</plugin>'],
-    ['micronaut', 'arch.server-http', 'application/rest/executable/pom.xml', '<goal>kapt</goal>'],
-    ['micronaut', 'arch.cli', 'application/cli/pom.xml', '<goal>kapt</goal>'],
-  ])('renders a %s %s Kotlin Maven project', async (framework, arch, appPom, marker) => {
-    const { tree, cwd } = await installWith(mavenTags(framework, arch, 'lang.kotlin'));
-    cwds.push(cwd);
-
-    const rootPom = tree.read('pom.xml')?.toString() ?? '';
-    expect(rootPom).toContain('kotlin-maven-plugin');
-    expect(rootPom).toContain('<module>infrastructure/clock/fake</module>');
-
-    const pom = tree.read(appPom)?.toString() ?? '';
-    expect(pom).toContain(marker);
-
-    expect(tree.read('build.gradle.kts')).toBeNull();
-    expect(tree.read('settings.gradle.kts')).toBeNull();
-    expect(tree.read('infrastructure/clock/fake/build.gradle.kts')).toBeNull();
-    expect(tree.read('infrastructure/clock/fake/pom.xml')).not.toBeNull();
-    expect(
-      tree.read('infrastructure/clock/fake/src/main/kotlin/com/example/clock/fake/FakeClock.kt'),
-    ).not.toBeNull();
   });
 });
 

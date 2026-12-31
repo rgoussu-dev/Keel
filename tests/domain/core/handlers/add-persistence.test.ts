@@ -126,24 +126,6 @@ describe('keel.add-vertical (keel add persistence)', () => {
     );
   });
 
-  it('layers the Spring slice onto a Gradle spring-rest project', async () => {
-    await seed('spring-rest');
-    await addPersistence();
-
-    expect(await readFile('settings.gradle.kts')).toContain(
-      'include(":infrastructure:unit-of-work:spring-tx")',
-    );
-    expect(await readFile('application/rest/executable/build.gradle.kts')).toContain(
-      'spring-boot-starter-jdbc',
-    );
-    expect(
-      await readFile('application/rest/executable/src/main/resources/application-prod.properties'),
-    ).toContain('spring.flyway.enabled=false');
-
-    const stored = await manifest();
-    expect(stored.tags).toContain('db.postgres');
-  });
-
   it('layers the TS slice onto an npm ts-http project', async () => {
     await seed('ts-http');
     await addPersistence();

@@ -54,7 +54,6 @@ const checkSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('gradle-plugin'), pluginId: z.string() }),
   z.object({ type: z.literal('gradle-current') }),
   z.object({ type: z.literal('npm'), package: z.string() }),
-  z.object({ type: z.literal('crate'), crate: z.string() }),
   z.object({ type: z.literal('node-lts') }),
   z.object({ type: z.literal('jdk-lts') }),
   z.object({ type: z.literal('go-toolchain') }),
@@ -69,7 +68,7 @@ const checkSchema = z.discriminatedUnion('type', [
 
 const pinSchema = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/),
-  family: z.enum(['jvm', 'go', 'rust', 'ts', 'web', 'shared']),
+  family: z.enum(['jvm', 'go', 'ts', 'web', 'shared']),
   description: z.string().min(1),
   value: z.string().min(1),
   locations: z.array(locationSchema).min(1),

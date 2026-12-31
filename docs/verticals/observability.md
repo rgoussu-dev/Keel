@@ -15,17 +15,16 @@ observability with it, where the project can grow one.
 
 ## The four dimensions
 
-| Dimension          | What lands                                                                                                                                                                                                                                      |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `health`           | Liveness ("restart me") + readiness ("route traffic to me") probes: framework-native on the JVM (SmallRye Health, Actuator, Micronaut Management), hand-rolled `/health/live` + `/health/ready` on Go/Rust/TS, plus a template readiness check. |
-| `request-context`  | One filter/middleware extracts-or-mints `X-Correlation-Id` (and the optional `X-Tenant-Id`) into a request-scoped context and the MDC/log context, echoes it on the response — the extension point for more propagated fields.                  |
-| `telemetry`        | OpenTelemetry traces + metrics over OTLP, with an example span enrichment and an `app.http.requests` counter, configured via the standard `OTEL_*` env vars.                                                                                    |
-| `monitoring-stack` | Supplements [`dev-env`](dev-env.md)'s `dev/compose.yaml` with a monitoring stack listening where the service exports.                                                                                                                           |
+| Dimension          | What lands                                                                                                                                                                                                                     |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `health`           | Liveness ("restart me") + readiness ("route traffic to me") probes: framework-native on Quarkus (SmallRye Health), hand-rolled `/health/live` + `/health/ready` on Go/TS, plus a template readiness check.                     |
+| `request-context`  | One filter/middleware extracts-or-mints `X-Correlation-Id` (and the optional `X-Tenant-Id`) into a request-scoped context and the MDC/log context, echoes it on the response — the extension point for more propagated fields. |
+| `telemetry`        | OpenTelemetry traces + metrics over OTLP, with an example span enrichment and an `app.http.requests` counter, configured via the standard `OTEL_*` env vars.                                                                   |
+| `monitoring-stack` | Supplements [`dev-env`](dev-env.md)'s `dev/compose.yaml` with a monitoring stack listening where the service exports.                                                                                                          |
 
 The first three are covered per stack by **one predicate-selected
-adapter** (`quarkus-observability`, `spring-observability`,
-`micronaut-observability` — each with a Kotlin twin —
-`go-observability`, `rust-observability`, `ts-observability`); the
+adapter** (`quarkus-observability`, `go-observability`,
+`ts-observability`); the
 fourth by the language-agnostic `monitoring-compose` adapter resolving
 alongside it.
 

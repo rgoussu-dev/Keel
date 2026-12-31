@@ -51,8 +51,8 @@ obvious alternative, and it cannot serve the case that matters most.
   `package.json`, no lockfile and no `node_modules` to resolve a name
   against — so the greenfield flow, the whole reason a _stack_ plugin
   exists, would be the one flow plugins could not reach.
-- **keel is not a Node tool for Node projects.** It scaffolds JVM, Go
-  and Rust repositories that have no reason to carry a `package.json`
+- **keel is not a Node tool for Node projects.** It scaffolds JVM
+  and Go repositories that have no reason to carry a `package.json`
   at all, and asking them to add one to register a stack puts a Node
   toolchain in the way of a Gradle project.
 
@@ -662,20 +662,19 @@ builds a `Ctx` literal adds `services: []`.
 
 **keel's own product glue serves by family.** `fullstack` declares
 `serves`, one predicate per family it has an image for: Quarkus,
-Spring and Micronaut, each with `arch.server-http`; Go, Rust, and
-TypeScript on Node, each with `arch.server-http`; and web-components
-with `arch.spa`. Each is the predicate keel's own `containerization`
+Go, and TypeScript on Node, each with `arch.server-http`; and
+web-components with `arch.spa`. Each is the predicate keel's own `containerization`
 adapter for that family selects on, and none names a dial. So a stack
 of yours whose own tags match one of them (`lang.go` +
 `arch.server-http`), as any service of a product under keel's glue,
 reads `containerization` as there already, and gets keel's image for
 it and its run hint in the product README, on these terms:
 
-- **Go, Rust:** always; neither image nor hint reads a dial.
+- **Go:** always; neither image nor hint reads a dial.
 - **TypeScript on Node, web-components:** always; the service installs
   and runs with pnpm where it records `pkg.pnpm`, and with npm on any
   other build system or none, as keel's own image for it does.
-- **Quarkus, Spring, Micronaut:** only where the service records
+- **Quarkus:** only where the service records
   `pkg.gradle` or `pkg.maven`, which pick the builder stage, the
   artifact and the run command. On any other build system or none,
   keel's own image could not name the artifact either, so the

@@ -1129,10 +1129,5 @@ describe('the shipped registry', () => {
     expect(cells['go-cli+distribution']).toBe(
       'unavailable — entrypoint arch.server-http — nearest go-cli-http',
     );
-    // A Spring CLI is one framework from the Quarkus native adapter and
-    // one entrypoint from the JVM image one: the entrypoint is the gap.
-    expect(cells['spring-cli+distribution']).toBe(
-      'unavailable — entrypoint arch.server-http — nearest spring-cli-rest',
-    );
   });
 });

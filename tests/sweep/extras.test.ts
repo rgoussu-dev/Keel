@@ -1,6 +1,6 @@
 /**
  * The weekly composition sweep's `extras` suite over every family no
- * file beside this one takes — Go, Rust, TypeScript and the web
+ * file beside this one takes — Go, TypeScript and the web
  * components today — and the products whose backend is one of them.
  * A file `extras.<family>.test.ts` beside it takes its family away
  * into a file of its own, with no edit here

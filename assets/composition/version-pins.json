@@ -60,125 +60,6 @@
       }
     },
     {
-      "id": "jvm-spring-boot",
-      "family": "jvm",
-      "description": "Spring Boot (Maven property, Gradle plugin, Gradle BOM coordinate)",
-      "value": "4.1.0",
-      "locations": [
-        {
-          "glob": "src/domain/core/adapters/jvm-shared-root.ts",
-          "pattern": "<spring-boot\\.version>([^<]+)</spring-boot\\.version>"
-        },
-        {
-          "glob": "assets/composition/**/*.kts*",
-          "pattern": "id\\(\"org\\.springframework\\.boot\"\\) version \"([\\w.-]+)\""
-        },
-        {
-          "glob": "assets/composition/**/*.kts*",
-          "pattern": "\"org\\.springframework\\.boot:spring-boot-dependencies:([\\w.-]+)\""
-        }
-      ],
-      "check": {
-        "type": "maven",
-        "group": "org.springframework.boot",
-        "artifact": "spring-boot-dependencies"
-      }
-    },
-    {
-      "id": "jvm-micronaut-platform",
-      "family": "jvm",
-      "description": "Micronaut platform (Maven property + parent POM)",
-      "value": "5.1.1",
-      "locations": [
-        {
-          "glob": "assets/composition/**/pom.xml*",
-          "pattern": "<micronaut\\.version>([^<]+)</micronaut\\.version>"
-        },
-        {
-          "glob": "src/domain/core/adapters/jvm-shared-root.ts",
-          "pattern": "<micronaut\\.version>([^<]+)</micronaut\\.version>"
-        },
-        {
-          "glob": "assets/composition/**/pom.xml*",
-          "pattern": "<artifactId>micronaut-parent</artifactId>\\s*<version>([^<]+)</version>"
-        }
-      ],
-      "check": {
-        "type": "maven",
-        "group": "io.micronaut.platform",
-        "artifact": "micronaut-parent"
-      }
-    },
-    {
-      "id": "jvm-micronaut-gradle-plugin",
-      "family": "jvm",
-      "description": "Micronaut Gradle plugin (application + library)",
-      "value": "5.0.2",
-      "locations": [
-        {
-          "glob": "assets/composition/**/*.kts*",
-          "pattern": "id\\(\"io\\.micronaut\\.(?:application|library)\"\\) version \"([\\w.-]+)\""
-        }
-      ],
-      "check": {
-        "type": "gradle-plugin",
-        "pluginId": "io.micronaut.application"
-      }
-    },
-    {
-      "id": "jvm-kotlin",
-      "family": "jvm",
-      "description": "Kotlin (Gradle plugins + Maven property)",
-      "value": "2.4.10",
-      "locations": [
-        {
-          "glob": "assets/composition/**/pom.xml*",
-          "pattern": "<kotlin\\.version>([^<]+)</kotlin\\.version>"
-        },
-        {
-          "glob": "src/domain/core/adapters/jvm-shared-root.ts",
-          "pattern": "KOTLIN_VERSION = '([\\w.-]+)'"
-        }
-      ],
-      "check": {
-        "type": "maven",
-        "group": "org.jetbrains.kotlin",
-        "artifact": "kotlin-stdlib"
-      }
-    },
-    {
-      "id": "jvm-ksp",
-      "family": "jvm",
-      "description": "Kotlin Symbol Processing Gradle plugin (Micronaut Kotlin stacks)",
-      "value": "2.3.11",
-      "locations": [
-        {
-          "glob": "src/domain/core/adapters/jvm-shared-root.ts",
-          "pattern": "id\\(\"com\\.google\\.devtools\\.ksp\"\\) version \"([\\w.-]+)\""
-        }
-      ],
-      "check": {
-        "type": "gradle-plugin",
-        "pluginId": "com.google.devtools.ksp"
-      }
-    },
-    {
-      "id": "jvm-shadow-plugin",
-      "family": "jvm",
-      "description": "Shadow (fat-jar) Gradle plugin on the Micronaut CLI stacks",
-      "value": "9.6.1",
-      "locations": [
-        {
-          "glob": "assets/composition/**/*.kts*",
-          "pattern": "id\\(\"com\\.gradleup\\.shadow\"\\) version \"([\\w.-]+)\""
-        }
-      ],
-      "check": {
-        "type": "gradle-plugin",
-        "pluginId": "com.gradleup.shadow"
-      }
-    },
-    {
       "id": "jvm-foojay-resolver",
       "family": "jvm",
       "description": "Foojay toolchain resolver convention plugin in the generated settings.gradle.kts",
@@ -200,10 +81,6 @@
       "description": "JDK major everywhere the scaffold names one: Maven release properties, Gradle toolchains, Temurin/Gradle images, the distribution workflows. The `ci` pipeline and the Dev Container java feature no longer state it — they render it from this entry through the shared pin source (`src/domain/core/adapters/version-pins.ts`), guarded by `tests/toolchain-pins.test.ts`",
       "value": "25",
       "locations": [
-        {
-          "glob": "assets/composition/**/pom.xml*",
-          "pattern": "<(?:maven\\.compiler\\.release|jdk\\.version|release\\.version)>(\\d+)</"
-        },
         {
           "glob": "src/domain/core/adapters/jvm-shared-root.ts",
           "pattern": "<(?:maven\\.compiler\\.release|jdk\\.version|release\\.version)>(\\d+)</"
@@ -275,22 +152,6 @@
       "check": {
         "type": "none",
         "reason": "a distribution name, not a version — changing it is a provider-record decision, human-reviewed like any pin bump"
-      }
-    },
-    {
-      "id": "rustup-stable-channel",
-      "family": "rust",
-      "description": "rustup channel the rust provider record spells a bare-major Rust need as (rust@1 → channel = \"stable\") — rustup has no series channel, and the scaffolds track latest stable by construction; the keel-chosen half of the spelling",
-      "value": "stable",
-      "locations": [
-        {
-          "glob": "src/domain/toolchain/core/rustup.ts",
-          "pattern": "STABLE_CHANNEL = '(stable)'"
-        }
-      ],
-      "check": {
-        "type": "none",
-        "reason": "a channel name, not a version — changing it is a provider-record decision, human-reviewed like any pin bump"
       }
     },
     {
@@ -429,27 +290,6 @@
       }
     },
     {
-      "id": "jvm-picocli-spring-boot-starter",
-      "family": "jvm",
-      "description": "Picocli Spring Boot starter (Spring CLI stacks)",
-      "value": "4.7.7",
-      "locations": [
-        {
-          "glob": "assets/composition/**/pom.xml*",
-          "pattern": "<groupId>info\\.picocli</groupId>\\s*<artifactId>picocli-spring-boot-starter</artifactId>\\s*<version>([^<]+)</version>"
-        },
-        {
-          "glob": "assets/composition/**/*.kts*",
-          "pattern": "\"info\\.picocli:picocli-spring-boot-starter:([\\w.-]+)\""
-        }
-      ],
-      "check": {
-        "type": "maven",
-        "group": "info.picocli",
-        "artifact": "picocli-spring-boot-starter"
-      }
-    },
-    {
       "id": "jvm-testcontainers",
       "family": "jvm",
       "description": "Testcontainers (junit-jupiter + postgresql modules, templates and persistence adapters)",
@@ -462,14 +302,6 @@
         {
           "glob": "assets/composition/**/*.kts*",
           "pattern": "\"org\\.testcontainers:(?:junit-jupiter|postgresql):([\\w.-]+)\""
-        },
-        {
-          "glob": "src/domain/core/adapters/*.ts",
-          "pattern": "org\\.testcontainers:\\$\\{engine\\.testcontainers\\.artifactId\\}:([\\w.-]+)"
-        },
-        {
-          "glob": "src/domain/core/adapters/*.ts",
-          "pattern": "<groupId>org\\.testcontainers</groupId>\\s*<artifactId>\\$\\{engine\\.testcontainers\\.artifactId\\}</artifactId>\\s*<version>([^<]+)</version>"
         },
         {
           "glob": "assets/composition/**/pom.xml*",
@@ -485,23 +317,6 @@
         "group": "org.testcontainers",
         "artifact": "testcontainers",
         "reason": "Deliberate hold: Testcontainers 2.x drops/renames the per-database module artifacts the templates use (junit-jupiter, postgresql, mariadb do not exist at 2.x on Central) — adopting 2.x is a migration of the emitted test code, not a pin bump."
-      }
-    },
-    {
-      "id": "jvm-jackson-module-kotlin",
-      "family": "jvm",
-      "description": "jackson-module-kotlin on the Micronaut Kotlin stacks — managed by the Quarkus and Spring BOMs, but unmanaged by the Micronaut 5 platform BOM under Maven, so those templates carry the version explicitly",
-      "value": "2.22.2",
-      "locations": [
-        {
-          "glob": "assets/composition/**/pom.xml*",
-          "pattern": "<artifactId>jackson-module-kotlin</artifactId>\\s*<version>([^<]+)</version>"
-        }
-      ],
-      "check": {
-        "type": "maven",
-        "group": "com.fasterxml.jackson.module",
-        "artifact": "jackson-module-kotlin"
       }
     },
     {
@@ -604,64 +419,6 @@
       }
     },
     {
-      "id": "jvm-spring-tx",
-      "family": "jvm",
-      "description": "Spring TX (Spring unit-of-work adapter)",
-      "value": "7.0.8",
-      "locations": [
-        {
-          "glob": "assets/composition/**/pom.xml*",
-          "pattern": "<groupId>org\\.springframework</groupId>\\s*<artifactId>spring-tx</artifactId>\\s*<version>([^<]+)</version>"
-        },
-        {
-          "glob": "assets/composition/**/*.kts*",
-          "pattern": "\"org\\.springframework:spring-tx:([\\w.-]+)\""
-        }
-      ],
-      "check": {
-        "type": "maven",
-        "group": "org.springframework",
-        "artifact": "spring-tx"
-      }
-    },
-    {
-      "id": "jvm-micronaut-data-tx",
-      "family": "jvm",
-      "description": "Micronaut Data TX (Micronaut unit-of-work adapter)",
-      "value": "5.1.1",
-      "locations": [
-        {
-          "glob": "assets/composition/**/pom.xml*",
-          "pattern": "<groupId>io\\.micronaut\\.data</groupId>\\s*<artifactId>micronaut-data-tx</artifactId>\\s*<version>([^<]+)</version>"
-        },
-        {
-          "glob": "assets/composition/**/*.kts*",
-          "pattern": "\"io\\.micronaut\\.data:micronaut-data-tx:([\\w.-]+)\""
-        }
-      ],
-      "check": {
-        "type": "maven",
-        "group": "io.micronaut.data",
-        "artifact": "micronaut-data-tx"
-      }
-    },
-    {
-      "id": "jvm-protobuf-java",
-      "family": "jvm",
-      "description": "protobuf-java in the Micronaut observability Maven patch",
-      "value": "4.35.1",
-      "locations": [
-        {
-          "glob": "src/domain/core/adapters/jvm-observability.ts",
-          "pattern": "<groupId>com\\.google\\.protobuf</groupId>\\s*<artifactId>protobuf-java</artifactId>\\s*<version>([^<]+)</version>"
-        }
-      ],
-      "check": {
-        "type": "none",
-        "reason": "Deliberate compatibility pin: micronaut-micrometer-registry-otlp needs protobuf-java 4.x under Maven's metadata resolution (documented beside the pin); bumping follows the Micronaut platform, not protobuf's own latest."
-      }
-    },
-    {
       "id": "jvm-gradle-wrapper",
       "family": "jvm",
       "description": "Gradle wrapper version the gradle-wrapper adapter provisions",
@@ -691,22 +448,6 @@
         "type": "maven",
         "group": "org.apache.maven",
         "artifact": "apache-maven"
-      }
-    },
-    {
-      "id": "jvm-native-build-tools",
-      "family": "jvm",
-      "description": "GraalVM Native Build Tools plugin (Spring native image)",
-      "value": "1.1.9",
-      "locations": [
-        {
-          "glob": "src/domain/core/adapters/spring-rest-image.ts",
-          "pattern": "NATIVE_BUILD_TOOLS_VERSION = '([^']+)'"
-        }
-      ],
-      "check": {
-        "type": "gradle-plugin",
-        "pluginId": "org.graalvm.buildtools.native"
       }
     },
     {
@@ -1055,294 +796,6 @@
       }
     },
     {
-      "id": "rust-edition",
-      "family": "rust",
-      "description": "Rust edition in emitted Cargo manifests",
-      "value": "2024",
-      "locations": [
-        {
-          "glob": "assets/composition/**/Cargo.toml*",
-          "pattern": "^edition = \"(\\d+)\""
-        }
-      ],
-      "check": {
-        "type": "none",
-        "reason": "Editions have no queryable latest-stable feed and land every ~3 years; moving edition is a deliberate migration, not a bump."
-      }
-    },
-    {
-      "id": "rust-resolver",
-      "family": "rust",
-      "description": "Cargo workspace resolver protocol",
-      "value": "3",
-      "locations": [
-        {
-          "glob": "assets/composition/**/Cargo.toml*",
-          "pattern": "^resolver = \"(\\d+)\""
-        }
-      ],
-      "check": {
-        "type": "none",
-        "reason": "Tied to the 2024 edition; moves with rust-edition."
-      }
-    },
-    {
-      "id": "rust-axum",
-      "family": "rust",
-      "description": "axum in the rust-http stack",
-      "value": "0.8",
-      "locations": [
-        {
-          "glob": "assets/composition/**/Cargo.toml*",
-          "pattern": "^axum = \"([^\"]+)\""
-        },
-        {
-          "glob": "src/domain/core/adapters/rust-http-bootstrap.ts",
-          "pattern": "axum = \"([^\"]+)\""
-        }
-      ],
-      "check": {
-        "type": "crate",
-        "crate": "axum"
-      }
-    },
-    {
-      "id": "rust-serde",
-      "family": "rust",
-      "description": "serde in the rust-http stack",
-      "value": "1",
-      "locations": [
-        {
-          "glob": "assets/composition/**/Cargo.toml*",
-          "pattern": "^serde = \\{ version = \"([^\"]+)\""
-        },
-        {
-          "glob": "src/domain/core/adapters/rust-http-bootstrap.ts",
-          "pattern": "serde = \\{ version = \"([^\"]+)\""
-        }
-      ],
-      "check": {
-        "type": "crate",
-        "crate": "serde"
-      }
-    },
-    {
-      "id": "rust-serde-json",
-      "family": "rust",
-      "description": "serde_json in the rust-http stack",
-      "value": "1",
-      "locations": [
-        {
-          "glob": "assets/composition/**/Cargo.toml*",
-          "pattern": "^serde_json = \"([^\"]+)\""
-        },
-        {
-          "glob": "src/domain/core/adapters/rust-http-bootstrap.ts",
-          "pattern": "serde_json = \"([^\"]+)\""
-        }
-      ],
-      "check": {
-        "type": "crate",
-        "crate": "serde_json"
-      }
-    },
-    {
-      "id": "rust-tokio",
-      "family": "rust",
-      "description": "tokio in the rust-http stack",
-      "value": "1",
-      "locations": [
-        {
-          "glob": "assets/composition/**/Cargo.toml*",
-          "pattern": "^tokio = \\{ version = \"([^\"]+)\""
-        },
-        {
-          "glob": "src/domain/core/adapters/rust-http-bootstrap.ts",
-          "pattern": "tokio = \\{ version = \"([^\"]+)\""
-        }
-      ],
-      "check": {
-        "type": "crate",
-        "crate": "tokio"
-      }
-    },
-    {
-      "id": "rust-tower",
-      "family": "rust",
-      "description": "tower (dev) in the rust-http stack",
-      "value": "0.5",
-      "locations": [
-        {
-          "glob": "assets/composition/**/Cargo.toml*",
-          "pattern": "^tower = \\{ version = \"([^\"]+)\""
-        },
-        {
-          "glob": "src/domain/core/adapters/rust-http-bootstrap.ts",
-          "pattern": "tower = \\{ version = \"([^\"]+)\""
-        }
-      ],
-      "check": {
-        "type": "crate",
-        "crate": "tower"
-      }
-    },
-    {
-      "id": "rust-http-body-util",
-      "family": "rust",
-      "description": "http-body-util (dev) in the rust-http stack",
-      "value": "0.1",
-      "locations": [
-        {
-          "glob": "assets/composition/**/Cargo.toml*",
-          "pattern": "^http-body-util = \"([^\"]+)\""
-        },
-        {
-          "glob": "src/domain/core/adapters/rust-http-bootstrap.ts",
-          "pattern": "http-body-util = \"([^\"]+)\""
-        }
-      ],
-      "check": {
-        "type": "crate",
-        "crate": "http-body-util"
-      }
-    },
-    {
-      "id": "rust-postgres",
-      "family": "rust",
-      "description": "postgres in the rust persistence vertical",
-      "value": "0.19",
-      "locations": [
-        {
-          "glob": "assets/composition/**/Cargo.toml*",
-          "pattern": "^postgres = \"([^\"]+)\""
-        },
-        {
-          "glob": "src/domain/core/adapters/rust-persistence.ts",
-          "pattern": "(?<![\\w-])postgres = \"([^\"]+)\""
-        }
-      ],
-      "check": {
-        "type": "crate",
-        "crate": "postgres"
-      }
-    },
-    {
-      "id": "rust-testcontainers-modules",
-      "family": "rust",
-      "description": "testcontainers-modules in the rust persistence vertical",
-      "value": "0.15",
-      "locations": [
-        {
-          "glob": "assets/composition/**/Cargo.toml*",
-          "pattern": "testcontainers-modules = \\{ version = \"([^\"]+)\""
-        },
-        {
-          "glob": "src/domain/core/adapters/rust-persistence.ts",
-          "pattern": "testcontainers-modules = \\{ version = \"([^\"]+)\""
-        }
-      ],
-      "check": {
-        "type": "crate",
-        "crate": "testcontainers-modules"
-      }
-    },
-    {
-      "id": "rust-humantime",
-      "family": "rust",
-      "description": "humantime in the rust persistence vertical",
-      "value": "2",
-      "locations": [
-        {
-          "glob": "src/domain/core/adapters/rust-persistence.ts",
-          "pattern": "humantime = \"([^\"]+)\""
-        }
-      ],
-      "check": {
-        "type": "crate",
-        "crate": "humantime"
-      }
-    },
-    {
-      "id": "rust-opentelemetry",
-      "family": "rust",
-      "description": "opentelemetry + otlp exporter + sdk in the rust observability adapter",
-      "value": "0.32",
-      "locations": [
-        {
-          "glob": "src/domain/core/adapters/rust-observability.ts",
-          "pattern": "(?<![\\w-])opentelemetry(?:-otlp|_sdk)? = (?:\\{ version = )?\"([^\"]+)\""
-        }
-      ],
-      "check": {
-        "type": "crate",
-        "crate": "opentelemetry"
-      }
-    },
-    {
-      "id": "rust-tracing",
-      "family": "rust",
-      "description": "tracing in the rust observability adapter",
-      "value": "0.1",
-      "locations": [
-        {
-          "glob": "src/domain/core/adapters/rust-observability.ts",
-          "pattern": "(?<![\\w-])tracing = \"([^\"]+)\""
-        }
-      ],
-      "check": {
-        "type": "crate",
-        "crate": "tracing"
-      }
-    },
-    {
-      "id": "rust-tracing-opentelemetry",
-      "family": "rust",
-      "description": "tracing-opentelemetry in the rust observability adapter",
-      "value": "0.33",
-      "locations": [
-        {
-          "glob": "src/domain/core/adapters/rust-observability.ts",
-          "pattern": "tracing-opentelemetry = \"([^\"]+)\""
-        }
-      ],
-      "check": {
-        "type": "crate",
-        "crate": "tracing-opentelemetry"
-      }
-    },
-    {
-      "id": "rust-tracing-subscriber",
-      "family": "rust",
-      "description": "tracing-subscriber in the rust observability adapter",
-      "value": "0.3",
-      "locations": [
-        {
-          "glob": "src/domain/core/adapters/rust-observability.ts",
-          "pattern": "tracing-subscriber = \\{ version = \"([^\"]+)\""
-        }
-      ],
-      "check": {
-        "type": "crate",
-        "crate": "tracing-subscriber"
-      }
-    },
-    {
-      "id": "rust-uuid",
-      "family": "rust",
-      "description": "uuid in the rust observability adapter",
-      "value": "1",
-      "locations": [
-        {
-          "glob": "src/domain/core/adapters/rust-observability.ts",
-          "pattern": "uuid = \\{ version = \"([^\"]+)\""
-        }
-      ],
-      "check": {
-        "type": "crate",
-        "crate": "uuid"
-      }
-    },
-    {
       "id": "go-toolchain",
       "family": "go",
       "description": "Go minor in go.mod and the Go build images. The `ci` pipeline and the Dev Container go feature no longer state it — they render it from this entry through the shared pin source (`src/domain/core/adapters/version-pins.ts`), guarded by `tests/toolchain-pins.test.ts`",
@@ -1375,27 +828,6 @@
       "check": {
         "type": "none",
         "reason": "Major-only tag: tracks the latest 1.x toolchain by construction."
-      }
-    },
-    {
-      "id": "image-rust",
-      "family": "rust",
-      "description": "rust build images (major-only and latest tags)",
-      "value": "1",
-      "locations": [
-        {
-          "glob": "assets/composition/**",
-          "pattern": "FROM rust:(\\d+)-alpine"
-        },
-        {
-          "glob": "assets/composition/**",
-          "pattern": "image: rust:(latest)",
-          "value": "latest"
-        }
-      ],
-      "check": {
-        "type": "none",
-        "reason": "Major-only / latest tags: track the latest stable toolchain by construction."
       }
     },
     {
@@ -1465,7 +897,7 @@
     {
       "id": "image-distroless",
       "family": "shared",
-      "description": "distroless runtime images for Go and Rust services",
+      "description": "distroless runtime images for Go services",
       "value": "debian12",
       "locations": [
         {
@@ -1476,22 +908,6 @@
       "check": {
         "type": "none",
         "reason": "Distroless publishes per-Debian-release images with floating nonroot tags; moving to the next Debian base is a manual, behavior-affecting change."
-      }
-    },
-    {
-      "id": "image-wolfi-base",
-      "family": "jvm",
-      "description": "Wolfi base for the JRE-trimming build stage",
-      "value": "latest",
-      "locations": [
-        {
-          "glob": "assets/composition/**",
-          "pattern": "cgr\\.dev/chainguard/wolfi-base:(latest)"
-        }
-      ],
-      "check": {
-        "type": "none",
-        "reason": "Chainguard publishes only floating tags for the free wolfi-base image."
       }
     },
     {
@@ -1849,23 +1265,6 @@
         "type": "maven",
         "group": "io.github.agustafson.princeofspace",
         "artifact": "prince-of-space-core"
-      }
-    },
-    {
-      "id": "jvm-ktlint",
-      "family": "jvm",
-      "description": "ktlint Kotlin formatter via Spotless; reads the emitted .editorconfig live. Held at 1.x: 2.0 moves the coordinates to io.github.ktlint and reorders rule execution, so it is a migration rather than a pin bump",
-      "value": "1.8.0",
-      "locations": [
-        {
-          "glob": "src/domain/core/adapters/jvm-format.ts",
-          "pattern": "KTLINT_VERSION = '([\\w.-]+)'"
-        }
-      ],
-      "check": {
-        "type": "maven",
-        "group": "com.pinterest.ktlint",
-        "artifact": "ktlint-cli"
       }
     },
     {

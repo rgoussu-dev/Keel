@@ -155,9 +155,9 @@ describe('a manifest recorded before identity answers were marked shared', () =>
 
 describe('a manifest an older keel seeded with another family’s answers', () => {
   beforeEach(async () => {
-    await scaffold('spring-rest', 'walking-skeleton/spring-rest-bootstrap');
+    await scaffold('quarkus-rest', 'walking-skeleton/quarkus-rest-bootstrap');
     await recordAnswers((current) => ({
-      ...FOREIGN('walking-skeleton/quarkus-rest-bootstrap'),
+      ...FOREIGN('walking-skeleton/quarkus-cli-bootstrap'),
       ...current,
     }));
   });
@@ -198,12 +198,12 @@ describe('a manifest an older keel seeded with another family’s answers', () =
 
 describe('a manifest an older keel seeded with a bootstrap this project never ran', () => {
   it('adds a bounded context under its own package', async () => {
-    // A Spring CLI project, with answers under the Spring REST
+    // A Quarkus CLI project, with answers under the Quarkus REST
     // bootstrap too — the first of the two a context adapter used to
     // look under.
-    await scaffold('spring-cli', 'walking-skeleton/spring-cli-bootstrap');
+    await scaffold('quarkus-cli', 'walking-skeleton/quarkus-cli-bootstrap');
     await recordAnswers((current) => ({
-      ...FOREIGN('walking-skeleton/spring-rest-bootstrap'),
+      ...FOREIGN('walking-skeleton/quarkus-rest-bootstrap'),
       ...current,
     }));
     const report = expectOk(

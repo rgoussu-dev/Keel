@@ -26,7 +26,7 @@ export interface SingleCell {
   readonly kind: 'single';
   /** The preset's id. */
   readonly stack: string;
-  /** The build system's id, or null where the preset offers none (Go, Rust). */
+  /** The build system's id, or null where the preset offers none (Go). */
   readonly buildSystem: string | null;
   /** The module layout's id, or null where the preset offers none. */
   readonly moduleLayout: string | null;

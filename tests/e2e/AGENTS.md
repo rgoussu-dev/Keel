@@ -56,36 +56,19 @@ modulith suite is `-modulith`, `-persistence` and `-maven`.
 ## The grids
 
 - **The JVM shards follow the grid, and the grid comes first.** The
-  `basic` typology splits by framework — `jvm-basic-quarkus`, `-spring`,
-  `-micronaut`, four stacks each (CLI and REST × Java and Kotlin). The
-  `modulith` typology is 25 files and splits by framework × **language**:
-  `jvm-modulith-<framework>-<java|kotlin>`, four cells each, six on
-  `quarkus-java` which also carries `modulith-baseline` and
+  `basic` stacks ride `jvm-basic-quarkus`; the `modulith` ones ride
+  `jvm-modulith-quarkus`, its four cells beside `modulith-baseline` and
   `modulith-persistence`. Never shard onto a cell no suite populates: a
-  green `e2e (jvm-kotlin)` that runs nothing asserts coverage that does
-  not exist, and the check name hides it. Language became a legal axis
-  only once the modulith grid was closed (roadmap J.1); it is
-  deliberately _not_ an axis on the `basic` half, where a further split
-  buys attribution and no wall clock.
-- **The modulith grid is 24 cells and one file is one cell.** 12 stacks
-  × 2 build systems, named `modulith-<stack>-<build>.test.ts` so "every
-  cell has a suite" is checkable from `ls`. `modulith-baseline` and
-  `modulith-persistence` are the two exceptions and neither is a cell:
-  the first is the only e2e scaffolding the layout _without_
+  green check that runs nothing asserts coverage that does not exist,
+  and the check name hides it.
+- **The JVM modulith grid is 4 cells and one file is one cell.** 2
+  stacks × 2 build systems, named `modulith-<stack>-<build>.test.ts` so
+  "every cell has a suite" is checkable from `ls`. `modulith-baseline`
+  and `modulith-persistence` are the two exceptions and neither is a
+  cell: the first is the only e2e scaffolding the layout _without_
   `--with-peer-context` (what proves that adapter family is additive),
   the second is a vertical layered onto a cell. A new stack or build
   system means new cells, and they go in the matrix in the same change.
-- **The Rust grid is 2 stacks × 2 layouts**, cargo being the only build
-  system there, so the modulith half is
-  `modulith-rust-{cli,http}.test.ts` plus `modulith-rust-peer-context`,
-  which is not a cell — it is the Rust counterpart of
-  `modulith-baseline`, the one suite proving the peer-context adapter
-  family is additive. All of it stays in the single `rust` shard, by
-  choice: with the combo cell and `fullstack-rust-cli` (roadmap T.4c
-  and T.4f) its nine files are throughput-bound rather than floored by
-  one, near 203–209 s and still inside the e2e phase's critical path
-  _(inference, until a PR's run measures it)_. `ci.yml`'s comment
-  weighs what a split would cost.
 - **Go, the TypeScript stacks and `web-components` follow the same
   shape, and their grids are small.** Go is 2 stacks × 1 build system
   (`modulith-go-{cli,http}`); each TypeScript stack is 1 stack × 2
@@ -95,59 +78,43 @@ modulith suite is `-modulith`, `-persistence` and `-maven`.
   hoisting hides a missing dependency declaration that pnpm's isolated
   store refuses. Each family also carries a
   `modulith-<family>-peer-context` suite, which is not a cell — same
-  role as `modulith-rust-peer-context`. Their `walking-skeleton-*` files
+  role as `modulith-baseline`. Their `walking-skeleton-*` files
   keep the `basic` layout **only**; a modulith case living inside one is
   invisible to `ls tests/e2e/` and floors that file, which is exactly
   the state I.6 found and fixed.
 
-## The combo grid — 23 cells, two halves, two depths
+## The combo grid — 7 cells, two halves, two depths
 
 The stacks pairing `arch.cli` with `arch.server-http` ship one hexagon
 with two deployment units, and `combo-<layout>-<stack>[-<build>].test.ts`
 is one file per cell, same rule as above; the build segment is absent
-where the stack offers no build system (`combo-basic-go-cli-http`,
-`combo-basic-rust-cli-http`). The `modulith` half is
-**exhausted** — 6 JVM combo stacks × 2 build systems, plus `ts-cli-http`
-× npm and pnpm = 14 — because that is the half issue #108 was about and
+where the stack offers no build system (`combo-basic-go-cli-http`). The `modulith` half is
+**exhausted** — `quarkus-cli-rest` on Gradle and Maven, plus
+`ts-cli-http` on npm and pnpm = 4 — because that is the half issue #108 was about and
 no build had ever compiled one. The `basic` half is **sampled at one
-build per stack** (9: Go's and Rust's have one cell each, having no
-build system to sample), the build system alternating so both appear
-against each framework and each language, and the TypeScript sample
-taking pnpm rather than npm: PR #110 built the whole `basic` half by
+build per stack** (3: Go's has one cell, having no build system to
+sample), the TypeScript sample taking pnpm rather than npm: PR #110 built the whole `basic` half by
 hand before shipping the mechanism, so what was missing there was a
-standing check, not a first look — and the 14 modulith cells re-exercise
+standing check, not a first look — and the 4 modulith cells re-exercise
 the seed builders in `jvm-shared-root.ts` on every run regardless. What
 is genuinely `basic`-only is the per-arch module list and the README
 shape, and one build per stack pins those.
 
-**Six shards, not eighteen, and that is the opposite call from
-`add-module-*` below.** These follow the `jvm-modulith-*` convention
-(framework × language, three files a shard). A job per cell earned its
-keep there because those cells are cheap enough to finish well inside
-the matrix floor, so attribution was free; a combo cell builds _two_
-assemblies, so it costs more. Grouped three to a shard they still finish
-inside that floor and cost the e2e phase no wall clock, where eighteen
-shards would buy eighteen cold JDK+Gradle provisions for a red X that
-framework × language already names. `web-combo` gets a shard rather than
-riding `web` because its cells render nothing, so a shard probing for
-Chromium would misdescribe them.
+**One JVM shard, not three, and that is the opposite call from
+`add-module-*` below.** `jvm-combo-quarkus` holds the three Quarkus
+files: a combo cell builds _two_ assemblies, and grouped the three
+still finish inside the matrix floor, where a job per cell would buy
+cold JDK+Gradle provisions for a red X the test name already gives.
+`web-combo` gets a shard rather than riding `web` because its cells
+render nothing, so a shard probing for Chromium would misdescribe them.
 
-**Go's and Rust's cells are the exception to the three paragraphs
-around this one.** Each rides its family's shard rather than a combo
-shard of its own: `combo-basic-go-cli-http` the `go` shard, on the Go
-home every Go suite there shares, and `combo-basic-rust-cli-http` the
-`rust` shard. Each drives its units with its family's harness
-(`driveGreetCli` and `driveGreetContract`, in `go-e2e.ts` and in
-`rust-e2e.ts`), the same drives as the family's walking skeleton. Neither has modules to
-register: a Go module has no root build file, and the Rust cell checks
-instead that its root `Cargo.toml` is one package naming both binaries.
-The `modulith` half stays the JVM's and TypeScript's: `go-cli-http` and
-`rust-cli-http` on `modulith` have no combo file.
-
-Within the heaviest combo shard the two Gradle cells are effectively
-tied and the Maven one is roughly half either, so no single file is that
-shard's floor and the standing "a long case gets its own file" instinct
-buys nothing here.
+**Go's cell rides the `go` shard** rather than a combo shard of its
+own, on the Go home every Go suite there shares. It drives its units
+with its family's harness (`driveGreetCli` and `driveGreetContract`, in
+`go-e2e.ts`), the same drives as the family's walking skeleton, and has
+no modules to register: a Go module has no root build file. The
+`modulith` half stays the JVM's and TypeScript's: `go-cli-http` on
+`modulith` has no combo file.
 
 **Every cell ends in a runtime entrypoint check.** A green compile is
 not the claim — both entrypoints reachable off one hexagon is. The two
@@ -165,45 +132,40 @@ queued actions to `keel new` of the combo on the same dials, byte for
 byte. So a combo cell's suite covers the cells that grow into it, and
 a combo with no suite leaves its grown cells as uncovered as its own.
 Adding one is a combo cell like any other, not a growth suite. Every
-modulith combo suite scaffolds with the peer context, so the fourteen
-of them — the JVM's twelve and TypeScript's two — cover the peer
+modulith combo suite scaffolds with the peer context, so the four
+of them — the JVM's two and TypeScript's two — cover the peer
 moduliths that grow into them, since roadmap R.3d lifted the last
 family's refusal. None adds a `keel add module` history, so a grown
 modulith with one has no suite by proof. `combo-basic-go-cli-http`
 covers the `basic` `go-cli` and `go-http` projects that grow into it,
-and `combo-basic-rust-cli-http` the `basic` `rust-cli` and `rust-http`
-ones, so Go's and Rust's basic grown cells have a suite.
+so Go's basic grown cells have a suite.
 
 ## The add-module grid — a job per cell, on the JVM only
 
-**On the JVM, `add-module-*` _is_ a grid — the same 24 cells, and one
-job each.** `add-module-<stack>-<build>.test.ts`, 12 stacks × 2 build
+**On the JVM, `add-module-*` _is_ a grid — the same 4 cells, and one
+job each.** `add-module-<stack>-<build>.test.ts`, 2 stacks × 2 build
 systems, named so "every cell has a suite" is checkable from `ls`, and
 each with a shard of its own (`jvm-add-module-<stack>-<build>`).
-Typology is a real axis rather than a duplicate of its row, which is
-what makes 24 the honest number: framework and language pick the
-binding, and typology picks the assembly the wiring class renders into
-and the build file the new dependencies anchor in — and on Spring it
-also moves `@ComponentScan` between `Main` and `Application`. The body
-is shared (`tests/support/jvm-add-module-e2e.ts`) so 24 cells cannot
-drift into 24 slightly different assertions.
+Typology is a real axis rather than a duplicate of its row: it picks
+the assembly the wiring class renders into and the build file the new
+dependencies anchor in. The body is shared
+(`tests/support/jvm-add-module-e2e.ts`) so four cells cannot drift
+into four slightly different assertions.
 
-Two cells carry a negative the other 22 do not, and deliberately so: the
+Two cells carry a negative the other two do not, and deliberately so: the
 scope holding the seam wall is a property of the **build system**, not
 of the cell, so it is asserted once per build system — `implementation`
 in `add-module-quarkus-rest-gradle`, `optional` in
 `add-module-quarkus-rest-maven`, whose Maven half once shipped without
-it. Twelve copies of one fact would cost twelve builds and prove it
-once.
+it. A second copy of the fact would cost a build and prove nothing more.
 
 This is the one place a `keel add module` grid is worth its runner time.
-The JVM is six bindings over three containers, each with its own
-discovery mechanism and its own way to fail silently — a handler the
-container never found compiles perfectly and starts perfectly. The other
-four families stay one file per family
-(`add-module-{rust,go,ts,wc}.test.ts`, same status as
+A container has its own way to fail silently: a handler it never found
+compiles perfectly and starts perfectly. The other
+three families stay one file per family
+(`add-module-{go,ts,wc}.test.ts`, same status as
 `modulith-baseline`), riding their family's existing shard, because a
-Rust or Go context has no container to lose a handler in.
+Go context has no container to lose a handler in.
 
 `add-module-ts` builds on npm alone, and npm's hoisting hides what
 pnpm's store refuses (above): a context `keel add module --consumes`
@@ -286,22 +248,18 @@ of its own, and new shards wait on the user's word.
   real Quarkus install queues `gradle wrapper`. The one Generate is
   `ui-compose`'s, on a `ts-http` project seeded in-process, adding what
   queues no action there.
-- **Persistence is built on three families, and the other three compile
-  nowhere.** `modulith-persistence` and `-mariadb` (Quarkus),
-  `modulith-go-persistence` and `-liquibase`, and
-  `modulith-rust-persistence` build the slice for real — `dev-compose`
+- **Persistence is built on Quarkus and Go, and on TypeScript it
+  compiles nowhere.** `modulith-persistence` and `-mariadb` (Quarkus) and
+  `modulith-go-persistence` and `-liquibase` build the slice for real — `dev-compose`
   scaffolds it on Quarkus but builds nothing, booting the compose
-  database alone; no suite builds it on Spring, Micronaut or the
-  TypeScript stacks. Roadmap Q3.5 built Micronaut's by hand and found its
-  `MicronautTxUnitOfWorkTest` (Java and Kotlin) no longer compiling
-  against the Micronaut Data the platform resolves, on the default dials
-  too — green in CI, because nothing compiled it. A persistence suite
-  for each of those families is a step of its own, as Quarkus, Go and
-  Rust each have theirs.
+  database alone; no suite builds it on the TypeScript stacks. A slice nothing
+  compiles can rot green: roadmap Q3.5 built Micronaut's by hand, while
+  keel had it, and found its test no longer compiling. A TypeScript
+  suite is a step of its own.
 
 ## Cost — what is measured, and what inverted the guess
 
-**`jvm-modulith-quarkus-java` is the slowest shard in the matrix, and it
+**`jvm-modulith-quarkus` is the slowest shard in the matrix, and it
 is what the whole e2e phase's wall clock is floored by.** That is the
 bar to check a new shard against: one that finishes inside it is free,
 one that does not moves the phase. Every `jvm-add-module-*` shard and
@@ -312,13 +270,13 @@ to it.
 **A job per cell buys attribution and costs cold caches, and that trade
 is only worth taking at this granularity.** Each `jvm-add-module-*`
 shard runs one file with one real build, so each pays its own JDK +
-Gradle provisioning and its own cold dependency resolve — 24 of them
+Gradle provisioning and its own cold dependency resolve — four of them
 where two files in one shard paid two. What it buys is a red X that
-names the cell — `e2e (jvm-add-module-spring-cli-kotlin-maven)` is a
-diagnosis, where a failure inside a 24-file shard is a log to read. Wall
-clock is unaffected (the shards run in parallel); runner minutes roughly
-triple for this command. Collapsing it back is one edit — merge the
-`files` lists by framework × language, as the modulith grid does — and
+names the cell — `e2e (jvm-add-module-quarkus-cli-maven)` is a
+diagnosis, where a failure inside a wider shard is a log to read. Wall
+clock is unaffected (the shards run in parallel); runner minutes are
+not. Collapsing it back is one edit — merge the
+`files` lists, as the modulith grid does — and
 the suites need no change for it.
 
 Two results worth keeping because they invert the obvious guess. The
@@ -347,10 +305,10 @@ running two real builds should share its home from the start.
 
 Note what this does _not_ say. It is an argument about two cases of the
 same cell, where the second reuses the first's artifacts almost
-entirely. It is not an argument against the 24-cell split: those cells
+entirely. It is not an argument against the job per cell: those cells
 scaffold different stacks, so they would share little even co-located,
 and the attribution is worth more when the axis under test is which
-framework/language/typology broke.
+assembly and build system broke.
 
 **Running the JVM suites on a workstation: back each fresh home with
 yours, read-only.** Every file still resolves into a home of its own,

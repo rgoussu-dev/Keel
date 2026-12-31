@@ -105,7 +105,6 @@ const add = (vertical: string, options: { reapply?: boolean; dryRun?: boolean } 
 const FAMILIES = [
   ['JVM', 'quarkus-cli'],
   ['Go', 'go-cli'],
-  ['Rust', 'rust-cli'],
   ['TypeScript', 'ts-cli'],
   ['web components', 'web-components'],
 ] as const;

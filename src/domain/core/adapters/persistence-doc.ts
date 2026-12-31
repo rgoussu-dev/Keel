@@ -3,8 +3,7 @@
  * what an agent needs beside the SQL adapter — the ports it
  * implements, where its Testcontainers test lives and what a run
  * without Docker has not proven, and how the schema moves. Composed
- * into the doc the family kit seeds for its driven adapters (on a
- * basic Rust crate, the port-level `tests/`), as its own section.
+ * into the doc the family kit seeds for its driven adapters as its own section.
  */
 
 import type { DocSection, Tag } from '../../contract/composition.js';
@@ -13,12 +12,11 @@ import { moduleLayoutOf } from './module-layout.js';
 /** The section persistence owns in the docs it composes into. */
 export const PERSISTENCE_DOC_SECTION = 'persistence';
 
-type Family = 'jvm' | 'go' | 'rust' | 'ts';
+type Family = 'jvm' | 'go' | 'ts';
 
 function familyOf(tags: readonly Tag[]): Family {
   if (tags.includes('runtime.jvm')) return 'jvm';
   if (tags.includes('lang.go')) return 'go';
-  if (tags.includes('lang.rust')) return 'rust';
   return 'ts';
 }
 
@@ -32,10 +30,6 @@ const ADAPTER_TEST: Readonly<Record<Family, Record<'basic' | 'modulith', string>
     basic: '`internal/infra/postgres/postgres_test.go`',
     modulith: '`internal/modules/<ctx>/infra/postgres/postgres_test.go`',
   },
-  rust: {
-    basic: '`tests/greeting_log.rs`',
-    modulith: '`modules/<ctx>/infra/postgres/tests/`',
-  },
   ts: {
     basic: '`infrastructure/greeting-log/tests/pg-greeting-log.test.ts`',
     modulith: '`modules/<ctx>/tests/`',
@@ -46,7 +40,6 @@ const ADAPTER_TEST: Readonly<Record<Family, Record<'basic' | 'modulith', string>
 const ADAPTER_DOC: Readonly<Record<Family, Record<'basic' | 'modulith', string>>> = {
   jvm: { basic: 'infrastructure', modulith: 'modules' },
   go: { basic: 'internal/infra', modulith: 'internal/modules' },
-  rust: { basic: 'tests', modulith: 'modules' },
   ts: { basic: 'infrastructure', modulith: 'modules' },
 };
 

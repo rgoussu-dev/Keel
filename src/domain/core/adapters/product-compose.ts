@@ -6,10 +6,8 @@
  *
  *   - the backend image is chosen by what the service is — its facets,
  *     never its preset id (`./product-families.ts`): a JVM multi-stage
- *     build for a Quarkus, Spring or Micronaut HTTP service, Java or
- *     Kotlin, with a CLI beside it or not; a Go multi-stage build onto
- *     distroless for a Go one; a musl-static cargo build onto
- *     distroless for a Rust one; and a single Node stage running the
+ *     build for a Quarkus HTTP service, with a CLI beside it or not; a Go multi-stage build onto
+ *     distroless for a Go one; and a single Node stage running the
  *     TypeScript sources for a Node one;
  *   - the frontend image builds the Vite bundle into an **assets
  *     image** whose entrypoint populates a named volume

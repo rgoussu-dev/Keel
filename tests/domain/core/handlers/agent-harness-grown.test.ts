@@ -34,7 +34,7 @@ import { FakeLogger } from '../../../../src/infrastructure/commons/fake-logger.j
 import { fsManifestStore } from '../../../../src/infrastructure/manifest/fs-manifest-store.js';
 import { expectOk, installMediator } from '../../../support/factory.js';
 
-const families = ['quarkus-rest', 'go-http', 'rust-http', 'ts-http', 'web-components'];
+const families = ['quarkus-rest', 'go-http', 'ts-http', 'web-components'];
 const moduleNames = ['greeting', 'ordering', 'billing', 'shipping'];
 const teamNotes = 'docs/team-notes.md';
 const prose = '# Team notes\n\nOur ordering rules are reviewed by the warehouse team.\n';

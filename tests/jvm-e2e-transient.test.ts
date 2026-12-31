@@ -64,7 +64,7 @@ GreetControllerTest > greetsByNameThroughMediator FAILED
   });
 
   it('waits between attempts, since the faults it retries last seconds', () => {
-    // A retry with no gap is barely a retry: `e2e (jvm-basic-spring)`
+    // A retry with no gap is barely a retry: one JVM shard
     // lost all four of its suites in 87s to one network fault, each
     // having spent every attempt inside it. The schedule must stay
     // non-empty and increasing, and long enough in total to outlast a

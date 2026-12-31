@@ -3,7 +3,7 @@
  * reach only the adapters they are keyed to, through both front doors.
  *
  * `keel new` used to seed every answer into the manifest of every scope
- * it wrote, so a Quarkus bootstrap's package supplied to a Spring
+ * it wrote, so one bootstrap's package supplied to another's
  * project was found by the readers that scan a fixed list of bootstrap
  * ids, and split the package; `keel add` merged any key into the
  * manifest, rewriting an installed vertical's recorded answer without
@@ -74,17 +74,17 @@ const filesUnder = async (dir: string): Promise<string[]> => {
 };
 
 describe('keel new — a supplied answer reaches only the adapters it is keyed to', () => {
-  const quarkusIdentity: PresetAnswers = {
+  const restIdentity: PresetAnswers = {
     'walking-skeleton/quarkus-rest-bootstrap': { basePackage: 'org.acme', projectName: 'demo' },
   };
 
   it.each([false, true])(
     'refuses another family’s bootstrap answer, naming the adapters that do ask (dry run: %s)',
     async (dryRun) => {
-      const error = expectErr(await scaffold('spring-rest', quarkusIdentity, { dryRun }));
+      const error = expectErr(await scaffold('go-http', restIdentity, { dryRun }));
       expect(error.code).toBe('keel.unknown-answer');
       expect(error.message).toMatch(
-        /^no adapter in this plan reads an answer for walking-skeleton\/quarkus-rest-bootstrap:basePackage; the adapters that take answers here: .*walking-skeleton\/spring-rest-bootstrap/,
+        /^no adapter in this plan reads an answer for walking-skeleton\/quarkus-rest-bootstrap:basePackage; the adapters that take answers here: .*walking-skeleton\/go-bootstrap/,
       );
       // Refused before the commit either way: a preview must not
       // approve what the install then refuses.
@@ -112,7 +112,7 @@ describe('keel new — a supplied answer reaches only the adapters it is keyed t
   });
 
   it('records a product’s answer only in the scope whose adapter took it', async () => {
-    expectOk(await scaffold('fullstack', quarkusIdentity));
+    expectOk(await scaffold('fullstack', restIdentity));
     expect(
       (await recordedAnswers(path.join(cwd, 'backend')))['walking-skeleton/quarkus-rest-bootstrap'],
     ).toEqual({ basePackage: 'org.acme', projectName: 'demo' });

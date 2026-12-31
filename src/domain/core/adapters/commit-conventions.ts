@@ -8,7 +8,7 @@
  * a gate in front of it, and it refuses the commit before the drift
  * lands.
  *
- * **POSIX `sh` and `grep`, nothing else.** A scaffolded Go, Rust or
+ * **POSIX `sh` and `grep`, nothing else.** A scaffolded Go or
  * JVM project cannot assume Node on the machine, so commitlint and
  * husky are out — the check is a regular expression over the subject
  * line, which is all the spec's grammar needs. The same reason the

@@ -4,12 +4,10 @@
  *
  * The honest reading of the 2026 landscape is that there is no
  * runtime "one config to rule them all": `.editorconfig` reaches the
- * actual formatter in only two of the five stack families keel emits
- * (Kotlin, where ktlint treats it as its *primary* config, and the
+ * actual formatter in only one of the stack families keel emits (the
  * web family, where Prettier reads a five-property subset natively).
- * Java's mainstream formatters, `gofmt` and `rustfmt` all ignore it
- * outright — `gofmt` has no options at all, and rustfmt closed the
- * request unimplemented.
+ * Java's mainstream formatters and `gofmt` ignore it outright —
+ * `gofmt` has no options at all.
  *
  * A scaffolder does not need the runtime layer. keel holds one style
  * model here and **fans it out at generation time** into every
@@ -19,12 +17,14 @@
  * dependency in the scaffolded project and zero added CI time.
  *
  * The consequence worth stating plainly, because it is the one thing
- * a reader will get wrong: for **Kotlin** the emitted `.editorconfig`
- * is live input — ktlint reads the file itself, so editing it moves
- * the formatter. For **Java, Go and Rust** it is a *co-render*: the
- * same numbers reach the formatter through its own config, and
+ * a reader will get wrong: for **Java and Go** the emitted
+ * `.editorconfig` is a *co-render*: the same numbers reach the formatter through its own config, and
  * hand-editing `.editorconfig` alone will drift the two apart.
  * `keel add code-style --reapply` re-syncs them.
+ *
+ * The file covers Kotlin and Rust sources too, which keel no longer
+ * scaffolds: a project it wrote may still hold some, and dropping the
+ * sections would rewrite every installed `.editorconfig` for nothing.
  *
  * The values below are not aspirational — they are what keel's
  * templates already emit, so installing the vertical reformats
@@ -346,9 +346,6 @@ export function formatterCommandsFor(tags: readonly string[]): FormatterCommands
   if (tags.includes('lang.go')) {
     return { format: 'gofmt -w .', check: 'test -z "$(gofmt -l .)"' };
   }
-  if (tags.includes('lang.rust')) {
-    return { format: 'cargo fmt --all', check: 'cargo fmt --all --check' };
-  }
   if (tags.includes('lang.typescript')) {
     const pm = webPackageManager(tags);
     return { format: `${pm} run format`, check: `${pm} run format:check` };
@@ -440,12 +437,12 @@ export interface LinterCommands {
  * The lint commands for a project's tag set, or `undefined` when the
  * family has nothing to run as a distinct step.
  *
- * Only the free tier is wired here (roadmap item O): rustc/clippy's
- * built-in lints for Rust, `go vet` for Go — both already ship with
- * the toolchain the project requires regardless — and ESLint for the
+ * Only the free tier is wired here (roadmap item O): `go vet`
+ * for Go, which already ships with the toolchain the project requires
+ * regardless, and ESLint for the
  * web family, the one family with no zero-dependency subset of this
  * scope (TypeScript has no wildcard-import concept, and naming case
- * and doc comments both need a rule engine). Checkstyle, detekt and
+ * and doc comments both need a rule engine). Checkstyle and
  * golangci-lint are a separately-argued follow-up (see
  * `docs/verticals/code-style.md`), so a JVM tag set returns
  * `undefined` here on purpose.
@@ -453,18 +450,6 @@ export interface LinterCommands {
 export function linterCommandsFor(tags: readonly string[]): LinterCommands | undefined {
   if (tags.includes('lang.go')) {
     return { check: 'go vet ./...' };
-  }
-  if (tags.includes('lang.rust')) {
-    // clippy's default lint set is warn-on-correctness/style/perf only —
-    // `wildcard_imports` lives in the allow-by-default pedantic group and
-    // `missing_docs` is a rustc lint at allow by default, so both need an
-    // explicit `-D`; verified against real clippy 0.1.94, which silently
-    // let a `use x::*` and an undocumented `pub fn` through `-D warnings`
-    // alone.
-    return {
-      check:
-        'cargo clippy --workspace --all-targets -- -D warnings -D missing_docs -D clippy::wildcard_imports',
-    };
   }
   if (tags.includes('lang.typescript')) {
     // A direct binary invocation rather than a `package.json` script:

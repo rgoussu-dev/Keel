@@ -95,13 +95,6 @@ const GO_TAGS = [
   'arch.server-http',
   'deploy.container-image',
 ];
-const RUST_TAGS = [
-  'lang.rust',
-  'pkg.cargo',
-  'arch.hexagonal',
-  'arch.server-http',
-  'deploy.container-image',
-];
 const TS_TAGS = [
   'lang.typescript',
   'runtime.node',
@@ -126,10 +119,6 @@ const GO_ANSWERS: AnswerMap = {
     projectName: 'shipper',
   },
 };
-const RUST_ANSWERS: AnswerMap = {
-  'walking-skeleton/rust-bootstrap': { projectName: 'shipper' },
-};
-
 const WORKFLOW = '.github/workflows/release-image.yml';
 
 describe('distribution vertical — the container family', () => {
@@ -208,14 +197,6 @@ describe('distribution vertical — the container family', () => {
     const workflow = read(WORKFLOW);
     expect(workflow).toContain('go-version-file: go.mod');
     expect(workflow).toContain('CGO_ENABLED=0 GOOS=linux go build -o bin/shipper-http ./cmd/http');
-    expect(workflow).toContain('registry: ghcr.io');
-  });
-
-  it('ships the Rust service on latest stable with a release build', async () => {
-    const { read } = await installDistribution(RUST_TAGS, RUST_ANSWERS);
-    const workflow = read(WORKFLOW);
-    expect(workflow).toContain('rustup update stable');
-    expect(workflow).toContain('cargo build --release');
     expect(workflow).toContain('registry: ghcr.io');
   });
 
@@ -378,7 +359,6 @@ describe('distribution container family — refusals', () => {
     expect(containers.map((adapter) => adapter.id).sort()).toEqual([
       'distribution/go-container',
       'distribution/jvm-container',
-      'distribution/rust-container',
       'distribution/ts-container',
       'distribution/wc-container',
     ]);

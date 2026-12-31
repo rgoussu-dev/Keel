@@ -21,7 +21,7 @@
  *
  * **Two things Go does that no other family does.** Binding is by
  * directory: a file in a `cmd/` directory joins that package by
- * existing, so unlike Rust's `mod` and the JVM's component scan there
+ * existing, so unlike the JVM's component scan there
  * is no declaration to patch and these adapters emit **no patch at
  * all**. And the wiring filename is the context's — `cmd/<unit>/
  * <name>.go` — which is what stops two added contexts colliding on the

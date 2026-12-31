@@ -70,7 +70,7 @@ import { newProjectCommandLine } from './support/paths-golden.js';
 const SCRATCH = path.join(path.sep, 'keel-premises');
 
 /**
- * Some 430 scaffolds, about 25 s on four cores; `verify` runs this
+ * Some 140 scaffolds, a few seconds on four cores; `verify` runs this
  * beside the rest of the suite, so the budget is far above that and far
  * below a hang.
  */
@@ -151,7 +151,7 @@ describe('the support tier premises', () => {
     }
   }, SWEEP_TIMEOUT);
 
-  it('reads the shipped tier as measured: 83 cells first-class each way, 6 products', () => {
+  it('reads the shipped tier as measured: 32 cells first-class each way, 4 products', () => {
     // The figures T.2b recorded, the products' as T.3f's twelve took
     // them from 40 cells to 128; a rule that stopped reading a dial
     // (the peer context, the stack) would move them before any page did.
@@ -186,13 +186,13 @@ describe('the support tier premises', () => {
       count(`product ${support?.tier} ${support?.unbuilt.length}`);
     }
     expect(Object.fromEntries([...tally].sort())).toEqual({
-      'off best-effort': 67,
-      'off harness-twin': 83,
-      'on best-effort': 67,
-      'on suite': 83,
-      'product best-effort 1': 32,
-      'product best-effort 2': 90,
-      'product first-class 0': 6,
+      'off best-effort': 19,
+      'off harness-twin': 32,
+      'on best-effort': 19,
+      'on suite': 32,
+      'product best-effort 1': 10,
+      'product best-effort 2': 26,
+      'product first-class 0': 4,
     });
   });
 

@@ -16,9 +16,7 @@
  * between adapters, so any answer the bootstrap recorded is visible
  * here without re-prompting the user. Framework-agnostic: the port,
  * the fake, and its Gradle module are plain Java, so the adapter
- * fires for every Java JVM bootstrap (`runtime.jvm + lang.java`);
- * the Kotlin sibling (`sample-port-fake-kotlin`) covers the same
- * dimension under `lang.kotlin`.
+ * fires for every Java JVM bootstrap (`runtime.jvm + lang.java`).
  */
 
 import { jvmBuildSystem } from './jvm-build-system.js';
@@ -27,12 +25,8 @@ import { eolOf, packageToPath, withEol } from '../util.js';
 import { IDENTITY_BOOTSTRAPS } from './identity-bootstraps.js';
 import { bootstrapAnswers } from './project-identity.js';
 import type { Adapter, ContributionPatch } from '../../contract/composition.js';
-import { MICRONAUT_CLI_BOOTSTRAP_ID } from './micronaut-cli-bootstrap.js';
-import { MICRONAUT_REST_BOOTSTRAP_ID } from './micronaut-rest-bootstrap.js';
 import { QUARKUS_CLI_BOOTSTRAP_ID } from './quarkus-cli-bootstrap.js';
 import { QUARKUS_REST_BOOTSTRAP_ID } from './quarkus-rest-bootstrap.js';
-import { SPRING_CLI_BOOTSTRAP_ID } from './spring-cli-bootstrap.js';
-import { SPRING_REST_BOOTSTRAP_ID } from './spring-rest-bootstrap.js';
 
 export const SAMPLE_PORT_FAKE_ID = 'walking-skeleton/sample-port-fake';
 
@@ -41,14 +35,7 @@ const BUILD_TEMPLATE_ROOT = 'composition/walking-skeleton/sample-port-fake/build
 
 const MAVEN_MODULES_END = '  </modules>';
 
-const BOOTSTRAP_IDS = [
-  QUARKUS_CLI_BOOTSTRAP_ID,
-  QUARKUS_REST_BOOTSTRAP_ID,
-  SPRING_CLI_BOOTSTRAP_ID,
-  SPRING_REST_BOOTSTRAP_ID,
-  MICRONAUT_CLI_BOOTSTRAP_ID,
-  MICRONAUT_REST_BOOTSTRAP_ID,
-] as const;
+const BOOTSTRAP_IDS = [QUARKUS_CLI_BOOTSTRAP_ID, QUARKUS_REST_BOOTSTRAP_ID] as const;
 
 export const samplePortFakeAdapter: Adapter = {
   id: SAMPLE_PORT_FAKE_ID,

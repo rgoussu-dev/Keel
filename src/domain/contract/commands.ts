@@ -150,7 +150,7 @@ export interface NewProjectCommand extends Command<InstallReport> {
   readonly cwd: string;
   /**
    * Stack preset id, e.g. `quarkus-cli`, or its facets' words in any
-   * order (`kotlin-spring-http`), which name that preset; the report
+   * order (`java-quarkus-http`), which name that preset; the report
    * and every record carry the preset's own id. When absent, interactive
    * installs prompt for it (the wizard's first and most consequential
    * question) and non-interactive installs default to `quarkus-cli`.

@@ -24,7 +24,6 @@
 import { goContainerAdapter } from '../adapters/go-container.js';
 import { jvmContainerAdapter } from '../adapters/jvm-container.js';
 import { quarkusCliNativeAdapter } from '../adapters/quarkus-cli-native.js';
-import { rustContainerAdapter } from '../adapters/rust-container.js';
 import { tsContainerAdapter } from '../adapters/ts-container.js';
 import { wcContainerAdapter } from '../adapters/wc-container.js';
 import { GRAALVM_NATIVE_TAG } from '../adapters/container-image.js';
@@ -53,7 +52,6 @@ export const distributionVertical: Vertical = {
     quarkusCliNativeAdapter,
     jvmContainerAdapter,
     goContainerAdapter,
-    rustContainerAdapter,
     tsContainerAdapter,
     wcContainerAdapter,
   ],

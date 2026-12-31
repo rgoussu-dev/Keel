@@ -64,7 +64,7 @@ into one and the page scrolls as an ordinary document.
 | **Directory**     | A path field and a folder browser. A directory that does not exist yet is fine — it is marked _will be created_. What is there decides the rest of the rail: an empty directory is a new project (`keel new`), one holding a keel manifest a project to add to (`keel add`).                                                                                                                                                                                                                                                                                                                                                                             |
 | **What to build** | _(new project)_ Fullstack, backend or frontend. The widest question there is, and the first one — same as the terminal wizard's.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | **Language**      | _(new project)_ The languages that shape reaches. On a fullstack product, the backend's.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| **Framework**     | _(new project)_ Quarkus, Spring or Micronaut — only where the shape and language leave more than one.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| **Framework**     | _(new project)_ Only where the shape and language leave more than one, which takes a plugin's preset: Java's one framework is Quarkus.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | **Adapters**      | _(new project)_ CLI, HTTP server, SPA. Picking more than one gives the **composed** preset, never two services. On a fullstack product, a choice of _HTTP server + Browser SPA_ or _CLI + HTTP server + Browser SPA_.                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | **Project**       | _(keel project)_ Where the four steps above would be, nothing to ask: what the project already is, read back from its manifest — the preset it reads as, what it builds, its language, framework and adapters, its build system and module layout, a product's services, its bounded contexts, and what it has installed. In words, never tags. See [Options on a keel project](#options-on-a-keel-project).                                                                                                                                                                                                                                             |
 | **Options**       | On a new project, the stack's dials: build system, module layout, the repository layout of a composite, and `--with-peer-context` — and **Also scaffold**: the verticals to install alongside (`--with`), on a product one group per service (`--with backend:persistence`), and on a single project the agent harness to leave out (`--no-agent-harness`). Which controls exist comes from the catalog; what may be on them comes from `keel.dials`, which also says when the setting picked is [best-effort](#how-far-keel-vouches-for-a-preset). On a keel project, the same **Also scaffold** group over what it has — or a bounded context instead. |
@@ -291,13 +291,13 @@ to use.
   products](stacks/README.md) on the guided path at all — a
   two-service product names no single language, so before there was a
   shape axis it appeared on no facet and was reachable only by id.
-- **Language** — Java, Kotlin, Go, Rust or TypeScript for a backend.
+- **Language** — Java, Go or TypeScript for a backend.
   On the fullstack shape it is the backend service's, and every one of
   them has a product; the frontend shape has one language, TypeScript
   in the browser.
-- **Framework** — Quarkus, Spring or Micronaut. Absent where the
-  shape and language chosen leave only one, which is everywhere
-  outside the JVM.
+- **Framework** — absent where the shape and language chosen leave
+  only one, which is everywhere in keel's own catalog: Java's is
+  Quarkus. A plugin's preset on a second one brings the control back.
 - **Adapters** — a checkbox group. Ticking both gives the **composed**
   preset (`quarkus-cli-rest`, `go-cli-http`): one project, one domain,
   both entrypoints, never two services. Emptying it is refused rather
@@ -307,8 +307,8 @@ to use.
   backend carries a CLI beside its server.
 
 **Stepping back keeps what still fits.** Move the shape from backend
-to fullstack with `spring-rest` chosen and you land on
-`fullstack-spring`, and from `spring-cli` on `fullstack-spring-cli`,
+to fullstack with `go-http` chosen and you land on
+`fullstack-go`, and from `go-cli` on `fullstack-go-cli`,
 not back at square one; come out of a product into
 a backend and the half of its entrypoints a backend can still take —
 `server-http` of `server-http + spa` — comes with you.
@@ -398,16 +398,16 @@ setting:
   slot where the preset choosing it lands on is best-effort at its
   default setting. From `quarkus-cli`, the _Fullstack_ card is badged,
   since it lands on `fullstack-cli`. On **Adapters**, a box is badged by
-  the preset you get with it ticked: on `quarkus-cli-kotlin`, the _HTTP
+  the preset you get with it ticked: on `ts-cli`, the _HTTP
   server_ box is badged, since ticking it lands on
-  `quarkus-cli-rest-kotlin`. The badge's tooltip names the preset. Each
+  `ts-cli-http`. The badge's tooltip names the preset. Each
   leaf of `Catalog.finder` carries its tier (`support`), and the card
   reads it there.
 - **On Options, for the setting picked.** A line says the setting is
   best-effort, from the `support` of the `keel.dials` reply: the tier
   of the cell the target settles at. It moves with the dials:
-  `quarkus-cli-rest-kotlin` is best-effort on Gradle, its default, and
-  first-class on Maven. The extras you tick do not move it, since they
+  `ts-cli-http` is best-effort on npm, its default, and first-class on
+  pnpm. The extras you tick do not move it, since they
   are not a dial.
 
 `keel new --list` marks the same presets (see the [CLI](cli.md)).
@@ -811,7 +811,7 @@ A refusal comes back as **422** with the domain's own error code:
 {
   "error": {
     "code": "keel.unknown-stack",
-    "message": "unknown stack 'quarkus-cli-kotin' — did you mean 'quarkus-cli-kotlin'? Available: …"
+    "message": "unknown stack 'quarkus-cli-rst' — did you mean 'quarkus-cli-rest'? Available: …"
   }
 }
 ```
@@ -889,9 +889,7 @@ containerization, though never a `README.md` or `.gitignore`, which a
 new project adopts ([cli.md](cli.md#keel-new)) — a file keel patches
 that lacks what keel adds its lines inside, a build file's block or the
 list a composition root registers its handlers in (`keel.path-conflict`
-too, naming what it lacks), or already uses a name keel would add one
-of — a Micronaut Kotlin mediator's `clock` (`keel.path-conflict`,
-naming it) — a dev container definition you customized, which keel
+too, naming what it lacks) — a dev container definition you customized, which keel
 will not rewrite to attach it to a dev environment
 (`keel.path-conflict`, leaving the attach to you), and a file keel
 patches that has been deleted (`keel.path-missing`). Each names the

@@ -1,6 +1,6 @@
 /**
  * `ci/jvm-pipeline` adapter — a CI pipeline that builds and tests
- * every push of a JVM project. One adapter serves all twelve JVM
+ * every push of a JVM project. One adapter serves all JVM
  * stacks: the framework and language never change what CI runs, and
  * the Gradle-or-Maven choice is read from the manifest tag set to
  * pick the wrapper invocation (`./gradlew build` or `./mvnw verify`)

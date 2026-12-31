@@ -62,12 +62,11 @@ async function greenfield(stack: string, extra: Partial<PageState> = {}): Promis
 const ids = (steps: { id: string }[]): string[] => steps.map((step) => step.id);
 
 describe('the wizard’s steps', () => {
-  it('walks a JVM backend through every narrowing step', async () => {
+  it('walks a backend through every narrowing step its language has', async () => {
     expect(ids(stepsFor(await greenfield('quarkus-cli')))).toEqual([
       'directory',
       'shape',
       'language',
-      'framework',
       'entrypoints',
       'options',
       'questions',
@@ -76,8 +75,10 @@ describe('the wizard’s steps', () => {
   });
 
   it('drops the framework step for a language that has none', async () => {
-    // Go answers "which framework?" by existing, so the rail must not
-    // show a step over a menu of one.
+    // Go answers "which framework?" by existing, and Java by having
+    // Quarkus alone, so the rail must not show a step over a menu of
+    // one.
+    expect(ids(stepsFor(await greenfield('quarkus-cli')))).not.toContain('framework');
     expect(ids(stepsFor(await greenfield('go-cli')))).not.toContain('framework');
     expect(ids(stepsFor(await greenfield('go-cli')))).toContain('entrypoints');
   });
@@ -92,14 +93,13 @@ describe('the wizard’s steps', () => {
     ]);
   });
 
-  it('keeps the framework and adapters steps for a product', async () => {
-    // Eighteen fullstack presets, six of them Java: the framework is a
-    // real choice, and so is a CLI beside the backend's HTTP server.
+  it('keeps the language and adapters steps for a product', async () => {
+    // Six fullstack presets, two a language: the language is a real
+    // choice, and so is a CLI beside the backend's HTTP server.
     expect(ids(stepsFor(await greenfield('fullstack')))).toEqual([
       'directory',
       'shape',
       'language',
-      'framework',
       'entrypoints',
       'options',
       'questions',
@@ -152,7 +152,7 @@ describe('the wizard’s steps', () => {
   it('locates the chosen preset for the steps that narrow within it', async () => {
     // Null is a real answer — a preset the tree cannot place — so it
     // is asserted rather than dereferenced through.
-    expect(located(await greenfield('spring-rest-kotlin'))?.framework.id).toBe('spring');
+    expect(located(await greenfield('quarkus-rest'))?.framework.id).toBe('quarkus');
     expect(located(await greenfield('nonsense'))).toBeNull();
   });
 

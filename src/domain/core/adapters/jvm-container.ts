@@ -1,9 +1,9 @@
 /**
  * `distribution/jvm-container` adapter — ships a JVM REST service as
  * a CI-built container image pushed to a registry on tag push, plus
- * a deployment descriptor. One adapter serves all twelve JVM stacks:
- * the framework and build system are read from the manifest, exactly
- * as the `containerization` image adapters read them, and the
+ * a deployment descriptor. One adapter serves every JVM stack:
+ * the build system is read from the manifest, exactly
+ * as the `containerization` image adapter reads it, and the
  * artifact derivation is the shared one (`jvmRestArtifact`) so the
  * pipeline and the Dockerfile can never disagree about what the host
  * build produces.
@@ -30,7 +30,6 @@ import {
   JVM_IMAGE_TAG,
   jvmBuildSystem,
   jvmRestArtifact,
-  jvmRestFramework,
 } from './container-image.js';
 import { jvmLayout } from './jvm-module-layout.js';
 import {
@@ -51,12 +50,11 @@ export const jvmContainerAdapter: Adapter = {
   questions: [PROVIDER_QUESTION, DEPLOY_QUESTION],
   sharesAnswersWith: otherProviderAskers(JVM_CONTAINER_ID),
   contribute(ctx) {
-    const framework = jvmRestFramework(ctx.manifest, JVM_CONTAINER_ID);
     const build = jvmBuildSystem(ctx.manifest, JVM_CONTAINER_ID);
     const native =
       ctx.manifest.tags.includes(GRAALVM_NATIVE_TAG) && !ctx.manifest.tags.includes(JVM_IMAGE_TAG);
     const unit = jvmLayout(ctx.manifest.tags).restRuntime;
-    const artifact = jvmRestArtifact(framework, build, native ? 'native' : 'jvm', unit);
+    const artifact = jvmRestArtifact(build, native ? 'native' : 'jvm', unit);
     return containerDistribution(ctx, {
       id: JVM_CONTAINER_ID,
       family: 'jvm-container',
