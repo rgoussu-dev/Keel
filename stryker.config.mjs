@@ -36,6 +36,12 @@ const config = {
   // trees plus the e2e grid, and keeping them triples the bill to
   // re-prove it. This is the one deliberate hole in the score.
   ignoreStatic: true,
+  // Left on, this prepends `// @ts-nocheck` to every script in the
+  // sandbox, the emitted template trees among them, and the byte
+  // goldens then fail the dry run. Vitest checks no types anyway.
+  disableTypeChecks: false,
+  // The dry run took 4 min 22 s on CI at 34 presets; the default is 5.
+  dryRunTimeoutMinutes: 15,
   reporters: ['html', 'clear-text', 'progress'],
   thresholds: { high: 80, low: 60, break: null },
   incremental: true,
