@@ -49,9 +49,10 @@ use to keep a long-lived changelog scannable — and the root keeps
   3 → 4, PostgreSQL 18 → 19, MariaDB 12 → 13 and `setup-java` 5 → 6,
   beside Go 1.27, Gradle 9.9 and Maven 3.10. TypeScript stays on 6:
   typescript-eslint does not take 7 yet. A project already scaffolded
-  keeps its versions until a vertical is re-rendered; a dev database
-  on PostgreSQL 18 does not start under 19 on the same `db-data`
-  volume, so drop that volume or dump it first.
+  keeps its versions until `keel add <vertical> --reapply` renders one
+  again. That leaves the database image in `dev/compose.yaml` alone:
+  when you raise it from PostgreSQL 18 to 19 yourself, dump the data or
+  drop the `db-data` volume first, since 19 does not start on it.
 - **A Quarkus service traces every request, as before.** Quarkus 4
   samples one trace in ten and exports over OTLP/HTTP (port 4318) by
   default; the emitted configuration sets the ratio to 1.
