@@ -1,10 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Mediator } from '<%= kernelSpec %>';
-import {
-  GREET_REJECTED,
-  listGreetingsQuery,
-  recordGreetingCommand,
-} from '<%= contractSpec %>';
+import { GREET_REJECTED, listGreetingsQuery, recordGreetingCommand } from '<%= contractSpec %>';
 
 /**
  * HTTP surface of the persistence slice: `POST /greetings` records a

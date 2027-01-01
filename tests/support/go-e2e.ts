@@ -17,8 +17,9 @@
 import path from 'node:path';
 import os from 'node:os';
 import { spawn, spawnSync } from 'node:child_process';
+import { createServer } from 'node:http';
 import fs from 'fs-extra';
-import { expect } from 'vitest';
+import { expect, vi } from 'vitest';
 import { runActions, type RunActionsInputs } from '../../src/domain/core/actions.js';
 import {
   addModuleCommand,
@@ -305,6 +306,44 @@ export async function driveGreetContract(port: string): Promise<void> {
   expect(correlated.headers.get('x-correlation-id')).toBe('corr-e2e');
   const minted = await fetch(`http://127.0.0.1:${port}/greet?name=E2E`);
   expect(minted.headers.get('x-correlation-id')).toBeTruthy();
+}
+
+/**
+ * A service told nothing about telemetry exports it where the docs say:
+ * plain HTTP on `localhost:4318`, the port a local collector holds.
+ */
+export async function expectDefaultTelemetry(binary: string, cwd: string): Promise<void> {
+  const received = new Set<string | undefined>();
+  const collector = createServer((request, response) => {
+    received.add(request.url);
+    request.resume();
+    response.end();
+  });
+  await new Promise<void>((resolve, reject) => {
+    collector.once('error', reject);
+    collector.listen(4318, () => resolve());
+  });
+  try {
+    await withHttpUnit(
+      binary,
+      cwd,
+      async (port) => {
+        await fetch(`http://127.0.0.1:${port}/greet?name=E2E`);
+        await vi.waitFor(
+          () => expect([...received].sort()).toEqual(['/v1/metrics', '/v1/traces']),
+          { timeout: 15_000, interval: 100 },
+        );
+      },
+      {
+        OTEL_SDK_DISABLED: 'false',
+        OTEL_BSP_SCHEDULE_DELAY: '100',
+        OTEL_METRIC_EXPORT_INTERVAL: '100',
+      },
+    );
+  } finally {
+    collector.closeAllConnections();
+    await new Promise((resolve) => collector.close(resolve));
+  }
 }
 
 /**

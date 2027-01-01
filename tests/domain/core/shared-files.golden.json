@@ -1,170 +1,170 @@
 {
   "keel new --stack go-cli --module-layout basic": {
     "README.md": "c5383b777d62f9f04ee46f45d8f57255b7dff439d27a89fd4ad66858ea4796b3",
-    ".devcontainer/devcontainer.json": "a882b88051f17b71fb745f7ac7a4fcb9b34efd228859ea6fccf8168e7e741071"
+    ".devcontainer/devcontainer.json": "059607f8f687a17d3eda5a386fe6f0b8e7b2974401ef7ee41e11ec7b214b58c8"
   },
   "keel new --stack go-cli --module-layout basic && keel add dev-env": {
     "README.md": "f4a914b28633cb9edc5a9db61987f695bc42bbe867e0d5f9b1665252a3940466",
-    ".devcontainer/devcontainer.json": "4de23eaffe96c1bde7ee4f6f39ee6b7bec8a7b6d04bde334993b4e0cbf4fbd48"
+    ".devcontainer/devcontainer.json": "f794adcbd022c5f2d131958b1d900502af87728001fcecee5f06015ac8942bcc"
   },
   "keel new --stack go-cli --module-layout basic --with ci,dev-env,toolchain": {
     "README.md": "d2fcb46f754ab466d7066a8dabfdf5a12463e3f403afeadd35d26dd659310d31",
-    ".devcontainer/devcontainer.json": "4de23eaffe96c1bde7ee4f6f39ee6b7bec8a7b6d04bde334993b4e0cbf4fbd48"
+    ".devcontainer/devcontainer.json": "f794adcbd022c5f2d131958b1d900502af87728001fcecee5f06015ac8942bcc"
   },
   "keel new --stack go-cli --module-layout basic --with ci,dev-env,toolchain (README.md seeded)": {
     "README.md": "cce1ff429e04581a979684a61d3fbc7f82400fba1d793ccb01de9e9e515f2430",
-    ".devcontainer/devcontainer.json": "4de23eaffe96c1bde7ee4f6f39ee6b7bec8a7b6d04bde334993b4e0cbf4fbd48"
+    ".devcontainer/devcontainer.json": "f794adcbd022c5f2d131958b1d900502af87728001fcecee5f06015ac8942bcc"
   },
   "keel new --stack go-cli --module-layout basic --with dev-env": {
     "README.md": "f4a914b28633cb9edc5a9db61987f695bc42bbe867e0d5f9b1665252a3940466",
-    ".devcontainer/devcontainer.json": "4de23eaffe96c1bde7ee4f6f39ee6b7bec8a7b6d04bde334993b4e0cbf4fbd48"
+    ".devcontainer/devcontainer.json": "f794adcbd022c5f2d131958b1d900502af87728001fcecee5f06015ac8942bcc"
   },
   "keel new --stack go-cli --module-layout modulith": {
     "README.md": "3637e111e42ebb3876d0bd9b6b68b460124f0b8df315d5db78799e598ac5562f",
-    ".devcontainer/devcontainer.json": "a882b88051f17b71fb745f7ac7a4fcb9b34efd228859ea6fccf8168e7e741071"
+    ".devcontainer/devcontainer.json": "059607f8f687a17d3eda5a386fe6f0b8e7b2974401ef7ee41e11ec7b214b58c8"
   },
   "keel new --stack go-cli --module-layout modulith && keel add module orders --consumes greeting && keel add module shipping --consumes orders": {
     "README.md": "3637e111e42ebb3876d0bd9b6b68b460124f0b8df315d5db78799e598ac5562f",
-    ".devcontainer/devcontainer.json": "a882b88051f17b71fb745f7ac7a4fcb9b34efd228859ea6fccf8168e7e741071"
+    ".devcontainer/devcontainer.json": "059607f8f687a17d3eda5a386fe6f0b8e7b2974401ef7ee41e11ec7b214b58c8"
   },
   "keel new --stack go-cli --module-layout modulith --with ci,dev-env,toolchain": {
     "README.md": "55f74989d084cfbf77ad829636cfbdf2c273febcc22892fb658d0781da94faa9",
-    ".devcontainer/devcontainer.json": "4de23eaffe96c1bde7ee4f6f39ee6b7bec8a7b6d04bde334993b4e0cbf4fbd48"
+    ".devcontainer/devcontainer.json": "f794adcbd022c5f2d131958b1d900502af87728001fcecee5f06015ac8942bcc"
   },
   "keel new --stack go-cli --module-layout modulith --with dev-env": {
     "README.md": "53eec55affc471114bdda144638fd01fbbce3be6f3e49ee546897fa683f500a1",
-    ".devcontainer/devcontainer.json": "4de23eaffe96c1bde7ee4f6f39ee6b7bec8a7b6d04bde334993b4e0cbf4fbd48"
+    ".devcontainer/devcontainer.json": "f794adcbd022c5f2d131958b1d900502af87728001fcecee5f06015ac8942bcc"
   },
   "keel new --stack go-cli --module-layout modulith --with-peer-context": {
     "README.md": "3637e111e42ebb3876d0bd9b6b68b460124f0b8df315d5db78799e598ac5562f",
-    ".devcontainer/devcontainer.json": "a882b88051f17b71fb745f7ac7a4fcb9b34efd228859ea6fccf8168e7e741071"
+    ".devcontainer/devcontainer.json": "059607f8f687a17d3eda5a386fe6f0b8e7b2974401ef7ee41e11ec7b214b58c8"
   },
   "keel new --stack go-cli --module-layout modulith --with-peer-context && keel add module orders --consumes greeting && keel add module shipping --consumes orders": {
     "README.md": "3637e111e42ebb3876d0bd9b6b68b460124f0b8df315d5db78799e598ac5562f",
-    ".devcontainer/devcontainer.json": "a882b88051f17b71fb745f7ac7a4fcb9b34efd228859ea6fccf8168e7e741071"
+    ".devcontainer/devcontainer.json": "059607f8f687a17d3eda5a386fe6f0b8e7b2974401ef7ee41e11ec7b214b58c8"
   },
   "keel new --stack go-cli --module-layout modulith --with-peer-context --with ci,dev-env,toolchain": {
     "README.md": "55f74989d084cfbf77ad829636cfbdf2c273febcc22892fb658d0781da94faa9",
-    ".devcontainer/devcontainer.json": "4de23eaffe96c1bde7ee4f6f39ee6b7bec8a7b6d04bde334993b4e0cbf4fbd48"
+    ".devcontainer/devcontainer.json": "f794adcbd022c5f2d131958b1d900502af87728001fcecee5f06015ac8942bcc"
   },
   "keel new --stack go-cli --module-layout modulith --with-peer-context --with dev-env": {
     "README.md": "53eec55affc471114bdda144638fd01fbbce3be6f3e49ee546897fa683f500a1",
-    ".devcontainer/devcontainer.json": "4de23eaffe96c1bde7ee4f6f39ee6b7bec8a7b6d04bde334993b4e0cbf4fbd48"
+    ".devcontainer/devcontainer.json": "f794adcbd022c5f2d131958b1d900502af87728001fcecee5f06015ac8942bcc"
   },
   "keel new --stack go-cli-http --module-layout basic": {
     "README.md": "6a81d17e6e0ccf46e8e2da4b659c23704359cadec5afdf972f4bb9e0193db382",
-    ".devcontainer/devcontainer.json": "c475cb6f2b97f8a756c0a719dc62c06ea5b5566c86c6fa74478be0bf7d1becda"
+    ".devcontainer/devcontainer.json": "d6a9a56f41e8bb77d4894844154aa09b7073bdd9e81d5ee6f88c15035cbe38b7"
   },
   "keel new --stack go-cli-http --module-layout basic --with ci,containerization,persistence,distribution,iac,toolchain": {
     "README.md": "a507d42e7a5b67f5d06be9a52d27fe39840f5df4964f6a42744e00e03f1a0c6e",
-    ".devcontainer/devcontainer.json": "c475cb6f2b97f8a756c0a719dc62c06ea5b5566c86c6fa74478be0bf7d1becda"
+    ".devcontainer/devcontainer.json": "d6a9a56f41e8bb77d4894844154aa09b7073bdd9e81d5ee6f88c15035cbe38b7"
   },
   "keel new --stack go-cli-http --module-layout basic --with ci,containerization,persistence,distribution,iac,toolchain (README.md seeded)": {
     "README.md": "4e2c844bd5948f128b91b141b3a9e6b0970c36d065cf75cde7d9cecf58006a3f",
-    ".devcontainer/devcontainer.json": "c475cb6f2b97f8a756c0a719dc62c06ea5b5566c86c6fa74478be0bf7d1becda"
+    ".devcontainer/devcontainer.json": "d6a9a56f41e8bb77d4894844154aa09b7073bdd9e81d5ee6f88c15035cbe38b7"
   },
   "keel new --stack go-cli-http --module-layout basic --with ci,containerization,persistence,distribution,iac,toolchain --set persistence/database-compose:migrations=liquibase": {
     "README.md": "44f9448b4a0ce2b0867c2394ba915ebbcf0e7129e581544f961198c8abc4c4d8",
-    ".devcontainer/devcontainer.json": "c475cb6f2b97f8a756c0a719dc62c06ea5b5566c86c6fa74478be0bf7d1becda"
+    ".devcontainer/devcontainer.json": "d6a9a56f41e8bb77d4894844154aa09b7073bdd9e81d5ee6f88c15035cbe38b7"
   },
   "keel new --stack go-cli-http --module-layout modulith": {
     "README.md": "88b8265a0278cc623104a25ee9c6f4cd291d952e1d5b37e45a09e9996f6c1b84",
-    ".devcontainer/devcontainer.json": "c475cb6f2b97f8a756c0a719dc62c06ea5b5566c86c6fa74478be0bf7d1becda"
+    ".devcontainer/devcontainer.json": "d6a9a56f41e8bb77d4894844154aa09b7073bdd9e81d5ee6f88c15035cbe38b7"
   },
   "keel new --stack go-cli-http --module-layout modulith && keel add module orders --consumes greeting && keel add module shipping --consumes orders": {
     "README.md": "88b8265a0278cc623104a25ee9c6f4cd291d952e1d5b37e45a09e9996f6c1b84",
-    ".devcontainer/devcontainer.json": "c475cb6f2b97f8a756c0a719dc62c06ea5b5566c86c6fa74478be0bf7d1becda"
+    ".devcontainer/devcontainer.json": "d6a9a56f41e8bb77d4894844154aa09b7073bdd9e81d5ee6f88c15035cbe38b7"
   },
   "keel new --stack go-cli-http --module-layout modulith --with ci,containerization,persistence,distribution,iac,toolchain": {
     "README.md": "3b2db2bcf644a5927f0a8ac2a5b0753d364673cc10fd90c622ba8150b2532187",
-    ".devcontainer/devcontainer.json": "c475cb6f2b97f8a756c0a719dc62c06ea5b5566c86c6fa74478be0bf7d1becda"
+    ".devcontainer/devcontainer.json": "d6a9a56f41e8bb77d4894844154aa09b7073bdd9e81d5ee6f88c15035cbe38b7"
   },
   "keel new --stack go-cli-http --module-layout modulith --with-peer-context": {
     "README.md": "88b8265a0278cc623104a25ee9c6f4cd291d952e1d5b37e45a09e9996f6c1b84",
-    ".devcontainer/devcontainer.json": "c475cb6f2b97f8a756c0a719dc62c06ea5b5566c86c6fa74478be0bf7d1becda"
+    ".devcontainer/devcontainer.json": "d6a9a56f41e8bb77d4894844154aa09b7073bdd9e81d5ee6f88c15035cbe38b7"
   },
   "keel new --stack go-cli-http --module-layout modulith --with-peer-context && keel add module orders --consumes greeting && keel add module shipping --consumes orders": {
     "README.md": "88b8265a0278cc623104a25ee9c6f4cd291d952e1d5b37e45a09e9996f6c1b84",
-    ".devcontainer/devcontainer.json": "c475cb6f2b97f8a756c0a719dc62c06ea5b5566c86c6fa74478be0bf7d1becda"
+    ".devcontainer/devcontainer.json": "d6a9a56f41e8bb77d4894844154aa09b7073bdd9e81d5ee6f88c15035cbe38b7"
   },
   "keel new --stack go-cli-http --module-layout modulith --with-peer-context --with ci,containerization,persistence,distribution,iac,toolchain": {
     "README.md": "3b2db2bcf644a5927f0a8ac2a5b0753d364673cc10fd90c622ba8150b2532187",
-    ".devcontainer/devcontainer.json": "c475cb6f2b97f8a756c0a719dc62c06ea5b5566c86c6fa74478be0bf7d1becda"
+    ".devcontainer/devcontainer.json": "d6a9a56f41e8bb77d4894844154aa09b7073bdd9e81d5ee6f88c15035cbe38b7"
   },
   "keel new --stack go-http --module-layout basic": {
     "README.md": "9a6af6b07af36724dcef9f0973fdffcd6e1376956a34de68d3a9ba5dee39ec77",
-    ".devcontainer/devcontainer.json": "c475cb6f2b97f8a756c0a719dc62c06ea5b5566c86c6fa74478be0bf7d1becda"
+    ".devcontainer/devcontainer.json": "d6a9a56f41e8bb77d4894844154aa09b7073bdd9e81d5ee6f88c15035cbe38b7"
   },
   "keel new --stack go-http --module-layout basic --with ci,containerization,persistence,distribution,iac,toolchain": {
     "README.md": "351aed12fd8c16758253c5b0ad75b91b67b3444eeee4d5e7c863435efb4bdc68",
-    ".devcontainer/devcontainer.json": "c475cb6f2b97f8a756c0a719dc62c06ea5b5566c86c6fa74478be0bf7d1becda"
+    ".devcontainer/devcontainer.json": "d6a9a56f41e8bb77d4894844154aa09b7073bdd9e81d5ee6f88c15035cbe38b7"
   },
   "keel new --stack go-http --module-layout basic --with ci,containerization,persistence,distribution,iac,toolchain (README.md seeded)": {
     "README.md": "b3475d916e9c89a8f8c269de162eaedcd10eced9545bbf61f4977dc829f9c5cf",
-    ".devcontainer/devcontainer.json": "c475cb6f2b97f8a756c0a719dc62c06ea5b5566c86c6fa74478be0bf7d1becda"
+    ".devcontainer/devcontainer.json": "d6a9a56f41e8bb77d4894844154aa09b7073bdd9e81d5ee6f88c15035cbe38b7"
   },
   "keel new --stack go-http --module-layout basic --with ci,containerization,persistence,distribution,iac,toolchain --set persistence/database-compose:migrations=liquibase": {
     "README.md": "d812900da3bea7f61364918c700a30fa0450f063a8cadaa93796550e14c9da66",
-    ".devcontainer/devcontainer.json": "c475cb6f2b97f8a756c0a719dc62c06ea5b5566c86c6fa74478be0bf7d1becda"
+    ".devcontainer/devcontainer.json": "d6a9a56f41e8bb77d4894844154aa09b7073bdd9e81d5ee6f88c15035cbe38b7"
   },
   "keel new --stack go-http --module-layout modulith": {
     "README.md": "9ec17e0343cec181364ca8b069004dc0e790107aefa319b78ecc5df20cd7796e",
-    ".devcontainer/devcontainer.json": "c475cb6f2b97f8a756c0a719dc62c06ea5b5566c86c6fa74478be0bf7d1becda"
+    ".devcontainer/devcontainer.json": "d6a9a56f41e8bb77d4894844154aa09b7073bdd9e81d5ee6f88c15035cbe38b7"
   },
   "keel new --stack go-http --module-layout modulith && keel add module orders --consumes greeting && keel add module shipping --consumes orders": {
     "README.md": "9ec17e0343cec181364ca8b069004dc0e790107aefa319b78ecc5df20cd7796e",
-    ".devcontainer/devcontainer.json": "c475cb6f2b97f8a756c0a719dc62c06ea5b5566c86c6fa74478be0bf7d1becda"
+    ".devcontainer/devcontainer.json": "d6a9a56f41e8bb77d4894844154aa09b7073bdd9e81d5ee6f88c15035cbe38b7"
   },
   "keel new --stack go-http --module-layout modulith --with ci,containerization,persistence,distribution,iac,toolchain": {
     "README.md": "628f02827ad848cdf4d60db2d1a1cfd9d85bfd1763d97cc35c07dd73916b81ee",
-    ".devcontainer/devcontainer.json": "c475cb6f2b97f8a756c0a719dc62c06ea5b5566c86c6fa74478be0bf7d1becda"
+    ".devcontainer/devcontainer.json": "d6a9a56f41e8bb77d4894844154aa09b7073bdd9e81d5ee6f88c15035cbe38b7"
   },
   "keel new --stack go-http --module-layout modulith --with-peer-context": {
     "README.md": "9ec17e0343cec181364ca8b069004dc0e790107aefa319b78ecc5df20cd7796e",
-    ".devcontainer/devcontainer.json": "c475cb6f2b97f8a756c0a719dc62c06ea5b5566c86c6fa74478be0bf7d1becda"
+    ".devcontainer/devcontainer.json": "d6a9a56f41e8bb77d4894844154aa09b7073bdd9e81d5ee6f88c15035cbe38b7"
   },
   "keel new --stack go-http --module-layout modulith --with-peer-context && keel add module orders --consumes greeting && keel add module shipping --consumes orders": {
     "README.md": "9ec17e0343cec181364ca8b069004dc0e790107aefa319b78ecc5df20cd7796e",
-    ".devcontainer/devcontainer.json": "c475cb6f2b97f8a756c0a719dc62c06ea5b5566c86c6fa74478be0bf7d1becda"
+    ".devcontainer/devcontainer.json": "d6a9a56f41e8bb77d4894844154aa09b7073bdd9e81d5ee6f88c15035cbe38b7"
   },
   "keel new --stack go-http --module-layout modulith --with-peer-context --with ci,containerization,persistence,distribution,iac,toolchain": {
     "README.md": "628f02827ad848cdf4d60db2d1a1cfd9d85bfd1763d97cc35c07dd73916b81ee",
-    ".devcontainer/devcontainer.json": "c475cb6f2b97f8a756c0a719dc62c06ea5b5566c86c6fa74478be0bf7d1becda"
+    ".devcontainer/devcontainer.json": "d6a9a56f41e8bb77d4894844154aa09b7073bdd9e81d5ee6f88c15035cbe38b7"
   },
   "keel new --stack quarkus-cli --build-system gradle --module-layout basic": {
     "README.md": "a6b2a6a8cfc9dc195b22b3ad1da6965ccd0f8a35596dc255c5b35f95dbeb853d",
     "settings.gradle.kts": "2723b2ef8b6c3b55951c90ed000876c4e1f448351b965ab160d14ff9ab7f4eab",
-    ".devcontainer/devcontainer.json": "d1a499c225fe23bf92513f8f7169e65eef56ba9dfad0b63f51548cfd73050c07",
+    ".devcontainer/devcontainer.json": "fd7a2f0574fc52243e712080a506ac18eae9504a3fd78e2d8fa3e86e87379635",
     "application/cli/build.gradle.kts": "1d84d7cb58fff7c6b5af2e071925443bd1388bd909678af3b2c73bcb67c7b83f"
   },
   "keel new --stack quarkus-cli --build-system gradle --module-layout basic && keel add dev-env": {
     "README.md": "7ad703a9455d21f1aa163e72522e690bb965ea1664cec7faf1521595df7db7f3",
     "settings.gradle.kts": "2723b2ef8b6c3b55951c90ed000876c4e1f448351b965ab160d14ff9ab7f4eab",
-    ".devcontainer/devcontainer.json": "dfe7558d3b3f083c4f575cecbb6fd186b28efe4d4edeeb7beb37ccbd94774ae4",
+    ".devcontainer/devcontainer.json": "47ab6d5721bc6ad7c16e4b35892c799c0523bb1907519c1914380510f26595c1",
     "application/cli/build.gradle.kts": "1d84d7cb58fff7c6b5af2e071925443bd1388bd909678af3b2c73bcb67c7b83f"
   },
   "keel new --stack quarkus-cli --build-system gradle --module-layout basic --with ci,dev-env,distribution,toolchain": {
     "README.md": "fdfdec1cb885ab7e28bf6bce09336c94f6a358e98142847cb1d60c641b824b06",
     "settings.gradle.kts": "2723b2ef8b6c3b55951c90ed000876c4e1f448351b965ab160d14ff9ab7f4eab",
-    ".devcontainer/devcontainer.json": "dfe7558d3b3f083c4f575cecbb6fd186b28efe4d4edeeb7beb37ccbd94774ae4",
+    ".devcontainer/devcontainer.json": "47ab6d5721bc6ad7c16e4b35892c799c0523bb1907519c1914380510f26595c1",
     "application/cli/build.gradle.kts": "1d84d7cb58fff7c6b5af2e071925443bd1388bd909678af3b2c73bcb67c7b83f"
   },
   "keel new --stack quarkus-cli --build-system gradle --module-layout basic --with ci,dev-env,distribution,toolchain (README.md seeded)": {
     "README.md": "e9d59373377a675c43ee5fbefdc1deb5f0e1ffd5d4cb59b003cd193452010406",
     "settings.gradle.kts": "2723b2ef8b6c3b55951c90ed000876c4e1f448351b965ab160d14ff9ab7f4eab",
-    ".devcontainer/devcontainer.json": "dfe7558d3b3f083c4f575cecbb6fd186b28efe4d4edeeb7beb37ccbd94774ae4",
+    ".devcontainer/devcontainer.json": "47ab6d5721bc6ad7c16e4b35892c799c0523bb1907519c1914380510f26595c1",
     "application/cli/build.gradle.kts": "1d84d7cb58fff7c6b5af2e071925443bd1388bd909678af3b2c73bcb67c7b83f"
   },
   "keel new --stack quarkus-cli --build-system gradle --module-layout basic --with dev-env": {
     "README.md": "7ad703a9455d21f1aa163e72522e690bb965ea1664cec7faf1521595df7db7f3",
     "settings.gradle.kts": "2723b2ef8b6c3b55951c90ed000876c4e1f448351b965ab160d14ff9ab7f4eab",
-    ".devcontainer/devcontainer.json": "dfe7558d3b3f083c4f575cecbb6fd186b28efe4d4edeeb7beb37ccbd94774ae4",
+    ".devcontainer/devcontainer.json": "47ab6d5721bc6ad7c16e4b35892c799c0523bb1907519c1914380510f26595c1",
     "application/cli/build.gradle.kts": "1d84d7cb58fff7c6b5af2e071925443bd1388bd909678af3b2c73bcb67c7b83f"
   },
   "keel new --stack quarkus-cli --build-system gradle --module-layout modulith": {
     "README.md": "8b002cfc04ee18e0560dfbaa8cb645fd6f634963d4de1313156f76031bb15f51",
     "settings.gradle.kts": "f30f0d20384b53bef24ef04e875ce0592cf89d27edddd32851b1b2f4b0261512",
-    ".devcontainer/devcontainer.json": "d1a499c225fe23bf92513f8f7169e65eef56ba9dfad0b63f51548cfd73050c07",
+    ".devcontainer/devcontainer.json": "fd7a2f0574fc52243e712080a506ac18eae9504a3fd78e2d8fa3e86e87379635",
     "application/cli/build.gradle.kts": "8bfdcc953e69daaac46450eedf8f2af7d416beb06dae8b48851afd9200e64de2",
     "application/cli/src/main/java/com/example/application/cli/MediatorProducer.java": "0abb1900d67a87ea88585bb1aa301e3de48a76266c4f26b0cedf0e1366e3e22b",
     "application/cli/src/main/java/com/example/application/cli/Main.java": "efb08c2d16e0823859657d574c015659045ef17d92b40af0d63c2d095e58076e"
@@ -172,7 +172,7 @@
   "keel new --stack quarkus-cli --build-system gradle --module-layout modulith && keel add module orders --consumes greeting && keel add module shipping --consumes orders": {
     "README.md": "8b002cfc04ee18e0560dfbaa8cb645fd6f634963d4de1313156f76031bb15f51",
     "settings.gradle.kts": "6ef28452c9ac389d2b89dd1afbecee63ecf821a89ab409906d0be92a77de9543",
-    ".devcontainer/devcontainer.json": "d1a499c225fe23bf92513f8f7169e65eef56ba9dfad0b63f51548cfd73050c07",
+    ".devcontainer/devcontainer.json": "fd7a2f0574fc52243e712080a506ac18eae9504a3fd78e2d8fa3e86e87379635",
     "application/cli/build.gradle.kts": "f3d25caaf7ac12c5f606c63dcf6c21bc9a72a13c4178552564b3e08685f54ec7",
     "application/cli/src/main/java/com/example/application/cli/MediatorProducer.java": "1bf49c685aa295d97604c7b66b84043d2b00ea0bc65d820ab19cda505e6f2d6b",
     "application/cli/src/main/java/com/example/application/cli/Main.java": "efb08c2d16e0823859657d574c015659045ef17d92b40af0d63c2d095e58076e"
@@ -180,7 +180,7 @@
   "keel new --stack quarkus-cli --build-system gradle --module-layout modulith --with ci,dev-env,distribution,toolchain": {
     "README.md": "dc5e5088bbd5dba209e3c4b3d45e9f0a852606dfcc6539877f4527232f364542",
     "settings.gradle.kts": "f30f0d20384b53bef24ef04e875ce0592cf89d27edddd32851b1b2f4b0261512",
-    ".devcontainer/devcontainer.json": "dfe7558d3b3f083c4f575cecbb6fd186b28efe4d4edeeb7beb37ccbd94774ae4",
+    ".devcontainer/devcontainer.json": "47ab6d5721bc6ad7c16e4b35892c799c0523bb1907519c1914380510f26595c1",
     "application/cli/build.gradle.kts": "8bfdcc953e69daaac46450eedf8f2af7d416beb06dae8b48851afd9200e64de2",
     "application/cli/src/main/java/com/example/application/cli/MediatorProducer.java": "0abb1900d67a87ea88585bb1aa301e3de48a76266c4f26b0cedf0e1366e3e22b",
     "application/cli/src/main/java/com/example/application/cli/Main.java": "efb08c2d16e0823859657d574c015659045ef17d92b40af0d63c2d095e58076e"
@@ -188,7 +188,7 @@
   "keel new --stack quarkus-cli --build-system gradle --module-layout modulith --with dev-env": {
     "README.md": "4eefc7fb3cb7ac310c6381518192c62641711b3755539720fa5b0054e8326720",
     "settings.gradle.kts": "f30f0d20384b53bef24ef04e875ce0592cf89d27edddd32851b1b2f4b0261512",
-    ".devcontainer/devcontainer.json": "dfe7558d3b3f083c4f575cecbb6fd186b28efe4d4edeeb7beb37ccbd94774ae4",
+    ".devcontainer/devcontainer.json": "47ab6d5721bc6ad7c16e4b35892c799c0523bb1907519c1914380510f26595c1",
     "application/cli/build.gradle.kts": "8bfdcc953e69daaac46450eedf8f2af7d416beb06dae8b48851afd9200e64de2",
     "application/cli/src/main/java/com/example/application/cli/MediatorProducer.java": "0abb1900d67a87ea88585bb1aa301e3de48a76266c4f26b0cedf0e1366e3e22b",
     "application/cli/src/main/java/com/example/application/cli/Main.java": "efb08c2d16e0823859657d574c015659045ef17d92b40af0d63c2d095e58076e"
@@ -196,7 +196,7 @@
   "keel new --stack quarkus-cli --build-system gradle --module-layout modulith --with-peer-context": {
     "README.md": "8b002cfc04ee18e0560dfbaa8cb645fd6f634963d4de1313156f76031bb15f51",
     "settings.gradle.kts": "0d8ef9c5d13fe67a420bf28f464d4db978a33b6f6cc95c5ba65461e5e92a2e49",
-    ".devcontainer/devcontainer.json": "d1a499c225fe23bf92513f8f7169e65eef56ba9dfad0b63f51548cfd73050c07",
+    ".devcontainer/devcontainer.json": "fd7a2f0574fc52243e712080a506ac18eae9504a3fd78e2d8fa3e86e87379635",
     "application/cli/build.gradle.kts": "662005ed89b5fc235f40a50951eba3c26c319784b850303af2a2abb0688d5867",
     "application/cli/src/main/java/com/example/application/cli/MediatorProducer.java": "8ec0e1349a92371f9a0f9187afc4692f505eb8ad629e87f300ecb6d9024fba2b",
     "application/cli/src/main/java/com/example/application/cli/Main.java": "efb08c2d16e0823859657d574c015659045ef17d92b40af0d63c2d095e58076e"
@@ -204,7 +204,7 @@
   "keel new --stack quarkus-cli --build-system gradle --module-layout modulith --with-peer-context && keel add module orders --consumes greeting && keel add module shipping --consumes orders": {
     "README.md": "8b002cfc04ee18e0560dfbaa8cb645fd6f634963d4de1313156f76031bb15f51",
     "settings.gradle.kts": "c959cc3991f53d59beca3412f14e764d75ce33c573d504059afe6608ce62748b",
-    ".devcontainer/devcontainer.json": "d1a499c225fe23bf92513f8f7169e65eef56ba9dfad0b63f51548cfd73050c07",
+    ".devcontainer/devcontainer.json": "fd7a2f0574fc52243e712080a506ac18eae9504a3fd78e2d8fa3e86e87379635",
     "application/cli/build.gradle.kts": "4a95be395f4b9d71d6f33e9bd1f8c6680e3e189d89da675e3fcc909bb1883ee6",
     "application/cli/src/main/java/com/example/application/cli/MediatorProducer.java": "8ec0e1349a92371f9a0f9187afc4692f505eb8ad629e87f300ecb6d9024fba2b",
     "application/cli/src/main/java/com/example/application/cli/Main.java": "efb08c2d16e0823859657d574c015659045ef17d92b40af0d63c2d095e58076e"
@@ -212,7 +212,7 @@
   "keel new --stack quarkus-cli --build-system gradle --module-layout modulith --with-peer-context --with ci,dev-env,distribution,toolchain": {
     "README.md": "dc5e5088bbd5dba209e3c4b3d45e9f0a852606dfcc6539877f4527232f364542",
     "settings.gradle.kts": "0d8ef9c5d13fe67a420bf28f464d4db978a33b6f6cc95c5ba65461e5e92a2e49",
-    ".devcontainer/devcontainer.json": "dfe7558d3b3f083c4f575cecbb6fd186b28efe4d4edeeb7beb37ccbd94774ae4",
+    ".devcontainer/devcontainer.json": "47ab6d5721bc6ad7c16e4b35892c799c0523bb1907519c1914380510f26595c1",
     "application/cli/build.gradle.kts": "662005ed89b5fc235f40a50951eba3c26c319784b850303af2a2abb0688d5867",
     "application/cli/src/main/java/com/example/application/cli/MediatorProducer.java": "8ec0e1349a92371f9a0f9187afc4692f505eb8ad629e87f300ecb6d9024fba2b",
     "application/cli/src/main/java/com/example/application/cli/Main.java": "efb08c2d16e0823859657d574c015659045ef17d92b40af0d63c2d095e58076e"
@@ -220,7 +220,7 @@
   "keel new --stack quarkus-cli --build-system gradle --module-layout modulith --with-peer-context --with dev-env": {
     "README.md": "4eefc7fb3cb7ac310c6381518192c62641711b3755539720fa5b0054e8326720",
     "settings.gradle.kts": "0d8ef9c5d13fe67a420bf28f464d4db978a33b6f6cc95c5ba65461e5e92a2e49",
-    ".devcontainer/devcontainer.json": "dfe7558d3b3f083c4f575cecbb6fd186b28efe4d4edeeb7beb37ccbd94774ae4",
+    ".devcontainer/devcontainer.json": "47ab6d5721bc6ad7c16e4b35892c799c0523bb1907519c1914380510f26595c1",
     "application/cli/build.gradle.kts": "662005ed89b5fc235f40a50951eba3c26c319784b850303af2a2abb0688d5867",
     "application/cli/src/main/java/com/example/application/cli/MediatorProducer.java": "8ec0e1349a92371f9a0f9187afc4692f505eb8ad629e87f300ecb6d9024fba2b",
     "application/cli/src/main/java/com/example/application/cli/Main.java": "efb08c2d16e0823859657d574c015659045ef17d92b40af0d63c2d095e58076e"
@@ -228,25 +228,25 @@
   "keel new --stack quarkus-cli --build-system maven --module-layout basic": {
     "README.md": "2f62492a200ab039e3b49ed1374e31cbbaf5fc4b0d31ee2a540cc4372e8ce41b",
     "pom.xml": "b4c4b378b2a1c22aa1e6e6683981c5aedb9ea42a1d9eaa0fe32af44066886097",
-    ".devcontainer/devcontainer.json": "b4376983a19e2e48bbb6a6ce8fd17e9f4a6923a3f36552ad454a05a954b83914",
+    ".devcontainer/devcontainer.json": "5266228a0fa979f1710eeaea7264dd2879b7f8d9dbc2e2e700511993c12e68e5",
     "application/cli/pom.xml": "55eb8cfb26d4646edde0a987b3f33106d85453c997a343e09a4cd0310b7a8c0b"
   },
   "keel new --stack quarkus-cli --build-system maven --module-layout basic --with ci,dev-env,toolchain": {
     "README.md": "687a235e9440fde5169fa0b05faabc69192ff141532080811e12bcb36c80ea2f",
     "pom.xml": "b4c4b378b2a1c22aa1e6e6683981c5aedb9ea42a1d9eaa0fe32af44066886097",
-    ".devcontainer/devcontainer.json": "a2b4dac74f0e23331d80d5cf5545974aa574e5c2baf66302152567b4e6f8458f",
+    ".devcontainer/devcontainer.json": "a0a86571708bf5c67043ba7f0b430adeb50f1bf844fc27b64841cef39dd593db",
     "application/cli/pom.xml": "55eb8cfb26d4646edde0a987b3f33106d85453c997a343e09a4cd0310b7a8c0b"
   },
   "keel new --stack quarkus-cli --build-system maven --module-layout basic --with dev-env": {
     "README.md": "04d6ab8fb266a8fdff32d7218c7a6dd09d5c5878243cfc9ce2ea5511b64909fa",
     "pom.xml": "b4c4b378b2a1c22aa1e6e6683981c5aedb9ea42a1d9eaa0fe32af44066886097",
-    ".devcontainer/devcontainer.json": "a2b4dac74f0e23331d80d5cf5545974aa574e5c2baf66302152567b4e6f8458f",
+    ".devcontainer/devcontainer.json": "a0a86571708bf5c67043ba7f0b430adeb50f1bf844fc27b64841cef39dd593db",
     "application/cli/pom.xml": "55eb8cfb26d4646edde0a987b3f33106d85453c997a343e09a4cd0310b7a8c0b"
   },
   "keel new --stack quarkus-cli --build-system maven --module-layout modulith": {
     "README.md": "92d84ba24e8b3487de0ef4a0874f6c080957633e04f2f836d03c913489aabada",
     "pom.xml": "3576a6386d18bf070080e0b36aba9071149778cc02c7dca54454408a5d926113",
-    ".devcontainer/devcontainer.json": "b4376983a19e2e48bbb6a6ce8fd17e9f4a6923a3f36552ad454a05a954b83914",
+    ".devcontainer/devcontainer.json": "5266228a0fa979f1710eeaea7264dd2879b7f8d9dbc2e2e700511993c12e68e5",
     "application/cli/pom.xml": "3b3dd647d98a6e3904fd26e40fdd0c81db99bec16c89124dd5ce19e10b27f5e6",
     "application/cli/src/main/java/com/example/application/cli/MediatorProducer.java": "0abb1900d67a87ea88585bb1aa301e3de48a76266c4f26b0cedf0e1366e3e22b",
     "application/cli/src/main/java/com/example/application/cli/Main.java": "efb08c2d16e0823859657d574c015659045ef17d92b40af0d63c2d095e58076e"
@@ -254,7 +254,7 @@
   "keel new --stack quarkus-cli --build-system maven --module-layout modulith && keel add module orders --consumes greeting && keel add module shipping --consumes orders": {
     "README.md": "92d84ba24e8b3487de0ef4a0874f6c080957633e04f2f836d03c913489aabada",
     "pom.xml": "f356c8d2962cff366fb71646279ce762bcdaf3d385241285fec87166d3cf72b7",
-    ".devcontainer/devcontainer.json": "b4376983a19e2e48bbb6a6ce8fd17e9f4a6923a3f36552ad454a05a954b83914",
+    ".devcontainer/devcontainer.json": "5266228a0fa979f1710eeaea7264dd2879b7f8d9dbc2e2e700511993c12e68e5",
     "application/cli/pom.xml": "6c7de8c1c653df69187184e507e80a9f55055f9c8f2a3b85e6e6535a7937c478",
     "application/cli/src/main/java/com/example/application/cli/MediatorProducer.java": "1bf49c685aa295d97604c7b66b84043d2b00ea0bc65d820ab19cda505e6f2d6b",
     "application/cli/src/main/java/com/example/application/cli/Main.java": "efb08c2d16e0823859657d574c015659045ef17d92b40af0d63c2d095e58076e"
@@ -262,7 +262,7 @@
   "keel new --stack quarkus-cli --build-system maven --module-layout modulith --with ci,dev-env,toolchain": {
     "README.md": "8b71b1e717ddeab9bf18ca5b0f9aa2f6d000570af2e27c0ac517a0bb4667efe4",
     "pom.xml": "3576a6386d18bf070080e0b36aba9071149778cc02c7dca54454408a5d926113",
-    ".devcontainer/devcontainer.json": "a2b4dac74f0e23331d80d5cf5545974aa574e5c2baf66302152567b4e6f8458f",
+    ".devcontainer/devcontainer.json": "a0a86571708bf5c67043ba7f0b430adeb50f1bf844fc27b64841cef39dd593db",
     "application/cli/pom.xml": "3b3dd647d98a6e3904fd26e40fdd0c81db99bec16c89124dd5ce19e10b27f5e6",
     "application/cli/src/main/java/com/example/application/cli/MediatorProducer.java": "0abb1900d67a87ea88585bb1aa301e3de48a76266c4f26b0cedf0e1366e3e22b",
     "application/cli/src/main/java/com/example/application/cli/Main.java": "efb08c2d16e0823859657d574c015659045ef17d92b40af0d63c2d095e58076e"
@@ -270,7 +270,7 @@
   "keel new --stack quarkus-cli --build-system maven --module-layout modulith --with dev-env": {
     "README.md": "3f5e699ccb2068a1fe6f8a0fb70f7014fc9f36ed32248d2aa540986601a221a4",
     "pom.xml": "3576a6386d18bf070080e0b36aba9071149778cc02c7dca54454408a5d926113",
-    ".devcontainer/devcontainer.json": "a2b4dac74f0e23331d80d5cf5545974aa574e5c2baf66302152567b4e6f8458f",
+    ".devcontainer/devcontainer.json": "a0a86571708bf5c67043ba7f0b430adeb50f1bf844fc27b64841cef39dd593db",
     "application/cli/pom.xml": "3b3dd647d98a6e3904fd26e40fdd0c81db99bec16c89124dd5ce19e10b27f5e6",
     "application/cli/src/main/java/com/example/application/cli/MediatorProducer.java": "0abb1900d67a87ea88585bb1aa301e3de48a76266c4f26b0cedf0e1366e3e22b",
     "application/cli/src/main/java/com/example/application/cli/Main.java": "efb08c2d16e0823859657d574c015659045ef17d92b40af0d63c2d095e58076e"
@@ -278,7 +278,7 @@
   "keel new --stack quarkus-cli --build-system maven --module-layout modulith --with-peer-context": {
     "README.md": "92d84ba24e8b3487de0ef4a0874f6c080957633e04f2f836d03c913489aabada",
     "pom.xml": "e7b8d2a64664dc124cb3ce3d0783bdde5ed835bd7d0ce2f9862c473506e6d2aa",
-    ".devcontainer/devcontainer.json": "b4376983a19e2e48bbb6a6ce8fd17e9f4a6923a3f36552ad454a05a954b83914",
+    ".devcontainer/devcontainer.json": "5266228a0fa979f1710eeaea7264dd2879b7f8d9dbc2e2e700511993c12e68e5",
     "application/cli/pom.xml": "f980148f87d6759a5632609761d2c2fa95a5cbbbd82ed4b93f131378ab40fdc8",
     "application/cli/src/main/java/com/example/application/cli/MediatorProducer.java": "8ec0e1349a92371f9a0f9187afc4692f505eb8ad629e87f300ecb6d9024fba2b",
     "application/cli/src/main/java/com/example/application/cli/Main.java": "efb08c2d16e0823859657d574c015659045ef17d92b40af0d63c2d095e58076e"
@@ -286,7 +286,7 @@
   "keel new --stack quarkus-cli --build-system maven --module-layout modulith --with-peer-context && keel add module orders --consumes greeting && keel add module shipping --consumes orders": {
     "README.md": "92d84ba24e8b3487de0ef4a0874f6c080957633e04f2f836d03c913489aabada",
     "pom.xml": "0f2160489473860426b6383045fff38609182ffd00d875a6b932f1cc8b2e1fca",
-    ".devcontainer/devcontainer.json": "b4376983a19e2e48bbb6a6ce8fd17e9f4a6923a3f36552ad454a05a954b83914",
+    ".devcontainer/devcontainer.json": "5266228a0fa979f1710eeaea7264dd2879b7f8d9dbc2e2e700511993c12e68e5",
     "application/cli/pom.xml": "65b4a65372e53543a807a9ddf2e29b7e12d62067fdc8ce34b0d9aa5041273da2",
     "application/cli/src/main/java/com/example/application/cli/MediatorProducer.java": "8ec0e1349a92371f9a0f9187afc4692f505eb8ad629e87f300ecb6d9024fba2b",
     "application/cli/src/main/java/com/example/application/cli/Main.java": "efb08c2d16e0823859657d574c015659045ef17d92b40af0d63c2d095e58076e"
@@ -294,7 +294,7 @@
   "keel new --stack quarkus-cli --build-system maven --module-layout modulith --with-peer-context --with ci,dev-env,toolchain": {
     "README.md": "8b71b1e717ddeab9bf18ca5b0f9aa2f6d000570af2e27c0ac517a0bb4667efe4",
     "pom.xml": "e7b8d2a64664dc124cb3ce3d0783bdde5ed835bd7d0ce2f9862c473506e6d2aa",
-    ".devcontainer/devcontainer.json": "a2b4dac74f0e23331d80d5cf5545974aa574e5c2baf66302152567b4e6f8458f",
+    ".devcontainer/devcontainer.json": "a0a86571708bf5c67043ba7f0b430adeb50f1bf844fc27b64841cef39dd593db",
     "application/cli/pom.xml": "f980148f87d6759a5632609761d2c2fa95a5cbbbd82ed4b93f131378ab40fdc8",
     "application/cli/src/main/java/com/example/application/cli/MediatorProducer.java": "8ec0e1349a92371f9a0f9187afc4692f505eb8ad629e87f300ecb6d9024fba2b",
     "application/cli/src/main/java/com/example/application/cli/Main.java": "efb08c2d16e0823859657d574c015659045ef17d92b40af0d63c2d095e58076e"
@@ -302,7 +302,7 @@
   "keel new --stack quarkus-cli --build-system maven --module-layout modulith --with-peer-context --with dev-env": {
     "README.md": "3f5e699ccb2068a1fe6f8a0fb70f7014fc9f36ed32248d2aa540986601a221a4",
     "pom.xml": "e7b8d2a64664dc124cb3ce3d0783bdde5ed835bd7d0ce2f9862c473506e6d2aa",
-    ".devcontainer/devcontainer.json": "a2b4dac74f0e23331d80d5cf5545974aa574e5c2baf66302152567b4e6f8458f",
+    ".devcontainer/devcontainer.json": "a0a86571708bf5c67043ba7f0b430adeb50f1bf844fc27b64841cef39dd593db",
     "application/cli/pom.xml": "f980148f87d6759a5632609761d2c2fa95a5cbbbd82ed4b93f131378ab40fdc8",
     "application/cli/src/main/java/com/example/application/cli/MediatorProducer.java": "8ec0e1349a92371f9a0f9187afc4692f505eb8ad629e87f300ecb6d9024fba2b",
     "application/cli/src/main/java/com/example/application/cli/Main.java": "efb08c2d16e0823859657d574c015659045ef17d92b40af0d63c2d095e58076e"
@@ -310,25 +310,25 @@
   "keel new --stack quarkus-cli-rest --build-system gradle --module-layout basic": {
     "README.md": "44123a1261e1e75d17c3e5fb22f8e44a50b4a121ff5601f30a665d72bea27a8d",
     "settings.gradle.kts": "c4f51ca0b041edc48071a43c55c23287cf03405fea09c717218d468cf3d100ed",
-    ".devcontainer/devcontainer.json": "2d27038449f6160582c5538f4b9116a6a644b02083c736c93b35c906f6454bec",
+    ".devcontainer/devcontainer.json": "127a6351f43ffe133415f525080de81e8625f3aff1130b369a5e6739559f1b4c",
     "application/cli/build.gradle.kts": "1d84d7cb58fff7c6b5af2e071925443bd1388bd909678af3b2c73bcb67c7b83f"
   },
   "keel new --stack quarkus-cli-rest --build-system gradle --module-layout basic --with ci,containerization,persistence,distribution,iac,toolchain": {
     "README.md": "6666b636fbdf1f7bc789cdd5e8fed9a95496afa5652edf77827865cc8897a9b2",
     "settings.gradle.kts": "cf79656693891988efc5a9e62850d674f48480113f620e6db23860c395627105",
-    ".devcontainer/devcontainer.json": "2d27038449f6160582c5538f4b9116a6a644b02083c736c93b35c906f6454bec",
+    ".devcontainer/devcontainer.json": "127a6351f43ffe133415f525080de81e8625f3aff1130b369a5e6739559f1b4c",
     "application/cli/build.gradle.kts": "1d84d7cb58fff7c6b5af2e071925443bd1388bd909678af3b2c73bcb67c7b83f"
   },
   "keel new --stack quarkus-cli-rest --build-system gradle --module-layout basic --with ci,containerization,persistence,distribution,iac,toolchain (README.md seeded)": {
     "README.md": "b1bfab7329de559f6876047abbfc50102cafc3eef695856df0a415bd74096aef",
     "settings.gradle.kts": "cf79656693891988efc5a9e62850d674f48480113f620e6db23860c395627105",
-    ".devcontainer/devcontainer.json": "2d27038449f6160582c5538f4b9116a6a644b02083c736c93b35c906f6454bec",
+    ".devcontainer/devcontainer.json": "127a6351f43ffe133415f525080de81e8625f3aff1130b369a5e6739559f1b4c",
     "application/cli/build.gradle.kts": "1d84d7cb58fff7c6b5af2e071925443bd1388bd909678af3b2c73bcb67c7b83f"
   },
   "keel new --stack quarkus-cli-rest --build-system gradle --module-layout modulith": {
     "README.md": "b834183baa0361c02583cf7a52228a4ecf946d58b427f4ec72f948c61171c543",
     "settings.gradle.kts": "735bf636d825f103a2811e3ddd7f38734a01f589109ff57264227fe0f8cc79b4",
-    ".devcontainer/devcontainer.json": "2d27038449f6160582c5538f4b9116a6a644b02083c736c93b35c906f6454bec",
+    ".devcontainer/devcontainer.json": "127a6351f43ffe133415f525080de81e8625f3aff1130b369a5e6739559f1b4c",
     "application/api/build.gradle.kts": "1c0adb701818a0a204ba1981833ad8920358c5eede16cedee2293020c4cd06d0",
     "application/api/src/main/java/com/example/application/api/MediatorProducer.java": "f2aa5f222f2ff63bc6a95f4f2a1fb6bce9a0a10920de791dfe742f751359de63",
     "application/cli/build.gradle.kts": "8bfdcc953e69daaac46450eedf8f2af7d416beb06dae8b48851afd9200e64de2",
@@ -338,7 +338,7 @@
   "keel new --stack quarkus-cli-rest --build-system gradle --module-layout modulith && keel add module orders --consumes greeting && keel add module shipping --consumes orders": {
     "README.md": "b834183baa0361c02583cf7a52228a4ecf946d58b427f4ec72f948c61171c543",
     "settings.gradle.kts": "99b3dff8acde4bcdf1ee627933390dd88a21ef18db05f535dc47ebed68e26df5",
-    ".devcontainer/devcontainer.json": "2d27038449f6160582c5538f4b9116a6a644b02083c736c93b35c906f6454bec",
+    ".devcontainer/devcontainer.json": "127a6351f43ffe133415f525080de81e8625f3aff1130b369a5e6739559f1b4c",
     "application/api/build.gradle.kts": "cac47cecdd4a915ad33c7372fa329c4ba7e4c66aa29167130171fbc496bf848b",
     "application/api/src/main/java/com/example/application/api/MediatorProducer.java": "1d6a3afa8661cfb57c6dd69008c49941c075e49fba30a2727484447cf37ea41f",
     "application/cli/build.gradle.kts": "f3d25caaf7ac12c5f606c63dcf6c21bc9a72a13c4178552564b3e08685f54ec7",
@@ -348,7 +348,7 @@
   "keel new --stack quarkus-cli-rest --build-system gradle --module-layout modulith --with ci,containerization,persistence,distribution,iac,toolchain": {
     "README.md": "55a5311439e2ec3c913dee99982a52e6c7845c847b53829a81667573b6298a23",
     "settings.gradle.kts": "e9b613a0ddf48305cc84a0110a4736bf8828a0aa986ed70d54a6cef17e303593",
-    ".devcontainer/devcontainer.json": "2d27038449f6160582c5538f4b9116a6a644b02083c736c93b35c906f6454bec",
+    ".devcontainer/devcontainer.json": "127a6351f43ffe133415f525080de81e8625f3aff1130b369a5e6739559f1b4c",
     "application/api/build.gradle.kts": "11c07686fd7eaa7573fd372ba57c57caceeb0e4687c97cb1543726cc708e9a12",
     "application/api/src/main/java/com/example/application/api/MediatorProducer.java": "f2aa5f222f2ff63bc6a95f4f2a1fb6bce9a0a10920de791dfe742f751359de63",
     "application/cli/build.gradle.kts": "8bfdcc953e69daaac46450eedf8f2af7d416beb06dae8b48851afd9200e64de2",
@@ -358,7 +358,7 @@
   "keel new --stack quarkus-cli-rest --build-system gradle --module-layout modulith --with-peer-context": {
     "README.md": "b834183baa0361c02583cf7a52228a4ecf946d58b427f4ec72f948c61171c543",
     "settings.gradle.kts": "c9013917e6c530121ee3b07b3b972256918f81cde3bf10dba9f92c8e9cac2eb0",
-    ".devcontainer/devcontainer.json": "2d27038449f6160582c5538f4b9116a6a644b02083c736c93b35c906f6454bec",
+    ".devcontainer/devcontainer.json": "127a6351f43ffe133415f525080de81e8625f3aff1130b369a5e6739559f1b4c",
     "application/api/build.gradle.kts": "52a0ba859c27cbf158eb28c2b8ec5b8102c32b19dc58b8c444fb5326b9df0b73",
     "application/api/src/main/java/com/example/application/api/MediatorProducer.java": "c7b7c0f44c4d856e21bf559e0f16184862e4676b95be40cabd768577f757390d",
     "application/cli/build.gradle.kts": "662005ed89b5fc235f40a50951eba3c26c319784b850303af2a2abb0688d5867",
@@ -368,7 +368,7 @@
   "keel new --stack quarkus-cli-rest --build-system gradle --module-layout modulith --with-peer-context && keel add module orders --consumes greeting && keel add module shipping --consumes orders": {
     "README.md": "b834183baa0361c02583cf7a52228a4ecf946d58b427f4ec72f948c61171c543",
     "settings.gradle.kts": "b9451d3e1f9479e76a24d795fec1ea736c495863dcef230d2989a6315ff12737",
-    ".devcontainer/devcontainer.json": "2d27038449f6160582c5538f4b9116a6a644b02083c736c93b35c906f6454bec",
+    ".devcontainer/devcontainer.json": "127a6351f43ffe133415f525080de81e8625f3aff1130b369a5e6739559f1b4c",
     "application/api/build.gradle.kts": "2a942ec88b8a0c55ea0e22990f58bf59a17ebadae6e826e2859705350704f303",
     "application/api/src/main/java/com/example/application/api/MediatorProducer.java": "c7b7c0f44c4d856e21bf559e0f16184862e4676b95be40cabd768577f757390d",
     "application/cli/build.gradle.kts": "4a95be395f4b9d71d6f33e9bd1f8c6680e3e189d89da675e3fcc909bb1883ee6",
@@ -378,7 +378,7 @@
   "keel new --stack quarkus-cli-rest --build-system gradle --module-layout modulith --with-peer-context --with ci,containerization,persistence,distribution,iac,toolchain": {
     "README.md": "55a5311439e2ec3c913dee99982a52e6c7845c847b53829a81667573b6298a23",
     "settings.gradle.kts": "5e6ff4799330832b6bcb1bca1a35dabbc616e91408d6f7ee21b56cc0ebe17848",
-    ".devcontainer/devcontainer.json": "2d27038449f6160582c5538f4b9116a6a644b02083c736c93b35c906f6454bec",
+    ".devcontainer/devcontainer.json": "127a6351f43ffe133415f525080de81e8625f3aff1130b369a5e6739559f1b4c",
     "application/api/build.gradle.kts": "1df4784996fab4dfa9c89929568edaa32c9ed799681a3987c226d54430ae4d6b",
     "application/api/src/main/java/com/example/application/api/MediatorProducer.java": "c7b7c0f44c4d856e21bf559e0f16184862e4676b95be40cabd768577f757390d",
     "application/cli/build.gradle.kts": "662005ed89b5fc235f40a50951eba3c26c319784b850303af2a2abb0688d5867",
@@ -388,19 +388,19 @@
   "keel new --stack quarkus-cli-rest --build-system maven --module-layout basic": {
     "README.md": "9b44ceba08c644379c63705bfa2ad36f98704f76068b54b60f5c9b13bc31c41a",
     "pom.xml": "fe674ea50e6e4e825496a5a3b9e9e152edbf226917ad6baffb4d7d8f4e04bc2b",
-    ".devcontainer/devcontainer.json": "47c7dc283f157c790b2e373fbb7cf2268f35e0b6dc28e923a7730fd633940d2f",
+    ".devcontainer/devcontainer.json": "4f4b9eea7ce9417e71811ca49ef7917b53e8123d00b40173ee7618af759f0d62",
     "application/cli/pom.xml": "55eb8cfb26d4646edde0a987b3f33106d85453c997a343e09a4cd0310b7a8c0b"
   },
   "keel new --stack quarkus-cli-rest --build-system maven --module-layout basic --with ci,containerization,persistence,distribution,iac,toolchain": {
     "README.md": "c004db870e5bd6b01cc089b9e739be23eaabcd7f9f17bc021c4c3506b5768a1a",
     "pom.xml": "b7fb7d15e0a15ac951be21ada101645a2e0e903d53930011552b033d20b42ad5",
-    ".devcontainer/devcontainer.json": "47c7dc283f157c790b2e373fbb7cf2268f35e0b6dc28e923a7730fd633940d2f",
+    ".devcontainer/devcontainer.json": "4f4b9eea7ce9417e71811ca49ef7917b53e8123d00b40173ee7618af759f0d62",
     "application/cli/pom.xml": "55eb8cfb26d4646edde0a987b3f33106d85453c997a343e09a4cd0310b7a8c0b"
   },
   "keel new --stack quarkus-cli-rest --build-system maven --module-layout modulith": {
     "README.md": "e338f579df22c0e7d2c2fedaadc3e06ecc9da787b7e18688c04464070f92086f",
     "pom.xml": "c198f927714e218492d4ea6c2208caa38e793834472b2fe78c3b228ac04faabe",
-    ".devcontainer/devcontainer.json": "47c7dc283f157c790b2e373fbb7cf2268f35e0b6dc28e923a7730fd633940d2f",
+    ".devcontainer/devcontainer.json": "4f4b9eea7ce9417e71811ca49ef7917b53e8123d00b40173ee7618af759f0d62",
     "application/api/pom.xml": "103fece7e43aeddef28147f2e3a7bbe29959f790652c5263b6c71ee5cb8ccb69",
     "application/api/src/main/java/com/example/application/api/MediatorProducer.java": "f2aa5f222f2ff63bc6a95f4f2a1fb6bce9a0a10920de791dfe742f751359de63",
     "application/cli/pom.xml": "3b3dd647d98a6e3904fd26e40fdd0c81db99bec16c89124dd5ce19e10b27f5e6",
@@ -410,7 +410,7 @@
   "keel new --stack quarkus-cli-rest --build-system maven --module-layout modulith && keel add module orders --consumes greeting && keel add module shipping --consumes orders": {
     "README.md": "e338f579df22c0e7d2c2fedaadc3e06ecc9da787b7e18688c04464070f92086f",
     "pom.xml": "fcfbefb8486b6288e8063eb8e78bd0a9901c3f3a1b3f5f77956133d6f22d7d24",
-    ".devcontainer/devcontainer.json": "47c7dc283f157c790b2e373fbb7cf2268f35e0b6dc28e923a7730fd633940d2f",
+    ".devcontainer/devcontainer.json": "4f4b9eea7ce9417e71811ca49ef7917b53e8123d00b40173ee7618af759f0d62",
     "application/api/pom.xml": "7977c5edf1750f40d7d202c66e7ecb76b01fe97552745d432370f915c6efe60f",
     "application/api/src/main/java/com/example/application/api/MediatorProducer.java": "1d6a3afa8661cfb57c6dd69008c49941c075e49fba30a2727484447cf37ea41f",
     "application/cli/pom.xml": "6c7de8c1c653df69187184e507e80a9f55055f9c8f2a3b85e6e6535a7937c478",
@@ -420,7 +420,7 @@
   "keel new --stack quarkus-cli-rest --build-system maven --module-layout modulith --with ci,containerization,persistence,distribution,iac,toolchain": {
     "README.md": "c481f16aa518baf725fec892b77e9f628f2b778f46ee27b516c6c72d6531e38f",
     "pom.xml": "ec5b079c4d67f67359fe726142dbd1175cc9c5ee0226a59dde67b41d09d080d9",
-    ".devcontainer/devcontainer.json": "47c7dc283f157c790b2e373fbb7cf2268f35e0b6dc28e923a7730fd633940d2f",
+    ".devcontainer/devcontainer.json": "4f4b9eea7ce9417e71811ca49ef7917b53e8123d00b40173ee7618af759f0d62",
     "application/api/pom.xml": "40796a6393d5a8bcd7b7b4d4cee145940204c0297d0b5803135e241982b3c1d7",
     "application/api/src/main/java/com/example/application/api/MediatorProducer.java": "f2aa5f222f2ff63bc6a95f4f2a1fb6bce9a0a10920de791dfe742f751359de63",
     "application/cli/pom.xml": "3b3dd647d98a6e3904fd26e40fdd0c81db99bec16c89124dd5ce19e10b27f5e6",
@@ -430,7 +430,7 @@
   "keel new --stack quarkus-cli-rest --build-system maven --module-layout modulith --with-peer-context": {
     "README.md": "e338f579df22c0e7d2c2fedaadc3e06ecc9da787b7e18688c04464070f92086f",
     "pom.xml": "cdb618c9fd345392999081e750346de301d81b6e7d9fd54f7dfeac240956e406",
-    ".devcontainer/devcontainer.json": "47c7dc283f157c790b2e373fbb7cf2268f35e0b6dc28e923a7730fd633940d2f",
+    ".devcontainer/devcontainer.json": "4f4b9eea7ce9417e71811ca49ef7917b53e8123d00b40173ee7618af759f0d62",
     "application/api/pom.xml": "19e999ecc91b239740c34bd02b5b64b2e8c52ef4c53fe8e26671a7245e7fc220",
     "application/api/src/main/java/com/example/application/api/MediatorProducer.java": "c7b7c0f44c4d856e21bf559e0f16184862e4676b95be40cabd768577f757390d",
     "application/cli/pom.xml": "f980148f87d6759a5632609761d2c2fa95a5cbbbd82ed4b93f131378ab40fdc8",
@@ -440,7 +440,7 @@
   "keel new --stack quarkus-cli-rest --build-system maven --module-layout modulith --with-peer-context && keel add module orders --consumes greeting && keel add module shipping --consumes orders": {
     "README.md": "e338f579df22c0e7d2c2fedaadc3e06ecc9da787b7e18688c04464070f92086f",
     "pom.xml": "a757197a6bc943a15735887ab39d30bcccf51db38391efae4e60c0519a3568c2",
-    ".devcontainer/devcontainer.json": "47c7dc283f157c790b2e373fbb7cf2268f35e0b6dc28e923a7730fd633940d2f",
+    ".devcontainer/devcontainer.json": "4f4b9eea7ce9417e71811ca49ef7917b53e8123d00b40173ee7618af759f0d62",
     "application/api/pom.xml": "e175115f9ec9527848990e21389b5f5b136626636635da459712f43e42caba33",
     "application/api/src/main/java/com/example/application/api/MediatorProducer.java": "c7b7c0f44c4d856e21bf559e0f16184862e4676b95be40cabd768577f757390d",
     "application/cli/pom.xml": "65b4a65372e53543a807a9ddf2e29b7e12d62067fdc8ce34b0d9aa5041273da2",
@@ -450,7 +450,7 @@
   "keel new --stack quarkus-cli-rest --build-system maven --module-layout modulith --with-peer-context --with ci,containerization,persistence,distribution,iac,toolchain": {
     "README.md": "c481f16aa518baf725fec892b77e9f628f2b778f46ee27b516c6c72d6531e38f",
     "pom.xml": "fd6a133c05ddeb3407ac1be76c1a9268eac5fcc3e41842f4650887ecea1c5b58",
-    ".devcontainer/devcontainer.json": "47c7dc283f157c790b2e373fbb7cf2268f35e0b6dc28e923a7730fd633940d2f",
+    ".devcontainer/devcontainer.json": "4f4b9eea7ce9417e71811ca49ef7917b53e8123d00b40173ee7618af759f0d62",
     "application/api/pom.xml": "849fcdc2046132cf91b5ef11613d69039ed6993f272dcdd563f31b5e76996668",
     "application/api/src/main/java/com/example/application/api/MediatorProducer.java": "c7b7c0f44c4d856e21bf559e0f16184862e4676b95be40cabd768577f757390d",
     "application/cli/pom.xml": "f980148f87d6759a5632609761d2c2fa95a5cbbbd82ed4b93f131378ab40fdc8",
@@ -460,686 +460,686 @@
   "keel new --stack quarkus-rest --build-system gradle --module-layout basic": {
     "README.md": "064ccb5e109be13a0a91b31cdb863b7c7ce7b41fb6bd237ffc043d010cb01949",
     "settings.gradle.kts": "8c13900b96301ca22a16ec7e3244431d1002f3be7aa0700ad4b05aea143b201f",
-    ".devcontainer/devcontainer.json": "2d27038449f6160582c5538f4b9116a6a644b02083c736c93b35c906f6454bec"
+    ".devcontainer/devcontainer.json": "127a6351f43ffe133415f525080de81e8625f3aff1130b369a5e6739559f1b4c"
   },
   "keel new --stack quarkus-rest --build-system gradle --module-layout basic --with ci,containerization,persistence,distribution,iac,toolchain": {
     "README.md": "3192946db0cb974ddef52828b8dab6e781921a65f7da15c72c8c0f35725c2570",
     "settings.gradle.kts": "0f12425bb93c5225540696d50a6c04f617b635351dc44444eaec4b68198dd3bd",
-    ".devcontainer/devcontainer.json": "2d27038449f6160582c5538f4b9116a6a644b02083c736c93b35c906f6454bec"
+    ".devcontainer/devcontainer.json": "127a6351f43ffe133415f525080de81e8625f3aff1130b369a5e6739559f1b4c"
   },
   "keel new --stack quarkus-rest --build-system gradle --module-layout basic --with ci,containerization,persistence,distribution,iac,toolchain (README.md seeded)": {
     "README.md": "9000bf376dcb407cd4e2285538efe5e4dcec32d02633f565f74e41d7a8c400ce",
     "settings.gradle.kts": "0f12425bb93c5225540696d50a6c04f617b635351dc44444eaec4b68198dd3bd",
-    ".devcontainer/devcontainer.json": "2d27038449f6160582c5538f4b9116a6a644b02083c736c93b35c906f6454bec"
+    ".devcontainer/devcontainer.json": "127a6351f43ffe133415f525080de81e8625f3aff1130b369a5e6739559f1b4c"
   },
   "keel new --stack quarkus-rest --build-system gradle --module-layout modulith": {
     "README.md": "915616968deeb7848b40557c058b83d1c6157d16f74eeb5ebb25c2ffabaef372",
     "settings.gradle.kts": "95b6b46502e14ad451cbc7b8ad8eb7004010a28258c8e3af9db061bf038a1405",
-    ".devcontainer/devcontainer.json": "2d27038449f6160582c5538f4b9116a6a644b02083c736c93b35c906f6454bec",
+    ".devcontainer/devcontainer.json": "127a6351f43ffe133415f525080de81e8625f3aff1130b369a5e6739559f1b4c",
     "application/api/build.gradle.kts": "1c0adb701818a0a204ba1981833ad8920358c5eede16cedee2293020c4cd06d0",
     "application/api/src/main/java/com/example/application/api/MediatorProducer.java": "f2aa5f222f2ff63bc6a95f4f2a1fb6bce9a0a10920de791dfe742f751359de63"
   },
   "keel new --stack quarkus-rest --build-system gradle --module-layout modulith && keel add module orders --consumes greeting && keel add module shipping --consumes orders": {
     "README.md": "915616968deeb7848b40557c058b83d1c6157d16f74eeb5ebb25c2ffabaef372",
     "settings.gradle.kts": "1da6cba82264084f9241a9220c398235e8973c19f820815efd4074a5ce8b39fb",
-    ".devcontainer/devcontainer.json": "2d27038449f6160582c5538f4b9116a6a644b02083c736c93b35c906f6454bec",
+    ".devcontainer/devcontainer.json": "127a6351f43ffe133415f525080de81e8625f3aff1130b369a5e6739559f1b4c",
     "application/api/build.gradle.kts": "cac47cecdd4a915ad33c7372fa329c4ba7e4c66aa29167130171fbc496bf848b",
     "application/api/src/main/java/com/example/application/api/MediatorProducer.java": "1d6a3afa8661cfb57c6dd69008c49941c075e49fba30a2727484447cf37ea41f"
   },
   "keel new --stack quarkus-rest --build-system gradle --module-layout modulith --with ci,containerization,persistence,distribution,iac,toolchain": {
     "README.md": "c342a488c3de4de4f787ec953db551b7e748945bc8559400ef83397aa90a5781",
     "settings.gradle.kts": "c434540312e41fc370aa1f4efd9f634da5018b13faa04374468c190fe36778e2",
-    ".devcontainer/devcontainer.json": "2d27038449f6160582c5538f4b9116a6a644b02083c736c93b35c906f6454bec",
+    ".devcontainer/devcontainer.json": "127a6351f43ffe133415f525080de81e8625f3aff1130b369a5e6739559f1b4c",
     "application/api/build.gradle.kts": "11c07686fd7eaa7573fd372ba57c57caceeb0e4687c97cb1543726cc708e9a12",
     "application/api/src/main/java/com/example/application/api/MediatorProducer.java": "f2aa5f222f2ff63bc6a95f4f2a1fb6bce9a0a10920de791dfe742f751359de63"
   },
   "keel new --stack quarkus-rest --build-system gradle --module-layout modulith --with-peer-context": {
     "README.md": "915616968deeb7848b40557c058b83d1c6157d16f74eeb5ebb25c2ffabaef372",
     "settings.gradle.kts": "b4b0c33595fbf2a4913f60c2ccb8152e2f499ddd8ba8dd09de83c7bb00b7c987",
-    ".devcontainer/devcontainer.json": "2d27038449f6160582c5538f4b9116a6a644b02083c736c93b35c906f6454bec",
+    ".devcontainer/devcontainer.json": "127a6351f43ffe133415f525080de81e8625f3aff1130b369a5e6739559f1b4c",
     "application/api/build.gradle.kts": "52a0ba859c27cbf158eb28c2b8ec5b8102c32b19dc58b8c444fb5326b9df0b73",
     "application/api/src/main/java/com/example/application/api/MediatorProducer.java": "c7b7c0f44c4d856e21bf559e0f16184862e4676b95be40cabd768577f757390d"
   },
   "keel new --stack quarkus-rest --build-system gradle --module-layout modulith --with-peer-context && keel add module orders --consumes greeting && keel add module shipping --consumes orders": {
     "README.md": "915616968deeb7848b40557c058b83d1c6157d16f74eeb5ebb25c2ffabaef372",
     "settings.gradle.kts": "d629bf6d9bba13db9658f1290a7f06b3a668d03f6367d10e665e6e58f09c8ef2",
-    ".devcontainer/devcontainer.json": "2d27038449f6160582c5538f4b9116a6a644b02083c736c93b35c906f6454bec",
+    ".devcontainer/devcontainer.json": "127a6351f43ffe133415f525080de81e8625f3aff1130b369a5e6739559f1b4c",
     "application/api/build.gradle.kts": "2a942ec88b8a0c55ea0e22990f58bf59a17ebadae6e826e2859705350704f303",
     "application/api/src/main/java/com/example/application/api/MediatorProducer.java": "c7b7c0f44c4d856e21bf559e0f16184862e4676b95be40cabd768577f757390d"
   },
   "keel new --stack quarkus-rest --build-system gradle --module-layout modulith --with-peer-context --with ci,containerization,persistence,distribution,iac,toolchain": {
     "README.md": "c342a488c3de4de4f787ec953db551b7e748945bc8559400ef83397aa90a5781",
     "settings.gradle.kts": "5830a3a1670e242fbcba65aa174777712807f7228c0e383d4b1ec2b4e1477140",
-    ".devcontainer/devcontainer.json": "2d27038449f6160582c5538f4b9116a6a644b02083c736c93b35c906f6454bec",
+    ".devcontainer/devcontainer.json": "127a6351f43ffe133415f525080de81e8625f3aff1130b369a5e6739559f1b4c",
     "application/api/build.gradle.kts": "1df4784996fab4dfa9c89929568edaa32c9ed799681a3987c226d54430ae4d6b",
     "application/api/src/main/java/com/example/application/api/MediatorProducer.java": "c7b7c0f44c4d856e21bf559e0f16184862e4676b95be40cabd768577f757390d"
   },
   "keel new --stack quarkus-rest --build-system maven --module-layout basic": {
     "README.md": "95b189e23e661edb151eaa095eeecd27c7abd56e9d1dd0504040632455e6a3ef",
     "pom.xml": "9563f42f02907b68b2c1c90d2078ce443d74020e4afa7d65cc821f634dca3910",
-    ".devcontainer/devcontainer.json": "47c7dc283f157c790b2e373fbb7cf2268f35e0b6dc28e923a7730fd633940d2f"
+    ".devcontainer/devcontainer.json": "4f4b9eea7ce9417e71811ca49ef7917b53e8123d00b40173ee7618af759f0d62"
   },
   "keel new --stack quarkus-rest --build-system maven --module-layout basic --with ci,containerization,persistence,distribution,iac,toolchain": {
     "README.md": "9afeaf1e96c0321ed32e85198f8605b9efcd70cbd496bb6bbb12456b3ad80e04",
     "pom.xml": "de87d37cb3668b7917e4ff1016a93f8b8ea1eac93e80695980ecd8efe3ad00e4",
-    ".devcontainer/devcontainer.json": "47c7dc283f157c790b2e373fbb7cf2268f35e0b6dc28e923a7730fd633940d2f"
+    ".devcontainer/devcontainer.json": "4f4b9eea7ce9417e71811ca49ef7917b53e8123d00b40173ee7618af759f0d62"
   },
   "keel new --stack quarkus-rest --build-system maven --module-layout modulith": {
     "README.md": "3cb7249dcc139ae60690c55d361273e69306e324f364a3ee55e11c02f65ca5e4",
     "pom.xml": "1e0e37185f329c957c46528f34c30e3c2707ed111df9f787514abede4b521ebc",
-    ".devcontainer/devcontainer.json": "47c7dc283f157c790b2e373fbb7cf2268f35e0b6dc28e923a7730fd633940d2f",
+    ".devcontainer/devcontainer.json": "4f4b9eea7ce9417e71811ca49ef7917b53e8123d00b40173ee7618af759f0d62",
     "application/api/pom.xml": "103fece7e43aeddef28147f2e3a7bbe29959f790652c5263b6c71ee5cb8ccb69",
     "application/api/src/main/java/com/example/application/api/MediatorProducer.java": "f2aa5f222f2ff63bc6a95f4f2a1fb6bce9a0a10920de791dfe742f751359de63"
   },
   "keel new --stack quarkus-rest --build-system maven --module-layout modulith && keel add module orders --consumes greeting && keel add module shipping --consumes orders": {
     "README.md": "3cb7249dcc139ae60690c55d361273e69306e324f364a3ee55e11c02f65ca5e4",
     "pom.xml": "502b7282949e6fd904d07eaece01235bb8f6d062959607da109d1bfcdcf6c689",
-    ".devcontainer/devcontainer.json": "47c7dc283f157c790b2e373fbb7cf2268f35e0b6dc28e923a7730fd633940d2f",
+    ".devcontainer/devcontainer.json": "4f4b9eea7ce9417e71811ca49ef7917b53e8123d00b40173ee7618af759f0d62",
     "application/api/pom.xml": "7977c5edf1750f40d7d202c66e7ecb76b01fe97552745d432370f915c6efe60f",
     "application/api/src/main/java/com/example/application/api/MediatorProducer.java": "1d6a3afa8661cfb57c6dd69008c49941c075e49fba30a2727484447cf37ea41f"
   },
   "keel new --stack quarkus-rest --build-system maven --module-layout modulith --with ci,containerization,persistence,distribution,iac,toolchain": {
     "README.md": "469486442dae3a1d30a0573a142f7d79e9608355e6112827908cc238731d67ef",
     "pom.xml": "210aa44f70363ab96f4758d27f195a49e39c28fa7ebed7f8dc261390a337433e",
-    ".devcontainer/devcontainer.json": "47c7dc283f157c790b2e373fbb7cf2268f35e0b6dc28e923a7730fd633940d2f",
+    ".devcontainer/devcontainer.json": "4f4b9eea7ce9417e71811ca49ef7917b53e8123d00b40173ee7618af759f0d62",
     "application/api/pom.xml": "40796a6393d5a8bcd7b7b4d4cee145940204c0297d0b5803135e241982b3c1d7",
     "application/api/src/main/java/com/example/application/api/MediatorProducer.java": "f2aa5f222f2ff63bc6a95f4f2a1fb6bce9a0a10920de791dfe742f751359de63"
   },
   "keel new --stack quarkus-rest --build-system maven --module-layout modulith --with-peer-context": {
     "README.md": "3cb7249dcc139ae60690c55d361273e69306e324f364a3ee55e11c02f65ca5e4",
     "pom.xml": "e47e4bffa0f7b682825f010e8d280bddbbb295ee2bbc36c57dfc8e751dce5bf3",
-    ".devcontainer/devcontainer.json": "47c7dc283f157c790b2e373fbb7cf2268f35e0b6dc28e923a7730fd633940d2f",
+    ".devcontainer/devcontainer.json": "4f4b9eea7ce9417e71811ca49ef7917b53e8123d00b40173ee7618af759f0d62",
     "application/api/pom.xml": "19e999ecc91b239740c34bd02b5b64b2e8c52ef4c53fe8e26671a7245e7fc220",
     "application/api/src/main/java/com/example/application/api/MediatorProducer.java": "c7b7c0f44c4d856e21bf559e0f16184862e4676b95be40cabd768577f757390d"
   },
   "keel new --stack quarkus-rest --build-system maven --module-layout modulith --with-peer-context && keel add module orders --consumes greeting && keel add module shipping --consumes orders": {
     "README.md": "3cb7249dcc139ae60690c55d361273e69306e324f364a3ee55e11c02f65ca5e4",
     "pom.xml": "4eb6c647743693998ff709e8044451f0def4536f6693bc9044520088ca60f797",
-    ".devcontainer/devcontainer.json": "47c7dc283f157c790b2e373fbb7cf2268f35e0b6dc28e923a7730fd633940d2f",
+    ".devcontainer/devcontainer.json": "4f4b9eea7ce9417e71811ca49ef7917b53e8123d00b40173ee7618af759f0d62",
     "application/api/pom.xml": "e175115f9ec9527848990e21389b5f5b136626636635da459712f43e42caba33",
     "application/api/src/main/java/com/example/application/api/MediatorProducer.java": "c7b7c0f44c4d856e21bf559e0f16184862e4676b95be40cabd768577f757390d"
   },
   "keel new --stack quarkus-rest --build-system maven --module-layout modulith --with-peer-context --with ci,containerization,persistence,distribution,iac,toolchain": {
     "README.md": "469486442dae3a1d30a0573a142f7d79e9608355e6112827908cc238731d67ef",
     "pom.xml": "10a1af407e0af2c56350e6c4f21d55e38e8865ed8c22d467917bdba1b3044e0a",
-    ".devcontainer/devcontainer.json": "47c7dc283f157c790b2e373fbb7cf2268f35e0b6dc28e923a7730fd633940d2f",
+    ".devcontainer/devcontainer.json": "4f4b9eea7ce9417e71811ca49ef7917b53e8123d00b40173ee7618af759f0d62",
     "application/api/pom.xml": "849fcdc2046132cf91b5ef11613d69039ed6993f272dcdd563f31b5e76996668",
     "application/api/src/main/java/com/example/application/api/MediatorProducer.java": "c7b7c0f44c4d856e21bf559e0f16184862e4676b95be40cabd768577f757390d"
   },
   "keel new --stack ts-cli --build-system npm --module-layout basic": {
-    "README.md": "f4476389da7a9528576360f09902e9d7c2cbdf56f5c14cd505121299567c0d87",
+    "README.md": "703293c29c7de57126d74e42a132d138ff15cd1ef36ee3d279302ff224027f1b",
     "package.json": "851925a61588a265c1ce37e9bb1e5f37ceb676afdbadcaf04aba262a7d6759b5",
-    ".devcontainer/devcontainer.json": "303ce5921bd5d5c7f3f7aac59fc005622ec26391702fcd8a9e5964587197e0d3",
+    ".devcontainer/devcontainer.json": "241167280f8eef11d08ab27a562e3ef5d1acf9888a7eabd3d38ba01d36ee7273",
     "application/cli/package.json": "be7d194a1c50d6432ab25714f23c0cb73401999e781c5ba4338d07cd1d900868",
     "application/cli/src/main.ts": "e16d2348310c15faaa3bdc75d9932a7ef63791ec7bd5192f606964883c0dbcc8"
   },
   "keel new --stack ts-cli --build-system npm --module-layout basic && keel add dev-env": {
-    "README.md": "c2b3f03f18d091d8d9ef7c1e03d7b92caa4296fb49ac40002af56f8998abe146",
+    "README.md": "062036a6ae7a8f757d4d32bd46b55c88bac89e990c30e8fb2e096ceb3de98477",
     "package.json": "851925a61588a265c1ce37e9bb1e5f37ceb676afdbadcaf04aba262a7d6759b5",
-    ".devcontainer/devcontainer.json": "2c66c5174e94541fe22282a8d00d3b9806c09601ccdd15defd29f809c7a710a4",
+    ".devcontainer/devcontainer.json": "119b0a3afc726b3e3c61ff854fc95a07b9f5a2df3ba3e46d0095f21dfc95a6c6",
     "application/cli/package.json": "be7d194a1c50d6432ab25714f23c0cb73401999e781c5ba4338d07cd1d900868",
     "application/cli/src/main.ts": "e16d2348310c15faaa3bdc75d9932a7ef63791ec7bd5192f606964883c0dbcc8"
   },
   "keel new --stack ts-cli --build-system npm --module-layout basic --with ci,dev-env,toolchain": {
-    "README.md": "1f5f7dfca06a6f9226cab5dfb2e22451d4bca6d1e273dfbcdec659efd4fdd150",
+    "README.md": "e60969ad5b9c670a7e1328f14d5f106e743d2682409bba29de953eb9bf22f5cd",
     "package.json": "851925a61588a265c1ce37e9bb1e5f37ceb676afdbadcaf04aba262a7d6759b5",
-    ".devcontainer/devcontainer.json": "2c66c5174e94541fe22282a8d00d3b9806c09601ccdd15defd29f809c7a710a4",
+    ".devcontainer/devcontainer.json": "119b0a3afc726b3e3c61ff854fc95a07b9f5a2df3ba3e46d0095f21dfc95a6c6",
     "application/cli/package.json": "be7d194a1c50d6432ab25714f23c0cb73401999e781c5ba4338d07cd1d900868",
     "application/cli/src/main.ts": "e16d2348310c15faaa3bdc75d9932a7ef63791ec7bd5192f606964883c0dbcc8"
   },
   "keel new --stack ts-cli --build-system npm --module-layout basic --with ci,dev-env,toolchain (README.md seeded)": {
-    "README.md": "cd0275e634fe584d1030c21abebf010cc3bc35a44aebb587a29d72f91da24c8c",
+    "README.md": "88162484e558504c3b8ee1601b45f3faf7143382791ed4361afd81cfedb57085",
     "package.json": "851925a61588a265c1ce37e9bb1e5f37ceb676afdbadcaf04aba262a7d6759b5",
-    ".devcontainer/devcontainer.json": "2c66c5174e94541fe22282a8d00d3b9806c09601ccdd15defd29f809c7a710a4",
+    ".devcontainer/devcontainer.json": "119b0a3afc726b3e3c61ff854fc95a07b9f5a2df3ba3e46d0095f21dfc95a6c6",
     "application/cli/package.json": "be7d194a1c50d6432ab25714f23c0cb73401999e781c5ba4338d07cd1d900868",
     "application/cli/src/main.ts": "e16d2348310c15faaa3bdc75d9932a7ef63791ec7bd5192f606964883c0dbcc8"
   },
   "keel new --stack ts-cli --build-system npm --module-layout basic --with dev-env": {
-    "README.md": "c2b3f03f18d091d8d9ef7c1e03d7b92caa4296fb49ac40002af56f8998abe146",
+    "README.md": "062036a6ae7a8f757d4d32bd46b55c88bac89e990c30e8fb2e096ceb3de98477",
     "package.json": "851925a61588a265c1ce37e9bb1e5f37ceb676afdbadcaf04aba262a7d6759b5",
-    ".devcontainer/devcontainer.json": "2c66c5174e94541fe22282a8d00d3b9806c09601ccdd15defd29f809c7a710a4",
+    ".devcontainer/devcontainer.json": "119b0a3afc726b3e3c61ff854fc95a07b9f5a2df3ba3e46d0095f21dfc95a6c6",
     "application/cli/package.json": "be7d194a1c50d6432ab25714f23c0cb73401999e781c5ba4338d07cd1d900868",
     "application/cli/src/main.ts": "e16d2348310c15faaa3bdc75d9932a7ef63791ec7bd5192f606964883c0dbcc8"
   },
   "keel new --stack ts-cli --build-system npm --module-layout modulith": {
-    "README.md": "bcb8ab0a2ed2822f2e8422e8ac419a06a869b096f26753178015cd203909b6a2",
+    "README.md": "88b51dda44a214173d749de21d4dfaf2092c3b080887ca756b4a1ad785a05497",
     "package.json": "3119659d183c2da419c0ef0d9de597cc9bb69e0e7a6ac7d8d9b70369f83f0907",
-    ".devcontainer/devcontainer.json": "303ce5921bd5d5c7f3f7aac59fc005622ec26391702fcd8a9e5964587197e0d3",
+    ".devcontainer/devcontainer.json": "241167280f8eef11d08ab27a562e3ef5d1acf9888a7eabd3d38ba01d36ee7273",
     "application/cli/package.json": "8c23c7fd6c5f69118b28444ffda69d57890abeda8160b1ae0ced90ba339e0007",
     "application/cli/src/main.ts": "01badc430684047c0cf721fc7506132a7e4427a54d05c27dff063ba20d04dd8e"
   },
   "keel new --stack ts-cli --build-system npm --module-layout modulith && keel add module orders --consumes greeting && keel add module shipping --consumes orders": {
-    "README.md": "bcb8ab0a2ed2822f2e8422e8ac419a06a869b096f26753178015cd203909b6a2",
+    "README.md": "88b51dda44a214173d749de21d4dfaf2092c3b080887ca756b4a1ad785a05497",
     "package.json": "3119659d183c2da419c0ef0d9de597cc9bb69e0e7a6ac7d8d9b70369f83f0907",
-    ".devcontainer/devcontainer.json": "303ce5921bd5d5c7f3f7aac59fc005622ec26391702fcd8a9e5964587197e0d3",
+    ".devcontainer/devcontainer.json": "241167280f8eef11d08ab27a562e3ef5d1acf9888a7eabd3d38ba01d36ee7273",
     "application/cli/package.json": "917d2e21bffb61e99f3c9387014f831d078358d467adcdcaf927e9c3b5d3c010",
     "application/cli/src/main.ts": "41f38e12feeb00bbcb00d4dd6b4e4ff757ede845ef6a9b3d1f5bd461d2527d52"
   },
   "keel new --stack ts-cli --build-system npm --module-layout modulith --with ci,dev-env,toolchain": {
-    "README.md": "4cfacdd888880683c2652e6d3b49ad8e41c19612851a44b5ebba057ce0e71083",
+    "README.md": "7b8b09c2a345873e07cf35da26c515c9a6108373952b756062099017e79e27a2",
     "package.json": "3119659d183c2da419c0ef0d9de597cc9bb69e0e7a6ac7d8d9b70369f83f0907",
-    ".devcontainer/devcontainer.json": "2c66c5174e94541fe22282a8d00d3b9806c09601ccdd15defd29f809c7a710a4",
+    ".devcontainer/devcontainer.json": "119b0a3afc726b3e3c61ff854fc95a07b9f5a2df3ba3e46d0095f21dfc95a6c6",
     "application/cli/package.json": "8c23c7fd6c5f69118b28444ffda69d57890abeda8160b1ae0ced90ba339e0007",
     "application/cli/src/main.ts": "01badc430684047c0cf721fc7506132a7e4427a54d05c27dff063ba20d04dd8e"
   },
   "keel new --stack ts-cli --build-system npm --module-layout modulith --with dev-env": {
-    "README.md": "1907940649fae648f00f6865a24865ec4614d37562cf47a12382c604862d33e2",
+    "README.md": "9462fe8e014c80317843586274d1c3b333b61b886a5f59e7ab667d1c63d46d99",
     "package.json": "3119659d183c2da419c0ef0d9de597cc9bb69e0e7a6ac7d8d9b70369f83f0907",
-    ".devcontainer/devcontainer.json": "2c66c5174e94541fe22282a8d00d3b9806c09601ccdd15defd29f809c7a710a4",
+    ".devcontainer/devcontainer.json": "119b0a3afc726b3e3c61ff854fc95a07b9f5a2df3ba3e46d0095f21dfc95a6c6",
     "application/cli/package.json": "8c23c7fd6c5f69118b28444ffda69d57890abeda8160b1ae0ced90ba339e0007",
     "application/cli/src/main.ts": "01badc430684047c0cf721fc7506132a7e4427a54d05c27dff063ba20d04dd8e"
   },
   "keel new --stack ts-cli --build-system npm --module-layout modulith --with-peer-context": {
-    "README.md": "bcb8ab0a2ed2822f2e8422e8ac419a06a869b096f26753178015cd203909b6a2",
+    "README.md": "88b51dda44a214173d749de21d4dfaf2092c3b080887ca756b4a1ad785a05497",
     "package.json": "3119659d183c2da419c0ef0d9de597cc9bb69e0e7a6ac7d8d9b70369f83f0907",
-    ".devcontainer/devcontainer.json": "303ce5921bd5d5c7f3f7aac59fc005622ec26391702fcd8a9e5964587197e0d3",
+    ".devcontainer/devcontainer.json": "241167280f8eef11d08ab27a562e3ef5d1acf9888a7eabd3d38ba01d36ee7273",
     "application/cli/package.json": "f8828d1e2591c3ff2e5bf5de08a9e3177e4d42c9a8f409b78d609097291286ed",
     "application/cli/src/main.ts": "703f0c1285b9496c3a700d9189590023f74f466e710d2a132c3bc371925bd787"
   },
   "keel new --stack ts-cli --build-system npm --module-layout modulith --with-peer-context && keel add module orders --consumes greeting && keel add module shipping --consumes orders": {
-    "README.md": "bcb8ab0a2ed2822f2e8422e8ac419a06a869b096f26753178015cd203909b6a2",
+    "README.md": "88b51dda44a214173d749de21d4dfaf2092c3b080887ca756b4a1ad785a05497",
     "package.json": "3119659d183c2da419c0ef0d9de597cc9bb69e0e7a6ac7d8d9b70369f83f0907",
-    ".devcontainer/devcontainer.json": "303ce5921bd5d5c7f3f7aac59fc005622ec26391702fcd8a9e5964587197e0d3",
+    ".devcontainer/devcontainer.json": "241167280f8eef11d08ab27a562e3ef5d1acf9888a7eabd3d38ba01d36ee7273",
     "application/cli/package.json": "32269c6991192f1d766ea1d27027d76d447091cd37f48b8651da3fcc32e52c50",
     "application/cli/src/main.ts": "8192f84dab65577170a928873ba33042592db1d4fe5244b783a3867548974ec2"
   },
   "keel new --stack ts-cli --build-system npm --module-layout modulith --with-peer-context --with ci,dev-env,toolchain": {
-    "README.md": "4cfacdd888880683c2652e6d3b49ad8e41c19612851a44b5ebba057ce0e71083",
+    "README.md": "7b8b09c2a345873e07cf35da26c515c9a6108373952b756062099017e79e27a2",
     "package.json": "3119659d183c2da419c0ef0d9de597cc9bb69e0e7a6ac7d8d9b70369f83f0907",
-    ".devcontainer/devcontainer.json": "2c66c5174e94541fe22282a8d00d3b9806c09601ccdd15defd29f809c7a710a4",
+    ".devcontainer/devcontainer.json": "119b0a3afc726b3e3c61ff854fc95a07b9f5a2df3ba3e46d0095f21dfc95a6c6",
     "application/cli/package.json": "f8828d1e2591c3ff2e5bf5de08a9e3177e4d42c9a8f409b78d609097291286ed",
     "application/cli/src/main.ts": "703f0c1285b9496c3a700d9189590023f74f466e710d2a132c3bc371925bd787"
   },
   "keel new --stack ts-cli --build-system npm --module-layout modulith --with-peer-context --with dev-env": {
-    "README.md": "1907940649fae648f00f6865a24865ec4614d37562cf47a12382c604862d33e2",
+    "README.md": "9462fe8e014c80317843586274d1c3b333b61b886a5f59e7ab667d1c63d46d99",
     "package.json": "3119659d183c2da419c0ef0d9de597cc9bb69e0e7a6ac7d8d9b70369f83f0907",
-    ".devcontainer/devcontainer.json": "2c66c5174e94541fe22282a8d00d3b9806c09601ccdd15defd29f809c7a710a4",
+    ".devcontainer/devcontainer.json": "119b0a3afc726b3e3c61ff854fc95a07b9f5a2df3ba3e46d0095f21dfc95a6c6",
     "application/cli/package.json": "f8828d1e2591c3ff2e5bf5de08a9e3177e4d42c9a8f409b78d609097291286ed",
     "application/cli/src/main.ts": "703f0c1285b9496c3a700d9189590023f74f466e710d2a132c3bc371925bd787"
   },
   "keel new --stack ts-cli --build-system pnpm --module-layout basic": {
-    "README.md": "b4cf34b4d93959d43cd43ab2ccd785d62e1d3e68e7ea1368983f0ad74c0e3e8f",
+    "README.md": "feb36ef1951acb451dab8107ef60b0e54fab0ca168e7b0a276f24dfe1f0eed59",
     "package.json": "dd390cb67d13223609851f7815044f10a85a1721543001efe0e6ed4e2d45e3b2",
-    ".devcontainer/devcontainer.json": "0e54814ad13d913c9cb5949dcae7103e42e819c3ec40eebfd36067b76261454e",
+    ".devcontainer/devcontainer.json": "933e63c1eb1d4b30cecb8aef4f34df0f964eb5e9c806643d87610e58be118057",
     "application/cli/package.json": "d8e95aa1992dba39bcc2a3e135bba4aed051d26731e9c601c060ef2c68f4a99b",
     "application/cli/src/main.ts": "e16d2348310c15faaa3bdc75d9932a7ef63791ec7bd5192f606964883c0dbcc8"
   },
   "keel new --stack ts-cli --build-system pnpm --module-layout basic --with ci,dev-env,toolchain": {
-    "README.md": "8193c8ede85efb918b5d54e9220eff246b870daef2d4a397d109d4f1d91b59a6",
+    "README.md": "c06353c43949dc82d9fd917ec39d347e40f4b5bbd169e72580c8960e15fcb600",
     "package.json": "dd390cb67d13223609851f7815044f10a85a1721543001efe0e6ed4e2d45e3b2",
-    ".devcontainer/devcontainer.json": "60d7f97834aa8bdfcd07bd60dd8740749e9410893e8cc0abf13ed70facb0f512",
+    ".devcontainer/devcontainer.json": "5e996f2bfedc8838e04f0a4602a501618721b23cbe4263c9c55bbd300fa50da5",
     "application/cli/package.json": "d8e95aa1992dba39bcc2a3e135bba4aed051d26731e9c601c060ef2c68f4a99b",
     "application/cli/src/main.ts": "e16d2348310c15faaa3bdc75d9932a7ef63791ec7bd5192f606964883c0dbcc8"
   },
   "keel new --stack ts-cli --build-system pnpm --module-layout basic --with dev-env": {
-    "README.md": "e5942792d197bae21819d564015592504b583e4495d564f406c56ca8a6d4cb54",
+    "README.md": "805f273c37dd1e92a12319b5cf06e63d434a24b899cd8f4fec6cbad480cff8ec",
     "package.json": "dd390cb67d13223609851f7815044f10a85a1721543001efe0e6ed4e2d45e3b2",
-    ".devcontainer/devcontainer.json": "60d7f97834aa8bdfcd07bd60dd8740749e9410893e8cc0abf13ed70facb0f512",
+    ".devcontainer/devcontainer.json": "5e996f2bfedc8838e04f0a4602a501618721b23cbe4263c9c55bbd300fa50da5",
     "application/cli/package.json": "d8e95aa1992dba39bcc2a3e135bba4aed051d26731e9c601c060ef2c68f4a99b",
     "application/cli/src/main.ts": "e16d2348310c15faaa3bdc75d9932a7ef63791ec7bd5192f606964883c0dbcc8"
   },
   "keel new --stack ts-cli --build-system pnpm --module-layout modulith": {
-    "README.md": "5a4f48749baaddf503743abc36a10bc4cc42d0db7ac847ac2d71e83a7205c849",
+    "README.md": "a98b8cb972a099e3212ddb720129db113bfa6be79b43863d6be95ef530a0b7a7",
     "package.json": "12172783a5d21da63ac08c8aca5c8659cc080646eaa8525ff5365f114cf19197",
-    ".devcontainer/devcontainer.json": "0e54814ad13d913c9cb5949dcae7103e42e819c3ec40eebfd36067b76261454e",
+    ".devcontainer/devcontainer.json": "933e63c1eb1d4b30cecb8aef4f34df0f964eb5e9c806643d87610e58be118057",
     "application/cli/package.json": "c3b234004cd5c6460df1bacebbabb36d2e58b1da5e74e43a446ea0f30dfefb7b",
     "application/cli/src/main.ts": "01badc430684047c0cf721fc7506132a7e4427a54d05c27dff063ba20d04dd8e"
   },
   "keel new --stack ts-cli --build-system pnpm --module-layout modulith && keel add module orders --consumes greeting && keel add module shipping --consumes orders": {
-    "README.md": "5a4f48749baaddf503743abc36a10bc4cc42d0db7ac847ac2d71e83a7205c849",
+    "README.md": "a98b8cb972a099e3212ddb720129db113bfa6be79b43863d6be95ef530a0b7a7",
     "package.json": "12172783a5d21da63ac08c8aca5c8659cc080646eaa8525ff5365f114cf19197",
-    ".devcontainer/devcontainer.json": "0e54814ad13d913c9cb5949dcae7103e42e819c3ec40eebfd36067b76261454e",
+    ".devcontainer/devcontainer.json": "933e63c1eb1d4b30cecb8aef4f34df0f964eb5e9c806643d87610e58be118057",
     "application/cli/package.json": "ee189528992b35664326b592410999138e1754ee895e67e131e3ab23bcd9bf55",
     "application/cli/src/main.ts": "41f38e12feeb00bbcb00d4dd6b4e4ff757ede845ef6a9b3d1f5bd461d2527d52"
   },
   "keel new --stack ts-cli --build-system pnpm --module-layout modulith --with ci,dev-env,toolchain": {
-    "README.md": "f2b56bc2b70241996b21526038d7e51fd971406e18866f2db8017d3502eecd08",
+    "README.md": "5348a0bce2833d948d6acf0f1ae8892e1d73009bf769e916152e233524bf1679",
     "package.json": "12172783a5d21da63ac08c8aca5c8659cc080646eaa8525ff5365f114cf19197",
-    ".devcontainer/devcontainer.json": "60d7f97834aa8bdfcd07bd60dd8740749e9410893e8cc0abf13ed70facb0f512",
+    ".devcontainer/devcontainer.json": "5e996f2bfedc8838e04f0a4602a501618721b23cbe4263c9c55bbd300fa50da5",
     "application/cli/package.json": "c3b234004cd5c6460df1bacebbabb36d2e58b1da5e74e43a446ea0f30dfefb7b",
     "application/cli/src/main.ts": "01badc430684047c0cf721fc7506132a7e4427a54d05c27dff063ba20d04dd8e"
   },
   "keel new --stack ts-cli --build-system pnpm --module-layout modulith --with dev-env": {
-    "README.md": "2b2a265855f8d9eeef57cdda9385a4e953d889833895599740ad2f2046ecfe20",
+    "README.md": "f3a053f3bc94140ac478c7738fde99b9f122b3f98dd10e243edf6d7fda527794",
     "package.json": "12172783a5d21da63ac08c8aca5c8659cc080646eaa8525ff5365f114cf19197",
-    ".devcontainer/devcontainer.json": "60d7f97834aa8bdfcd07bd60dd8740749e9410893e8cc0abf13ed70facb0f512",
+    ".devcontainer/devcontainer.json": "5e996f2bfedc8838e04f0a4602a501618721b23cbe4263c9c55bbd300fa50da5",
     "application/cli/package.json": "c3b234004cd5c6460df1bacebbabb36d2e58b1da5e74e43a446ea0f30dfefb7b",
     "application/cli/src/main.ts": "01badc430684047c0cf721fc7506132a7e4427a54d05c27dff063ba20d04dd8e"
   },
   "keel new --stack ts-cli --build-system pnpm --module-layout modulith --with-peer-context": {
-    "README.md": "5a4f48749baaddf503743abc36a10bc4cc42d0db7ac847ac2d71e83a7205c849",
+    "README.md": "a98b8cb972a099e3212ddb720129db113bfa6be79b43863d6be95ef530a0b7a7",
     "package.json": "12172783a5d21da63ac08c8aca5c8659cc080646eaa8525ff5365f114cf19197",
-    ".devcontainer/devcontainer.json": "0e54814ad13d913c9cb5949dcae7103e42e819c3ec40eebfd36067b76261454e",
+    ".devcontainer/devcontainer.json": "933e63c1eb1d4b30cecb8aef4f34df0f964eb5e9c806643d87610e58be118057",
     "application/cli/package.json": "7bf3647b44b687dc4f8c634f0d21576768f017b3816fd1f1433327da35613c26",
     "application/cli/src/main.ts": "703f0c1285b9496c3a700d9189590023f74f466e710d2a132c3bc371925bd787"
   },
   "keel new --stack ts-cli --build-system pnpm --module-layout modulith --with-peer-context && keel add module orders --consumes greeting && keel add module shipping --consumes orders": {
-    "README.md": "5a4f48749baaddf503743abc36a10bc4cc42d0db7ac847ac2d71e83a7205c849",
+    "README.md": "a98b8cb972a099e3212ddb720129db113bfa6be79b43863d6be95ef530a0b7a7",
     "package.json": "12172783a5d21da63ac08c8aca5c8659cc080646eaa8525ff5365f114cf19197",
-    ".devcontainer/devcontainer.json": "0e54814ad13d913c9cb5949dcae7103e42e819c3ec40eebfd36067b76261454e",
+    ".devcontainer/devcontainer.json": "933e63c1eb1d4b30cecb8aef4f34df0f964eb5e9c806643d87610e58be118057",
     "application/cli/package.json": "ede20ddc95b3cd184d84d95793fdcb044b8bdee5487e204fc4ac60ee832c930c",
     "application/cli/src/main.ts": "8192f84dab65577170a928873ba33042592db1d4fe5244b783a3867548974ec2"
   },
   "keel new --stack ts-cli --build-system pnpm --module-layout modulith --with-peer-context --with ci,dev-env,toolchain": {
-    "README.md": "f2b56bc2b70241996b21526038d7e51fd971406e18866f2db8017d3502eecd08",
+    "README.md": "5348a0bce2833d948d6acf0f1ae8892e1d73009bf769e916152e233524bf1679",
     "package.json": "12172783a5d21da63ac08c8aca5c8659cc080646eaa8525ff5365f114cf19197",
-    ".devcontainer/devcontainer.json": "60d7f97834aa8bdfcd07bd60dd8740749e9410893e8cc0abf13ed70facb0f512",
+    ".devcontainer/devcontainer.json": "5e996f2bfedc8838e04f0a4602a501618721b23cbe4263c9c55bbd300fa50da5",
     "application/cli/package.json": "7bf3647b44b687dc4f8c634f0d21576768f017b3816fd1f1433327da35613c26",
     "application/cli/src/main.ts": "703f0c1285b9496c3a700d9189590023f74f466e710d2a132c3bc371925bd787"
   },
   "keel new --stack ts-cli --build-system pnpm --module-layout modulith --with-peer-context --with dev-env": {
-    "README.md": "2b2a265855f8d9eeef57cdda9385a4e953d889833895599740ad2f2046ecfe20",
+    "README.md": "f3a053f3bc94140ac478c7738fde99b9f122b3f98dd10e243edf6d7fda527794",
     "package.json": "12172783a5d21da63ac08c8aca5c8659cc080646eaa8525ff5365f114cf19197",
-    ".devcontainer/devcontainer.json": "60d7f97834aa8bdfcd07bd60dd8740749e9410893e8cc0abf13ed70facb0f512",
+    ".devcontainer/devcontainer.json": "5e996f2bfedc8838e04f0a4602a501618721b23cbe4263c9c55bbd300fa50da5",
     "application/cli/package.json": "7bf3647b44b687dc4f8c634f0d21576768f017b3816fd1f1433327da35613c26",
     "application/cli/src/main.ts": "703f0c1285b9496c3a700d9189590023f74f466e710d2a132c3bc371925bd787"
   },
   "keel new --stack ts-cli-http --build-system npm --module-layout basic": {
-    "README.md": "620af94cd104f3214dd3d5f40ce427ca63eaec37007f65639590ee38eae16ea3",
+    "README.md": "5c505fa8c7586bf8fdcb093860a2675db56034e90dec4bdf7d9f31a514af100b",
     "package.json": "df7743bd3604d5dd84dd40046678f62e5dc303f2b1fbabf0a71152f98d43ac5e",
-    ".devcontainer/devcontainer.json": "ffeacb8acd78da26355a8cb3e490457a50864120826165f707ee233c9e22ccea",
+    ".devcontainer/devcontainer.json": "98c2c47cb4d931b58cd5659734d18f840bfaee0d2d13f4b61aa6a7fa8a4eec3a",
     "application/cli/package.json": "be7d194a1c50d6432ab25714f23c0cb73401999e781c5ba4338d07cd1d900868",
     "application/cli/src/main.ts": "e16d2348310c15faaa3bdc75d9932a7ef63791ec7bd5192f606964883c0dbcc8",
     "application/rest/package.json": "64cba9762ff016ebcd719b355effe979a3f29cb4d689aa055d5c2cf82d7c730a",
     "application/rest/src/main.ts": "e8dd9bee712218faec7b7afd1e9624f5ceb59333454f1b2b001cb2cedde19043"
   },
   "keel new --stack ts-cli-http --build-system npm --module-layout basic --with ci,containerization,persistence,distribution,iac,toolchain": {
-    "README.md": "6f92c5c8d9235922b98073a6167b2421ecc67999c1b6c013ec0b7fc21ea89897",
+    "README.md": "d2634feba4f1c7b99a2b1ae5aa5fd4fc40563203f7b18b4e8121faeb8be807a4",
     "package.json": "df7743bd3604d5dd84dd40046678f62e5dc303f2b1fbabf0a71152f98d43ac5e",
-    ".devcontainer/devcontainer.json": "ffeacb8acd78da26355a8cb3e490457a50864120826165f707ee233c9e22ccea",
+    ".devcontainer/devcontainer.json": "98c2c47cb4d931b58cd5659734d18f840bfaee0d2d13f4b61aa6a7fa8a4eec3a",
     "application/cli/package.json": "be7d194a1c50d6432ab25714f23c0cb73401999e781c5ba4338d07cd1d900868",
     "application/cli/src/main.ts": "e16d2348310c15faaa3bdc75d9932a7ef63791ec7bd5192f606964883c0dbcc8",
     "application/rest/package.json": "79b83ddf10892711c1b1cc1713df9d6ad1cecd91808aebfc790cbfcdba897031",
     "application/rest/src/main.ts": "f6bd1d799a4b410ab0524148042571bfb8d6acd9a5288c582621ae8afd14c272"
   },
   "keel new --stack ts-cli-http --build-system npm --module-layout basic --with ci,containerization,persistence,distribution,iac,toolchain (README.md seeded)": {
-    "README.md": "42da5accd4654ff704bb4d1f6520c89693e675e60d8ab79a68a5b746053ea8e7",
+    "README.md": "c88078f295aab052d38aa121071500b44d36ab281f5a807620c8fae74e55c677",
     "package.json": "df7743bd3604d5dd84dd40046678f62e5dc303f2b1fbabf0a71152f98d43ac5e",
-    ".devcontainer/devcontainer.json": "ffeacb8acd78da26355a8cb3e490457a50864120826165f707ee233c9e22ccea",
+    ".devcontainer/devcontainer.json": "98c2c47cb4d931b58cd5659734d18f840bfaee0d2d13f4b61aa6a7fa8a4eec3a",
     "application/cli/package.json": "be7d194a1c50d6432ab25714f23c0cb73401999e781c5ba4338d07cd1d900868",
     "application/cli/src/main.ts": "e16d2348310c15faaa3bdc75d9932a7ef63791ec7bd5192f606964883c0dbcc8",
     "application/rest/package.json": "79b83ddf10892711c1b1cc1713df9d6ad1cecd91808aebfc790cbfcdba897031",
     "application/rest/src/main.ts": "f6bd1d799a4b410ab0524148042571bfb8d6acd9a5288c582621ae8afd14c272"
   },
   "keel new --stack ts-cli-http --build-system npm --module-layout basic --with ci,containerization,persistence,distribution,iac,toolchain --set persistence/database-compose:migrations=liquibase": {
-    "README.md": "822843509c9f1454ca7d05697d827346cfb5c2198bed2c4657c70210fef20c9b",
+    "README.md": "d03ec2728b1ddb05608f175173b312782aeb69dd823a959241623c940a9905e5",
     "package.json": "df7743bd3604d5dd84dd40046678f62e5dc303f2b1fbabf0a71152f98d43ac5e",
-    ".devcontainer/devcontainer.json": "ffeacb8acd78da26355a8cb3e490457a50864120826165f707ee233c9e22ccea",
+    ".devcontainer/devcontainer.json": "98c2c47cb4d931b58cd5659734d18f840bfaee0d2d13f4b61aa6a7fa8a4eec3a",
     "application/cli/package.json": "be7d194a1c50d6432ab25714f23c0cb73401999e781c5ba4338d07cd1d900868",
     "application/cli/src/main.ts": "e16d2348310c15faaa3bdc75d9932a7ef63791ec7bd5192f606964883c0dbcc8",
     "application/rest/package.json": "79b83ddf10892711c1b1cc1713df9d6ad1cecd91808aebfc790cbfcdba897031",
     "application/rest/src/main.ts": "f6bd1d799a4b410ab0524148042571bfb8d6acd9a5288c582621ae8afd14c272"
   },
   "keel new --stack ts-cli-http --build-system npm --module-layout modulith": {
-    "README.md": "7f8d07fb1f5e0c4e2c7b02df3b018b510928529006cee0cbfeaece3447d152ac",
+    "README.md": "f815c1b383b8cdf2a206e7dc56ec584f1881f63118fa6f2af749361baca6dec6",
     "package.json": "8231b213c00ca1420b3fee5442354fc814e43288f4b9fed7f134dd4735fba67f",
-    ".devcontainer/devcontainer.json": "ffeacb8acd78da26355a8cb3e490457a50864120826165f707ee233c9e22ccea",
+    ".devcontainer/devcontainer.json": "98c2c47cb4d931b58cd5659734d18f840bfaee0d2d13f4b61aa6a7fa8a4eec3a",
     "application/cli/package.json": "8c23c7fd6c5f69118b28444ffda69d57890abeda8160b1ae0ced90ba339e0007",
     "application/cli/src/main.ts": "01badc430684047c0cf721fc7506132a7e4427a54d05c27dff063ba20d04dd8e",
     "application/rest/package.json": "d548ef2861021de4ed364c83407f0e3aa5522638e11913f2e182754fbcfa7283",
     "application/rest/src/main.ts": "0881fb4801e62359016be9875ea882ffcf12be1c97a2c8f7fee75154f8caf0cc"
   },
   "keel new --stack ts-cli-http --build-system npm --module-layout modulith && keel add module orders --consumes greeting && keel add module shipping --consumes orders": {
-    "README.md": "7f8d07fb1f5e0c4e2c7b02df3b018b510928529006cee0cbfeaece3447d152ac",
+    "README.md": "f815c1b383b8cdf2a206e7dc56ec584f1881f63118fa6f2af749361baca6dec6",
     "package.json": "8231b213c00ca1420b3fee5442354fc814e43288f4b9fed7f134dd4735fba67f",
-    ".devcontainer/devcontainer.json": "ffeacb8acd78da26355a8cb3e490457a50864120826165f707ee233c9e22ccea",
+    ".devcontainer/devcontainer.json": "98c2c47cb4d931b58cd5659734d18f840bfaee0d2d13f4b61aa6a7fa8a4eec3a",
     "application/cli/package.json": "917d2e21bffb61e99f3c9387014f831d078358d467adcdcaf927e9c3b5d3c010",
     "application/cli/src/main.ts": "41f38e12feeb00bbcb00d4dd6b4e4ff757ede845ef6a9b3d1f5bd461d2527d52",
     "application/rest/package.json": "6db627ae9c6c9326311ffafeb18542f194cfec46c563f37cb7cebf3044a99d88",
     "application/rest/src/main.ts": "25c25828be06d56928d10ec3f4f669b6c0d6bb3d48bd34a8b7a59fce55fee877"
   },
   "keel new --stack ts-cli-http --build-system npm --module-layout modulith --with ci,containerization,persistence,distribution,iac,toolchain": {
-    "README.md": "ac60cbadc7c4978bb567ca9672479b9640a7f0f57b91cf9625fc18acf2296945",
+    "README.md": "ab9995568ae087d227682299618fb9ef333d8bee66232a88ea28badaba518d0e",
     "package.json": "8231b213c00ca1420b3fee5442354fc814e43288f4b9fed7f134dd4735fba67f",
-    ".devcontainer/devcontainer.json": "ffeacb8acd78da26355a8cb3e490457a50864120826165f707ee233c9e22ccea",
+    ".devcontainer/devcontainer.json": "98c2c47cb4d931b58cd5659734d18f840bfaee0d2d13f4b61aa6a7fa8a4eec3a",
     "application/cli/package.json": "8c23c7fd6c5f69118b28444ffda69d57890abeda8160b1ae0ced90ba339e0007",
     "application/cli/src/main.ts": "01badc430684047c0cf721fc7506132a7e4427a54d05c27dff063ba20d04dd8e",
     "application/rest/package.json": "d548ef2861021de4ed364c83407f0e3aa5522638e11913f2e182754fbcfa7283",
     "application/rest/src/main.ts": "2cf0177d76cfe419ab7e92e6320bf85dab447da6eeeca9dfdbf7476149f7054e"
   },
   "keel new --stack ts-cli-http --build-system npm --module-layout modulith --with-peer-context": {
-    "README.md": "7f8d07fb1f5e0c4e2c7b02df3b018b510928529006cee0cbfeaece3447d152ac",
+    "README.md": "f815c1b383b8cdf2a206e7dc56ec584f1881f63118fa6f2af749361baca6dec6",
     "package.json": "8231b213c00ca1420b3fee5442354fc814e43288f4b9fed7f134dd4735fba67f",
-    ".devcontainer/devcontainer.json": "ffeacb8acd78da26355a8cb3e490457a50864120826165f707ee233c9e22ccea",
+    ".devcontainer/devcontainer.json": "98c2c47cb4d931b58cd5659734d18f840bfaee0d2d13f4b61aa6a7fa8a4eec3a",
     "application/cli/package.json": "f8828d1e2591c3ff2e5bf5de08a9e3177e4d42c9a8f409b78d609097291286ed",
     "application/cli/src/main.ts": "703f0c1285b9496c3a700d9189590023f74f466e710d2a132c3bc371925bd787",
     "application/rest/package.json": "f2f52e748d2aa8e3288fa08ff0498d4169cc8008e1f381fbca17fcf661597198",
     "application/rest/src/main.ts": "e0002566573e5a9b3d0692d1ea1098731c665c2df2d472a3fb7525187b9089a8"
   },
   "keel new --stack ts-cli-http --build-system npm --module-layout modulith --with-peer-context && keel add module orders --consumes greeting && keel add module shipping --consumes orders": {
-    "README.md": "7f8d07fb1f5e0c4e2c7b02df3b018b510928529006cee0cbfeaece3447d152ac",
+    "README.md": "f815c1b383b8cdf2a206e7dc56ec584f1881f63118fa6f2af749361baca6dec6",
     "package.json": "8231b213c00ca1420b3fee5442354fc814e43288f4b9fed7f134dd4735fba67f",
-    ".devcontainer/devcontainer.json": "ffeacb8acd78da26355a8cb3e490457a50864120826165f707ee233c9e22ccea",
+    ".devcontainer/devcontainer.json": "98c2c47cb4d931b58cd5659734d18f840bfaee0d2d13f4b61aa6a7fa8a4eec3a",
     "application/cli/package.json": "32269c6991192f1d766ea1d27027d76d447091cd37f48b8651da3fcc32e52c50",
     "application/cli/src/main.ts": "8192f84dab65577170a928873ba33042592db1d4fe5244b783a3867548974ec2",
     "application/rest/package.json": "4bd4b2ecd26f16fd78860fa97241133fc930d9005a4a511d6104b9adf29e0335",
     "application/rest/src/main.ts": "bc1e2554c26d88246b0375f001f118ef6951967a0401bf0461db554b714c3c6b"
   },
   "keel new --stack ts-cli-http --build-system npm --module-layout modulith --with-peer-context --with ci,containerization,persistence,distribution,iac,toolchain": {
-    "README.md": "ac60cbadc7c4978bb567ca9672479b9640a7f0f57b91cf9625fc18acf2296945",
+    "README.md": "ab9995568ae087d227682299618fb9ef333d8bee66232a88ea28badaba518d0e",
     "package.json": "8231b213c00ca1420b3fee5442354fc814e43288f4b9fed7f134dd4735fba67f",
-    ".devcontainer/devcontainer.json": "ffeacb8acd78da26355a8cb3e490457a50864120826165f707ee233c9e22ccea",
+    ".devcontainer/devcontainer.json": "98c2c47cb4d931b58cd5659734d18f840bfaee0d2d13f4b61aa6a7fa8a4eec3a",
     "application/cli/package.json": "f8828d1e2591c3ff2e5bf5de08a9e3177e4d42c9a8f409b78d609097291286ed",
     "application/cli/src/main.ts": "703f0c1285b9496c3a700d9189590023f74f466e710d2a132c3bc371925bd787",
     "application/rest/package.json": "f2f52e748d2aa8e3288fa08ff0498d4169cc8008e1f381fbca17fcf661597198",
     "application/rest/src/main.ts": "1b06666433b58b72509c224000cc7d92509e400a1db8bb811ac9d03b6624b3dd"
   },
   "keel new --stack ts-cli-http --build-system pnpm --module-layout basic": {
-    "README.md": "e2810f279f45e443e9bd3a944f1605f42f99a67fb22fba688c4bc76d4f76542e",
+    "README.md": "b6f70e75abd9eec51938bb23607893212073dcdc33274492e08d0ac9dc53a509",
     "package.json": "66010605e93fe3bfe8446285f17b22fe831f938025bb29f313056c300dc8fde1",
-    ".devcontainer/devcontainer.json": "015dd45db727cd67226b0b7b9d4771a16936a9e2c121bdbeec1a3db00971b804",
+    ".devcontainer/devcontainer.json": "f07ca12fc9b01a112afb27e1f85a4e39ba90d54cb022044e25bcd643c2802afd",
     "application/cli/package.json": "d8e95aa1992dba39bcc2a3e135bba4aed051d26731e9c601c060ef2c68f4a99b",
     "application/cli/src/main.ts": "e16d2348310c15faaa3bdc75d9932a7ef63791ec7bd5192f606964883c0dbcc8",
     "application/rest/package.json": "7e344c4daa246f9e320cc9bc97c3d498c1fe16de22d6424ad3bc8f1ca0d1c8c8",
     "application/rest/src/main.ts": "e8dd9bee712218faec7b7afd1e9624f5ceb59333454f1b2b001cb2cedde19043"
   },
   "keel new --stack ts-cli-http --build-system pnpm --module-layout basic --with ci,containerization,persistence,distribution,iac,toolchain": {
-    "README.md": "8bf0ea9c74e054008f7f1e9f71294d6d4a929937a019712d3cbfdcfdee7888d4",
+    "README.md": "79c6060fa8a7c1ee8a210c66479d0a80c542af20207d49f35e4e3be1de1df7be",
     "package.json": "66010605e93fe3bfe8446285f17b22fe831f938025bb29f313056c300dc8fde1",
-    ".devcontainer/devcontainer.json": "015dd45db727cd67226b0b7b9d4771a16936a9e2c121bdbeec1a3db00971b804",
+    ".devcontainer/devcontainer.json": "f07ca12fc9b01a112afb27e1f85a4e39ba90d54cb022044e25bcd643c2802afd",
     "application/cli/package.json": "d8e95aa1992dba39bcc2a3e135bba4aed051d26731e9c601c060ef2c68f4a99b",
     "application/cli/src/main.ts": "e16d2348310c15faaa3bdc75d9932a7ef63791ec7bd5192f606964883c0dbcc8",
     "application/rest/package.json": "32386707a84a5ae207c7a063c441789378a095fb64a3a2e6cb26daeea73849c0",
     "application/rest/src/main.ts": "f6bd1d799a4b410ab0524148042571bfb8d6acd9a5288c582621ae8afd14c272"
   },
   "keel new --stack ts-cli-http --build-system pnpm --module-layout modulith": {
-    "README.md": "c24e89c4873edd0fbc8aa41ac8841bf50a518dfa6ebbf97622c19db0a465300b",
+    "README.md": "4f2423cf71d61146edeb878d77c264d1391d5b38425005bbcbffb64fd79142b5",
     "package.json": "5df91ae02e1b94987646cfe728c36c6d96504420db1884172cb021ad046a1fa5",
-    ".devcontainer/devcontainer.json": "015dd45db727cd67226b0b7b9d4771a16936a9e2c121bdbeec1a3db00971b804",
+    ".devcontainer/devcontainer.json": "f07ca12fc9b01a112afb27e1f85a4e39ba90d54cb022044e25bcd643c2802afd",
     "application/cli/package.json": "c3b234004cd5c6460df1bacebbabb36d2e58b1da5e74e43a446ea0f30dfefb7b",
     "application/cli/src/main.ts": "01badc430684047c0cf721fc7506132a7e4427a54d05c27dff063ba20d04dd8e",
     "application/rest/package.json": "b21ae3bb55800d91537435870716effa89dcabaae0f2f5f71291fe290780814a",
     "application/rest/src/main.ts": "0881fb4801e62359016be9875ea882ffcf12be1c97a2c8f7fee75154f8caf0cc"
   },
   "keel new --stack ts-cli-http --build-system pnpm --module-layout modulith && keel add module orders --consumes greeting && keel add module shipping --consumes orders": {
-    "README.md": "c24e89c4873edd0fbc8aa41ac8841bf50a518dfa6ebbf97622c19db0a465300b",
+    "README.md": "4f2423cf71d61146edeb878d77c264d1391d5b38425005bbcbffb64fd79142b5",
     "package.json": "5df91ae02e1b94987646cfe728c36c6d96504420db1884172cb021ad046a1fa5",
-    ".devcontainer/devcontainer.json": "015dd45db727cd67226b0b7b9d4771a16936a9e2c121bdbeec1a3db00971b804",
+    ".devcontainer/devcontainer.json": "f07ca12fc9b01a112afb27e1f85a4e39ba90d54cb022044e25bcd643c2802afd",
     "application/cli/package.json": "ee189528992b35664326b592410999138e1754ee895e67e131e3ab23bcd9bf55",
     "application/cli/src/main.ts": "41f38e12feeb00bbcb00d4dd6b4e4ff757ede845ef6a9b3d1f5bd461d2527d52",
     "application/rest/package.json": "13c2c6b557b1727ba916897714053b1201ebc8cbc07f4d05df4ae5147982738c",
     "application/rest/src/main.ts": "25c25828be06d56928d10ec3f4f669b6c0d6bb3d48bd34a8b7a59fce55fee877"
   },
   "keel new --stack ts-cli-http --build-system pnpm --module-layout modulith --with ci,containerization,persistence,distribution,iac,toolchain": {
-    "README.md": "8b7c0db78b6fb446659f432f07a7c693d63e30f3b87a488dd6d60de6d3b287e6",
+    "README.md": "9ba591733430528f6f8e78ffe069b8579ad7eed49f16287403a7dad4a24fc0a1",
     "package.json": "5df91ae02e1b94987646cfe728c36c6d96504420db1884172cb021ad046a1fa5",
-    ".devcontainer/devcontainer.json": "015dd45db727cd67226b0b7b9d4771a16936a9e2c121bdbeec1a3db00971b804",
+    ".devcontainer/devcontainer.json": "f07ca12fc9b01a112afb27e1f85a4e39ba90d54cb022044e25bcd643c2802afd",
     "application/cli/package.json": "c3b234004cd5c6460df1bacebbabb36d2e58b1da5e74e43a446ea0f30dfefb7b",
     "application/cli/src/main.ts": "01badc430684047c0cf721fc7506132a7e4427a54d05c27dff063ba20d04dd8e",
     "application/rest/package.json": "b21ae3bb55800d91537435870716effa89dcabaae0f2f5f71291fe290780814a",
     "application/rest/src/main.ts": "2cf0177d76cfe419ab7e92e6320bf85dab447da6eeeca9dfdbf7476149f7054e"
   },
   "keel new --stack ts-cli-http --build-system pnpm --module-layout modulith --with-peer-context": {
-    "README.md": "c24e89c4873edd0fbc8aa41ac8841bf50a518dfa6ebbf97622c19db0a465300b",
+    "README.md": "4f2423cf71d61146edeb878d77c264d1391d5b38425005bbcbffb64fd79142b5",
     "package.json": "5df91ae02e1b94987646cfe728c36c6d96504420db1884172cb021ad046a1fa5",
-    ".devcontainer/devcontainer.json": "015dd45db727cd67226b0b7b9d4771a16936a9e2c121bdbeec1a3db00971b804",
+    ".devcontainer/devcontainer.json": "f07ca12fc9b01a112afb27e1f85a4e39ba90d54cb022044e25bcd643c2802afd",
     "application/cli/package.json": "7bf3647b44b687dc4f8c634f0d21576768f017b3816fd1f1433327da35613c26",
     "application/cli/src/main.ts": "703f0c1285b9496c3a700d9189590023f74f466e710d2a132c3bc371925bd787",
     "application/rest/package.json": "7a2a848822e59593d1756bf7d1ec0ca5e3094af065c547b8209702254d8e8399",
     "application/rest/src/main.ts": "e0002566573e5a9b3d0692d1ea1098731c665c2df2d472a3fb7525187b9089a8"
   },
   "keel new --stack ts-cli-http --build-system pnpm --module-layout modulith --with-peer-context && keel add module orders --consumes greeting && keel add module shipping --consumes orders": {
-    "README.md": "c24e89c4873edd0fbc8aa41ac8841bf50a518dfa6ebbf97622c19db0a465300b",
+    "README.md": "4f2423cf71d61146edeb878d77c264d1391d5b38425005bbcbffb64fd79142b5",
     "package.json": "5df91ae02e1b94987646cfe728c36c6d96504420db1884172cb021ad046a1fa5",
-    ".devcontainer/devcontainer.json": "015dd45db727cd67226b0b7b9d4771a16936a9e2c121bdbeec1a3db00971b804",
+    ".devcontainer/devcontainer.json": "f07ca12fc9b01a112afb27e1f85a4e39ba90d54cb022044e25bcd643c2802afd",
     "application/cli/package.json": "ede20ddc95b3cd184d84d95793fdcb044b8bdee5487e204fc4ac60ee832c930c",
     "application/cli/src/main.ts": "8192f84dab65577170a928873ba33042592db1d4fe5244b783a3867548974ec2",
     "application/rest/package.json": "d7002efe51e5e2d6532aca3168f00321fe95a351f197ef571c2a40bae79672ee",
     "application/rest/src/main.ts": "bc1e2554c26d88246b0375f001f118ef6951967a0401bf0461db554b714c3c6b"
   },
   "keel new --stack ts-cli-http --build-system pnpm --module-layout modulith --with-peer-context --with ci,containerization,persistence,distribution,iac,toolchain": {
-    "README.md": "8b7c0db78b6fb446659f432f07a7c693d63e30f3b87a488dd6d60de6d3b287e6",
+    "README.md": "9ba591733430528f6f8e78ffe069b8579ad7eed49f16287403a7dad4a24fc0a1",
     "package.json": "5df91ae02e1b94987646cfe728c36c6d96504420db1884172cb021ad046a1fa5",
-    ".devcontainer/devcontainer.json": "015dd45db727cd67226b0b7b9d4771a16936a9e2c121bdbeec1a3db00971b804",
+    ".devcontainer/devcontainer.json": "f07ca12fc9b01a112afb27e1f85a4e39ba90d54cb022044e25bcd643c2802afd",
     "application/cli/package.json": "7bf3647b44b687dc4f8c634f0d21576768f017b3816fd1f1433327da35613c26",
     "application/cli/src/main.ts": "703f0c1285b9496c3a700d9189590023f74f466e710d2a132c3bc371925bd787",
     "application/rest/package.json": "7a2a848822e59593d1756bf7d1ec0ca5e3094af065c547b8209702254d8e8399",
     "application/rest/src/main.ts": "1b06666433b58b72509c224000cc7d92509e400a1db8bb811ac9d03b6624b3dd"
   },
   "keel new --stack ts-http --build-system npm --module-layout basic": {
-    "README.md": "8d171d49aab605f98fa053aba8a9cc85bb16385de216ebb8109abd3232ea967d",
+    "README.md": "ca1b9af05a703081a5a21c28d77421f5a80b6d8866b0dd578db5604b8bcfa5fc",
     "package.json": "50a9bb8e299a49a835413e0877711179d050469f806d162b75cb11b7221be1ac",
-    ".devcontainer/devcontainer.json": "ffeacb8acd78da26355a8cb3e490457a50864120826165f707ee233c9e22ccea",
+    ".devcontainer/devcontainer.json": "98c2c47cb4d931b58cd5659734d18f840bfaee0d2d13f4b61aa6a7fa8a4eec3a",
     "application/rest/package.json": "64cba9762ff016ebcd719b355effe979a3f29cb4d689aa055d5c2cf82d7c730a",
     "application/rest/src/main.ts": "e8dd9bee712218faec7b7afd1e9624f5ceb59333454f1b2b001cb2cedde19043"
   },
   "keel new --stack ts-http --build-system npm --module-layout basic --with ci,containerization,persistence,distribution,iac,toolchain": {
-    "README.md": "f14a6cfe87511cc375fdbeb3766bd58a1a1ee0b14b1cf84d996032efba7c1f1f",
+    "README.md": "6dac2f3a11c56faa74fd3a6af73bf4db4f36bb55883222b9bf4486780e367fed",
     "package.json": "50a9bb8e299a49a835413e0877711179d050469f806d162b75cb11b7221be1ac",
-    ".devcontainer/devcontainer.json": "ffeacb8acd78da26355a8cb3e490457a50864120826165f707ee233c9e22ccea",
+    ".devcontainer/devcontainer.json": "98c2c47cb4d931b58cd5659734d18f840bfaee0d2d13f4b61aa6a7fa8a4eec3a",
     "application/rest/package.json": "79b83ddf10892711c1b1cc1713df9d6ad1cecd91808aebfc790cbfcdba897031",
     "application/rest/src/main.ts": "f6bd1d799a4b410ab0524148042571bfb8d6acd9a5288c582621ae8afd14c272"
   },
   "keel new --stack ts-http --build-system npm --module-layout basic --with ci,containerization,persistence,distribution,iac,toolchain (README.md seeded)": {
-    "README.md": "fb3f98a22ce0d12cda42ddd8ff13c7926ba592596255a62e3a9835ac69a793da",
+    "README.md": "213042b2d2dd652724d63d597f5c0f9a948cce0cbcd0c80940c8bb10d03cfb24",
     "package.json": "50a9bb8e299a49a835413e0877711179d050469f806d162b75cb11b7221be1ac",
-    ".devcontainer/devcontainer.json": "ffeacb8acd78da26355a8cb3e490457a50864120826165f707ee233c9e22ccea",
+    ".devcontainer/devcontainer.json": "98c2c47cb4d931b58cd5659734d18f840bfaee0d2d13f4b61aa6a7fa8a4eec3a",
     "application/rest/package.json": "79b83ddf10892711c1b1cc1713df9d6ad1cecd91808aebfc790cbfcdba897031",
     "application/rest/src/main.ts": "f6bd1d799a4b410ab0524148042571bfb8d6acd9a5288c582621ae8afd14c272"
   },
   "keel new --stack ts-http --build-system npm --module-layout basic --with ci,containerization,persistence,distribution,iac,toolchain --set persistence/database-compose:migrations=liquibase": {
-    "README.md": "5d17e8791e6d0f4374125094b1f71777830e7d396cffa5e0b439bf4a7aa87fbd",
+    "README.md": "5b3ab99e690c515f9ef157eb1b890d4ad22c0a02266a024ec3e78d1c982128db",
     "package.json": "50a9bb8e299a49a835413e0877711179d050469f806d162b75cb11b7221be1ac",
-    ".devcontainer/devcontainer.json": "ffeacb8acd78da26355a8cb3e490457a50864120826165f707ee233c9e22ccea",
+    ".devcontainer/devcontainer.json": "98c2c47cb4d931b58cd5659734d18f840bfaee0d2d13f4b61aa6a7fa8a4eec3a",
     "application/rest/package.json": "79b83ddf10892711c1b1cc1713df9d6ad1cecd91808aebfc790cbfcdba897031",
     "application/rest/src/main.ts": "f6bd1d799a4b410ab0524148042571bfb8d6acd9a5288c582621ae8afd14c272"
   },
   "keel new --stack ts-http --build-system npm --module-layout modulith": {
-    "README.md": "3820aef3ec799550558346f82b7c3510424b8a2c82bed61a2241a21afb45cee2",
+    "README.md": "655efe9236b2b408b131a600e183fa9a6db0b066fddddf25bb8cf043ca3d11aa",
     "package.json": "f24c705b637a7fe5395e67177bf5ab865f58c9a5cd2d60a0af4eace73da3487d",
-    ".devcontainer/devcontainer.json": "ffeacb8acd78da26355a8cb3e490457a50864120826165f707ee233c9e22ccea",
+    ".devcontainer/devcontainer.json": "98c2c47cb4d931b58cd5659734d18f840bfaee0d2d13f4b61aa6a7fa8a4eec3a",
     "application/rest/package.json": "d548ef2861021de4ed364c83407f0e3aa5522638e11913f2e182754fbcfa7283",
     "application/rest/src/main.ts": "0881fb4801e62359016be9875ea882ffcf12be1c97a2c8f7fee75154f8caf0cc"
   },
   "keel new --stack ts-http --build-system npm --module-layout modulith && keel add module orders --consumes greeting && keel add module shipping --consumes orders": {
-    "README.md": "3820aef3ec799550558346f82b7c3510424b8a2c82bed61a2241a21afb45cee2",
+    "README.md": "655efe9236b2b408b131a600e183fa9a6db0b066fddddf25bb8cf043ca3d11aa",
     "package.json": "f24c705b637a7fe5395e67177bf5ab865f58c9a5cd2d60a0af4eace73da3487d",
-    ".devcontainer/devcontainer.json": "ffeacb8acd78da26355a8cb3e490457a50864120826165f707ee233c9e22ccea",
+    ".devcontainer/devcontainer.json": "98c2c47cb4d931b58cd5659734d18f840bfaee0d2d13f4b61aa6a7fa8a4eec3a",
     "application/rest/package.json": "6db627ae9c6c9326311ffafeb18542f194cfec46c563f37cb7cebf3044a99d88",
     "application/rest/src/main.ts": "25c25828be06d56928d10ec3f4f669b6c0d6bb3d48bd34a8b7a59fce55fee877"
   },
   "keel new --stack ts-http --build-system npm --module-layout modulith --with ci,containerization,persistence,distribution,iac,toolchain": {
-    "README.md": "4f4565e3a456f6df7729466e7ef2b0e7bb86b54cbe5c3ffb081cd7d042ce6ffc",
+    "README.md": "3e5f185793964afaf40d96eaf42484e0fd130397ddcb96b506ef4b8008502712",
     "package.json": "f24c705b637a7fe5395e67177bf5ab865f58c9a5cd2d60a0af4eace73da3487d",
-    ".devcontainer/devcontainer.json": "ffeacb8acd78da26355a8cb3e490457a50864120826165f707ee233c9e22ccea",
+    ".devcontainer/devcontainer.json": "98c2c47cb4d931b58cd5659734d18f840bfaee0d2d13f4b61aa6a7fa8a4eec3a",
     "application/rest/package.json": "d548ef2861021de4ed364c83407f0e3aa5522638e11913f2e182754fbcfa7283",
     "application/rest/src/main.ts": "2cf0177d76cfe419ab7e92e6320bf85dab447da6eeeca9dfdbf7476149f7054e"
   },
   "keel new --stack ts-http --build-system npm --module-layout modulith --with-peer-context": {
-    "README.md": "3820aef3ec799550558346f82b7c3510424b8a2c82bed61a2241a21afb45cee2",
+    "README.md": "655efe9236b2b408b131a600e183fa9a6db0b066fddddf25bb8cf043ca3d11aa",
     "package.json": "f24c705b637a7fe5395e67177bf5ab865f58c9a5cd2d60a0af4eace73da3487d",
-    ".devcontainer/devcontainer.json": "ffeacb8acd78da26355a8cb3e490457a50864120826165f707ee233c9e22ccea",
+    ".devcontainer/devcontainer.json": "98c2c47cb4d931b58cd5659734d18f840bfaee0d2d13f4b61aa6a7fa8a4eec3a",
     "application/rest/package.json": "f2f52e748d2aa8e3288fa08ff0498d4169cc8008e1f381fbca17fcf661597198",
     "application/rest/src/main.ts": "e0002566573e5a9b3d0692d1ea1098731c665c2df2d472a3fb7525187b9089a8"
   },
   "keel new --stack ts-http --build-system npm --module-layout modulith --with-peer-context && keel add module orders --consumes greeting && keel add module shipping --consumes orders": {
-    "README.md": "3820aef3ec799550558346f82b7c3510424b8a2c82bed61a2241a21afb45cee2",
+    "README.md": "655efe9236b2b408b131a600e183fa9a6db0b066fddddf25bb8cf043ca3d11aa",
     "package.json": "f24c705b637a7fe5395e67177bf5ab865f58c9a5cd2d60a0af4eace73da3487d",
-    ".devcontainer/devcontainer.json": "ffeacb8acd78da26355a8cb3e490457a50864120826165f707ee233c9e22ccea",
+    ".devcontainer/devcontainer.json": "98c2c47cb4d931b58cd5659734d18f840bfaee0d2d13f4b61aa6a7fa8a4eec3a",
     "application/rest/package.json": "4bd4b2ecd26f16fd78860fa97241133fc930d9005a4a511d6104b9adf29e0335",
     "application/rest/src/main.ts": "bc1e2554c26d88246b0375f001f118ef6951967a0401bf0461db554b714c3c6b"
   },
   "keel new --stack ts-http --build-system npm --module-layout modulith --with-peer-context --with ci,containerization,persistence,distribution,iac,toolchain": {
-    "README.md": "4f4565e3a456f6df7729466e7ef2b0e7bb86b54cbe5c3ffb081cd7d042ce6ffc",
+    "README.md": "3e5f185793964afaf40d96eaf42484e0fd130397ddcb96b506ef4b8008502712",
     "package.json": "f24c705b637a7fe5395e67177bf5ab865f58c9a5cd2d60a0af4eace73da3487d",
-    ".devcontainer/devcontainer.json": "ffeacb8acd78da26355a8cb3e490457a50864120826165f707ee233c9e22ccea",
+    ".devcontainer/devcontainer.json": "98c2c47cb4d931b58cd5659734d18f840bfaee0d2d13f4b61aa6a7fa8a4eec3a",
     "application/rest/package.json": "f2f52e748d2aa8e3288fa08ff0498d4169cc8008e1f381fbca17fcf661597198",
     "application/rest/src/main.ts": "1b06666433b58b72509c224000cc7d92509e400a1db8bb811ac9d03b6624b3dd"
   },
   "keel new --stack ts-http --build-system pnpm --module-layout basic": {
-    "README.md": "095d324116a5c227ae0e5d7c5b34c4215071106df7d1b99dae2b70fed340bd37",
+    "README.md": "7fbd4db95160c5423ae3fe57b89c00f70e0c76e676bd98a94a57699deaa27951",
     "package.json": "851023102d73d45c36bf0a70c2ccf32c46570352e1860ca142fb72f87c325ab4",
-    ".devcontainer/devcontainer.json": "015dd45db727cd67226b0b7b9d4771a16936a9e2c121bdbeec1a3db00971b804",
+    ".devcontainer/devcontainer.json": "f07ca12fc9b01a112afb27e1f85a4e39ba90d54cb022044e25bcd643c2802afd",
     "application/rest/package.json": "7e344c4daa246f9e320cc9bc97c3d498c1fe16de22d6424ad3bc8f1ca0d1c8c8",
     "application/rest/src/main.ts": "e8dd9bee712218faec7b7afd1e9624f5ceb59333454f1b2b001cb2cedde19043"
   },
   "keel new --stack ts-http --build-system pnpm --module-layout basic --with ci,containerization,persistence,distribution,iac,toolchain": {
-    "README.md": "a66d293177713055389866de8f8cae09deac08add2708f3c92fc6a588a54c39f",
+    "README.md": "29a491997fde7256aebb742341b7fd49766c32c6e87b554677cc9e15c9831984",
     "package.json": "851023102d73d45c36bf0a70c2ccf32c46570352e1860ca142fb72f87c325ab4",
-    ".devcontainer/devcontainer.json": "015dd45db727cd67226b0b7b9d4771a16936a9e2c121bdbeec1a3db00971b804",
+    ".devcontainer/devcontainer.json": "f07ca12fc9b01a112afb27e1f85a4e39ba90d54cb022044e25bcd643c2802afd",
     "application/rest/package.json": "32386707a84a5ae207c7a063c441789378a095fb64a3a2e6cb26daeea73849c0",
     "application/rest/src/main.ts": "f6bd1d799a4b410ab0524148042571bfb8d6acd9a5288c582621ae8afd14c272"
   },
   "keel new --stack ts-http --build-system pnpm --module-layout modulith": {
-    "README.md": "f79d806a237760ee2dcc130e07017039751b40889092a76313351e4ec4fa6055",
+    "README.md": "ad67b25e186a0a847fec6718ff89b7e33542375a1d7dd5c5c5a3b4dd8a8bf50d",
     "package.json": "26665f4a0dd114e14a01b1f59bd4385b6eea99d72ef44c3cbd88adfb400ec481",
-    ".devcontainer/devcontainer.json": "015dd45db727cd67226b0b7b9d4771a16936a9e2c121bdbeec1a3db00971b804",
+    ".devcontainer/devcontainer.json": "f07ca12fc9b01a112afb27e1f85a4e39ba90d54cb022044e25bcd643c2802afd",
     "application/rest/package.json": "b21ae3bb55800d91537435870716effa89dcabaae0f2f5f71291fe290780814a",
     "application/rest/src/main.ts": "0881fb4801e62359016be9875ea882ffcf12be1c97a2c8f7fee75154f8caf0cc"
   },
   "keel new --stack ts-http --build-system pnpm --module-layout modulith && keel add module orders --consumes greeting && keel add module shipping --consumes orders": {
-    "README.md": "f79d806a237760ee2dcc130e07017039751b40889092a76313351e4ec4fa6055",
+    "README.md": "ad67b25e186a0a847fec6718ff89b7e33542375a1d7dd5c5c5a3b4dd8a8bf50d",
     "package.json": "26665f4a0dd114e14a01b1f59bd4385b6eea99d72ef44c3cbd88adfb400ec481",
-    ".devcontainer/devcontainer.json": "015dd45db727cd67226b0b7b9d4771a16936a9e2c121bdbeec1a3db00971b804",
+    ".devcontainer/devcontainer.json": "f07ca12fc9b01a112afb27e1f85a4e39ba90d54cb022044e25bcd643c2802afd",
     "application/rest/package.json": "13c2c6b557b1727ba916897714053b1201ebc8cbc07f4d05df4ae5147982738c",
     "application/rest/src/main.ts": "25c25828be06d56928d10ec3f4f669b6c0d6bb3d48bd34a8b7a59fce55fee877"
   },
   "keel new --stack ts-http --build-system pnpm --module-layout modulith --with ci,containerization,persistence,distribution,iac,toolchain": {
-    "README.md": "f342669b2b4b2ba0a22caf27aec83eb1c04a89b74f37b911da0db70cfb142294",
+    "README.md": "a53534d9c48ffba8595da783d89885ebe48749c13cbdcc6a12df3f1dcb193808",
     "package.json": "26665f4a0dd114e14a01b1f59bd4385b6eea99d72ef44c3cbd88adfb400ec481",
-    ".devcontainer/devcontainer.json": "015dd45db727cd67226b0b7b9d4771a16936a9e2c121bdbeec1a3db00971b804",
+    ".devcontainer/devcontainer.json": "f07ca12fc9b01a112afb27e1f85a4e39ba90d54cb022044e25bcd643c2802afd",
     "application/rest/package.json": "b21ae3bb55800d91537435870716effa89dcabaae0f2f5f71291fe290780814a",
     "application/rest/src/main.ts": "2cf0177d76cfe419ab7e92e6320bf85dab447da6eeeca9dfdbf7476149f7054e"
   },
   "keel new --stack ts-http --build-system pnpm --module-layout modulith --with-peer-context": {
-    "README.md": "f79d806a237760ee2dcc130e07017039751b40889092a76313351e4ec4fa6055",
+    "README.md": "ad67b25e186a0a847fec6718ff89b7e33542375a1d7dd5c5c5a3b4dd8a8bf50d",
     "package.json": "26665f4a0dd114e14a01b1f59bd4385b6eea99d72ef44c3cbd88adfb400ec481",
-    ".devcontainer/devcontainer.json": "015dd45db727cd67226b0b7b9d4771a16936a9e2c121bdbeec1a3db00971b804",
+    ".devcontainer/devcontainer.json": "f07ca12fc9b01a112afb27e1f85a4e39ba90d54cb022044e25bcd643c2802afd",
     "application/rest/package.json": "7a2a848822e59593d1756bf7d1ec0ca5e3094af065c547b8209702254d8e8399",
     "application/rest/src/main.ts": "e0002566573e5a9b3d0692d1ea1098731c665c2df2d472a3fb7525187b9089a8"
   },
   "keel new --stack ts-http --build-system pnpm --module-layout modulith --with-peer-context && keel add module orders --consumes greeting && keel add module shipping --consumes orders": {
-    "README.md": "f79d806a237760ee2dcc130e07017039751b40889092a76313351e4ec4fa6055",
+    "README.md": "ad67b25e186a0a847fec6718ff89b7e33542375a1d7dd5c5c5a3b4dd8a8bf50d",
     "package.json": "26665f4a0dd114e14a01b1f59bd4385b6eea99d72ef44c3cbd88adfb400ec481",
-    ".devcontainer/devcontainer.json": "015dd45db727cd67226b0b7b9d4771a16936a9e2c121bdbeec1a3db00971b804",
+    ".devcontainer/devcontainer.json": "f07ca12fc9b01a112afb27e1f85a4e39ba90d54cb022044e25bcd643c2802afd",
     "application/rest/package.json": "d7002efe51e5e2d6532aca3168f00321fe95a351f197ef571c2a40bae79672ee",
     "application/rest/src/main.ts": "bc1e2554c26d88246b0375f001f118ef6951967a0401bf0461db554b714c3c6b"
   },
   "keel new --stack ts-http --build-system pnpm --module-layout modulith --with-peer-context --with ci,containerization,persistence,distribution,iac,toolchain": {
-    "README.md": "f342669b2b4b2ba0a22caf27aec83eb1c04a89b74f37b911da0db70cfb142294",
+    "README.md": "a53534d9c48ffba8595da783d89885ebe48749c13cbdcc6a12df3f1dcb193808",
     "package.json": "26665f4a0dd114e14a01b1f59bd4385b6eea99d72ef44c3cbd88adfb400ec481",
-    ".devcontainer/devcontainer.json": "015dd45db727cd67226b0b7b9d4771a16936a9e2c121bdbeec1a3db00971b804",
+    ".devcontainer/devcontainer.json": "f07ca12fc9b01a112afb27e1f85a4e39ba90d54cb022044e25bcd643c2802afd",
     "application/rest/package.json": "7a2a848822e59593d1756bf7d1ec0ca5e3094af065c547b8209702254d8e8399",
     "application/rest/src/main.ts": "1b06666433b58b72509c224000cc7d92509e400a1db8bb811ac9d03b6624b3dd"
   },
   "keel new --stack web-components --build-system npm --module-layout basic": {
     "README.md": "e0eb5c792c0f9bcb420ec6b6db1510e3d8180dc0b5d1d6d05aef2d6b0b924d0a",
     "package.json": "eaf7367cca41a7b6e77d4e5516fb492105c5e7880f09f187d6ed6e6bdc3244cc",
-    ".devcontainer/devcontainer.json": "303ce5921bd5d5c7f3f7aac59fc005622ec26391702fcd8a9e5964587197e0d3"
+    ".devcontainer/devcontainer.json": "241167280f8eef11d08ab27a562e3ef5d1acf9888a7eabd3d38ba01d36ee7273"
   },
   "keel new --stack web-components --build-system npm --module-layout basic && keel add dev-env": {
     "README.md": "99bac389305c578525dbf06789cedd6fc1b27addbafaf1093357065d8cd70755",
     "package.json": "eaf7367cca41a7b6e77d4e5516fb492105c5e7880f09f187d6ed6e6bdc3244cc",
-    ".devcontainer/devcontainer.json": "2c66c5174e94541fe22282a8d00d3b9806c09601ccdd15defd29f809c7a710a4"
+    ".devcontainer/devcontainer.json": "119b0a3afc726b3e3c61ff854fc95a07b9f5a2df3ba3e46d0095f21dfc95a6c6"
   },
   "keel new --stack web-components --build-system npm --module-layout basic --with ci,containerization,dev-env,distribution,iac,toolchain": {
     "README.md": "9b30e55e477d6c2f066986b50a8098793a1492191d18b3bdea8a052ad710ca6b",
     "package.json": "eaf7367cca41a7b6e77d4e5516fb492105c5e7880f09f187d6ed6e6bdc3244cc",
-    ".devcontainer/devcontainer.json": "2c66c5174e94541fe22282a8d00d3b9806c09601ccdd15defd29f809c7a710a4"
+    ".devcontainer/devcontainer.json": "119b0a3afc726b3e3c61ff854fc95a07b9f5a2df3ba3e46d0095f21dfc95a6c6"
   },
   "keel new --stack web-components --build-system npm --module-layout basic --with ci,containerization,dev-env,distribution,iac,toolchain (README.md seeded)": {
     "README.md": "379bce56ad2eb4534ae552326d78112f848b2ddbe1ed1d8ef39174523e8ea943",
     "package.json": "eaf7367cca41a7b6e77d4e5516fb492105c5e7880f09f187d6ed6e6bdc3244cc",
-    ".devcontainer/devcontainer.json": "2c66c5174e94541fe22282a8d00d3b9806c09601ccdd15defd29f809c7a710a4"
+    ".devcontainer/devcontainer.json": "119b0a3afc726b3e3c61ff854fc95a07b9f5a2df3ba3e46d0095f21dfc95a6c6"
   },
   "keel new --stack web-components --build-system npm --module-layout basic --with dev-env": {
     "README.md": "99bac389305c578525dbf06789cedd6fc1b27addbafaf1093357065d8cd70755",
     "package.json": "eaf7367cca41a7b6e77d4e5516fb492105c5e7880f09f187d6ed6e6bdc3244cc",
-    ".devcontainer/devcontainer.json": "2c66c5174e94541fe22282a8d00d3b9806c09601ccdd15defd29f809c7a710a4"
+    ".devcontainer/devcontainer.json": "119b0a3afc726b3e3c61ff854fc95a07b9f5a2df3ba3e46d0095f21dfc95a6c6"
   },
   "keel new --stack web-components --build-system npm --module-layout modulith": {
-    "README.md": "7d7a00d1362e7627e2ea0ffbeb32f0eec97cfbc5c277bac50e230f0c1026eada",
+    "README.md": "6e5a70f3863ee678d6a48c33d93df4574d3825eeff8caf9f3752611b706dd470",
     "package.json": "643e10de15d039fe662d830b64f382f17fbc39f3a49cb17512dcbc5ab234ae0d",
-    ".devcontainer/devcontainer.json": "303ce5921bd5d5c7f3f7aac59fc005622ec26391702fcd8a9e5964587197e0d3"
+    ".devcontainer/devcontainer.json": "241167280f8eef11d08ab27a562e3ef5d1acf9888a7eabd3d38ba01d36ee7273"
   },
   "keel new --stack web-components --build-system npm --module-layout modulith && keel add module orders --consumes greeting && keel add module shipping --consumes orders": {
-    "README.md": "7d7a00d1362e7627e2ea0ffbeb32f0eec97cfbc5c277bac50e230f0c1026eada",
+    "README.md": "6e5a70f3863ee678d6a48c33d93df4574d3825eeff8caf9f3752611b706dd470",
     "package.json": "643e10de15d039fe662d830b64f382f17fbc39f3a49cb17512dcbc5ab234ae0d",
-    ".devcontainer/devcontainer.json": "303ce5921bd5d5c7f3f7aac59fc005622ec26391702fcd8a9e5964587197e0d3"
+    ".devcontainer/devcontainer.json": "241167280f8eef11d08ab27a562e3ef5d1acf9888a7eabd3d38ba01d36ee7273"
   },
   "keel new --stack web-components --build-system npm --module-layout modulith --with ci,containerization,dev-env,distribution,iac,toolchain": {
-    "README.md": "a1e48143e68a302b1c40ff65cf50baae011cb0e8ebe50f2455e02c77b84bd3a8",
+    "README.md": "aed2108a8a4637fb74968ccc4c5ab70c353ff5e17ddde2d2027d14283a36c73f",
     "package.json": "643e10de15d039fe662d830b64f382f17fbc39f3a49cb17512dcbc5ab234ae0d",
-    ".devcontainer/devcontainer.json": "2c66c5174e94541fe22282a8d00d3b9806c09601ccdd15defd29f809c7a710a4"
+    ".devcontainer/devcontainer.json": "119b0a3afc726b3e3c61ff854fc95a07b9f5a2df3ba3e46d0095f21dfc95a6c6"
   },
   "keel new --stack web-components --build-system npm --module-layout modulith --with dev-env": {
-    "README.md": "143f5f472fc6a2f490f1bb1bdb2d2b634d9fdfe7edc1837eb4d6d25b275199b7",
+    "README.md": "e77c69b4510c5deb91e7d10b14066272e1dc5bbfedb710d562b9af726dadb7a7",
     "package.json": "643e10de15d039fe662d830b64f382f17fbc39f3a49cb17512dcbc5ab234ae0d",
-    ".devcontainer/devcontainer.json": "2c66c5174e94541fe22282a8d00d3b9806c09601ccdd15defd29f809c7a710a4"
+    ".devcontainer/devcontainer.json": "119b0a3afc726b3e3c61ff854fc95a07b9f5a2df3ba3e46d0095f21dfc95a6c6"
   },
   "keel new --stack web-components --build-system npm --module-layout modulith --with-peer-context": {
-    "README.md": "7d7a00d1362e7627e2ea0ffbeb32f0eec97cfbc5c277bac50e230f0c1026eada",
+    "README.md": "6e5a70f3863ee678d6a48c33d93df4574d3825eeff8caf9f3752611b706dd470",
     "package.json": "643e10de15d039fe662d830b64f382f17fbc39f3a49cb17512dcbc5ab234ae0d",
-    ".devcontainer/devcontainer.json": "303ce5921bd5d5c7f3f7aac59fc005622ec26391702fcd8a9e5964587197e0d3"
+    ".devcontainer/devcontainer.json": "241167280f8eef11d08ab27a562e3ef5d1acf9888a7eabd3d38ba01d36ee7273"
   },
   "keel new --stack web-components --build-system npm --module-layout modulith --with-peer-context && keel add module orders --consumes greeting && keel add module shipping --consumes orders": {
-    "README.md": "7d7a00d1362e7627e2ea0ffbeb32f0eec97cfbc5c277bac50e230f0c1026eada",
+    "README.md": "6e5a70f3863ee678d6a48c33d93df4574d3825eeff8caf9f3752611b706dd470",
     "package.json": "643e10de15d039fe662d830b64f382f17fbc39f3a49cb17512dcbc5ab234ae0d",
-    ".devcontainer/devcontainer.json": "303ce5921bd5d5c7f3f7aac59fc005622ec26391702fcd8a9e5964587197e0d3"
+    ".devcontainer/devcontainer.json": "241167280f8eef11d08ab27a562e3ef5d1acf9888a7eabd3d38ba01d36ee7273"
   },
   "keel new --stack web-components --build-system npm --module-layout modulith --with-peer-context --with ci,containerization,dev-env,distribution,iac,toolchain": {
-    "README.md": "a1e48143e68a302b1c40ff65cf50baae011cb0e8ebe50f2455e02c77b84bd3a8",
+    "README.md": "aed2108a8a4637fb74968ccc4c5ab70c353ff5e17ddde2d2027d14283a36c73f",
     "package.json": "643e10de15d039fe662d830b64f382f17fbc39f3a49cb17512dcbc5ab234ae0d",
-    ".devcontainer/devcontainer.json": "2c66c5174e94541fe22282a8d00d3b9806c09601ccdd15defd29f809c7a710a4"
+    ".devcontainer/devcontainer.json": "119b0a3afc726b3e3c61ff854fc95a07b9f5a2df3ba3e46d0095f21dfc95a6c6"
   },
   "keel new --stack web-components --build-system npm --module-layout modulith --with-peer-context --with dev-env": {
-    "README.md": "143f5f472fc6a2f490f1bb1bdb2d2b634d9fdfe7edc1837eb4d6d25b275199b7",
+    "README.md": "e77c69b4510c5deb91e7d10b14066272e1dc5bbfedb710d562b9af726dadb7a7",
     "package.json": "643e10de15d039fe662d830b64f382f17fbc39f3a49cb17512dcbc5ab234ae0d",
-    ".devcontainer/devcontainer.json": "2c66c5174e94541fe22282a8d00d3b9806c09601ccdd15defd29f809c7a710a4"
+    ".devcontainer/devcontainer.json": "119b0a3afc726b3e3c61ff854fc95a07b9f5a2df3ba3e46d0095f21dfc95a6c6"
   },
   "keel new --stack web-components --build-system pnpm --module-layout basic": {
     "README.md": "0422643c34eba83b4d7892a9d4158093696235e434133f4c8e54f24a2c9664dc",
     "package.json": "b28a3812c0df64e93ddfc8b924f55d45bda251f1ae85e09673e353ce2c71b4a6",
-    ".devcontainer/devcontainer.json": "0e54814ad13d913c9cb5949dcae7103e42e819c3ec40eebfd36067b76261454e"
+    ".devcontainer/devcontainer.json": "933e63c1eb1d4b30cecb8aef4f34df0f964eb5e9c806643d87610e58be118057"
   },
   "keel new --stack web-components --build-system pnpm --module-layout basic --with ci,containerization,dev-env,distribution,iac,toolchain": {
     "README.md": "b06e4f9b44c1c19e8e0d1f62e6378288ba5eaf81589a71a49436a1a86032d074",
     "package.json": "b28a3812c0df64e93ddfc8b924f55d45bda251f1ae85e09673e353ce2c71b4a6",
-    ".devcontainer/devcontainer.json": "60d7f97834aa8bdfcd07bd60dd8740749e9410893e8cc0abf13ed70facb0f512"
+    ".devcontainer/devcontainer.json": "5e996f2bfedc8838e04f0a4602a501618721b23cbe4263c9c55bbd300fa50da5"
   },
   "keel new --stack web-components --build-system pnpm --module-layout basic --with dev-env": {
     "README.md": "771e908f5839b9fbd2a4afa1fa665b1c3ed334913ebac472686d99b3fcd47161",
     "package.json": "b28a3812c0df64e93ddfc8b924f55d45bda251f1ae85e09673e353ce2c71b4a6",
-    ".devcontainer/devcontainer.json": "60d7f97834aa8bdfcd07bd60dd8740749e9410893e8cc0abf13ed70facb0f512"
+    ".devcontainer/devcontainer.json": "5e996f2bfedc8838e04f0a4602a501618721b23cbe4263c9c55bbd300fa50da5"
   },
   "keel new --stack web-components --build-system pnpm --module-layout modulith": {
-    "README.md": "95882be96f8bf05d17dc235a7d31c231a7d70226a6c25530e4e5fe37fd6ac11b",
+    "README.md": "5de1112e7b40265e8ff4b5882d0c0a95d2f7aad5659542725e72b07f1507964e",
     "package.json": "01ba164b3b8c3c91ff79456f7c3cee09415496ad0c4bb9bd6e6a449ba2b4a28c",
-    ".devcontainer/devcontainer.json": "0e54814ad13d913c9cb5949dcae7103e42e819c3ec40eebfd36067b76261454e"
+    ".devcontainer/devcontainer.json": "933e63c1eb1d4b30cecb8aef4f34df0f964eb5e9c806643d87610e58be118057"
   },
   "keel new --stack web-components --build-system pnpm --module-layout modulith && keel add module orders --consumes greeting && keel add module shipping --consumes orders": {
-    "README.md": "95882be96f8bf05d17dc235a7d31c231a7d70226a6c25530e4e5fe37fd6ac11b",
+    "README.md": "5de1112e7b40265e8ff4b5882d0c0a95d2f7aad5659542725e72b07f1507964e",
     "package.json": "01ba164b3b8c3c91ff79456f7c3cee09415496ad0c4bb9bd6e6a449ba2b4a28c",
-    ".devcontainer/devcontainer.json": "0e54814ad13d913c9cb5949dcae7103e42e819c3ec40eebfd36067b76261454e"
+    ".devcontainer/devcontainer.json": "933e63c1eb1d4b30cecb8aef4f34df0f964eb5e9c806643d87610e58be118057"
   },
   "keel new --stack web-components --build-system pnpm --module-layout modulith --with ci,containerization,dev-env,distribution,iac,toolchain": {
-    "README.md": "e286112a876be2e771fe796cb5f40d0b9fd23269441f048d7016001f42725fa1",
+    "README.md": "4be1879cadfec23e8989dc1bd6b611f4517dc813de7cb4c28b81d2cccfb51d0a",
     "package.json": "01ba164b3b8c3c91ff79456f7c3cee09415496ad0c4bb9bd6e6a449ba2b4a28c",
-    ".devcontainer/devcontainer.json": "60d7f97834aa8bdfcd07bd60dd8740749e9410893e8cc0abf13ed70facb0f512"
+    ".devcontainer/devcontainer.json": "5e996f2bfedc8838e04f0a4602a501618721b23cbe4263c9c55bbd300fa50da5"
   },
   "keel new --stack web-components --build-system pnpm --module-layout modulith --with dev-env": {
-    "README.md": "b9a974c18fc7c8781bd056f70cf243c6c8f15eaa5aeb2842517862f680c7aa57",
+    "README.md": "70125655f59c46ff7eda4a1a6c6449b40a99dcaa21d1f199800ef72c681045f3",
     "package.json": "01ba164b3b8c3c91ff79456f7c3cee09415496ad0c4bb9bd6e6a449ba2b4a28c",
-    ".devcontainer/devcontainer.json": "60d7f97834aa8bdfcd07bd60dd8740749e9410893e8cc0abf13ed70facb0f512"
+    ".devcontainer/devcontainer.json": "5e996f2bfedc8838e04f0a4602a501618721b23cbe4263c9c55bbd300fa50da5"
   },
   "keel new --stack web-components --build-system pnpm --module-layout modulith --with-peer-context": {
-    "README.md": "95882be96f8bf05d17dc235a7d31c231a7d70226a6c25530e4e5fe37fd6ac11b",
+    "README.md": "5de1112e7b40265e8ff4b5882d0c0a95d2f7aad5659542725e72b07f1507964e",
     "package.json": "01ba164b3b8c3c91ff79456f7c3cee09415496ad0c4bb9bd6e6a449ba2b4a28c",
-    ".devcontainer/devcontainer.json": "0e54814ad13d913c9cb5949dcae7103e42e819c3ec40eebfd36067b76261454e"
+    ".devcontainer/devcontainer.json": "933e63c1eb1d4b30cecb8aef4f34df0f964eb5e9c806643d87610e58be118057"
   },
   "keel new --stack web-components --build-system pnpm --module-layout modulith --with-peer-context && keel add module orders --consumes greeting && keel add module shipping --consumes orders": {
-    "README.md": "95882be96f8bf05d17dc235a7d31c231a7d70226a6c25530e4e5fe37fd6ac11b",
+    "README.md": "5de1112e7b40265e8ff4b5882d0c0a95d2f7aad5659542725e72b07f1507964e",
     "package.json": "01ba164b3b8c3c91ff79456f7c3cee09415496ad0c4bb9bd6e6a449ba2b4a28c",
-    ".devcontainer/devcontainer.json": "0e54814ad13d913c9cb5949dcae7103e42e819c3ec40eebfd36067b76261454e"
+    ".devcontainer/devcontainer.json": "933e63c1eb1d4b30cecb8aef4f34df0f964eb5e9c806643d87610e58be118057"
   },
   "keel new --stack web-components --build-system pnpm --module-layout modulith --with-peer-context --with ci,containerization,dev-env,distribution,iac,toolchain": {
-    "README.md": "e286112a876be2e771fe796cb5f40d0b9fd23269441f048d7016001f42725fa1",
+    "README.md": "4be1879cadfec23e8989dc1bd6b611f4517dc813de7cb4c28b81d2cccfb51d0a",
     "package.json": "01ba164b3b8c3c91ff79456f7c3cee09415496ad0c4bb9bd6e6a449ba2b4a28c",
-    ".devcontainer/devcontainer.json": "60d7f97834aa8bdfcd07bd60dd8740749e9410893e8cc0abf13ed70facb0f512"
+    ".devcontainer/devcontainer.json": "5e996f2bfedc8838e04f0a4602a501618721b23cbe4263c9c55bbd300fa50da5"
   },
   "keel new --stack web-components --build-system pnpm --module-layout modulith --with-peer-context --with dev-env": {
-    "README.md": "b9a974c18fc7c8781bd056f70cf243c6c8f15eaa5aeb2842517862f680c7aa57",
+    "README.md": "70125655f59c46ff7eda4a1a6c6449b40a99dcaa21d1f199800ef72c681045f3",
     "package.json": "01ba164b3b8c3c91ff79456f7c3cee09415496ad0c4bb9bd6e6a449ba2b4a28c",
-    ".devcontainer/devcontainer.json": "60d7f97834aa8bdfcd07bd60dd8740749e9410893e8cc0abf13ed70facb0f512"
+    ".devcontainer/devcontainer.json": "5e996f2bfedc8838e04f0a4602a501618721b23cbe4263c9c55bbd300fa50da5"
   }
 }

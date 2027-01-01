@@ -715,7 +715,7 @@ describe('dev-env installed after dev-container (order independence)', () => {
     const features = lines.indexOf('  "features": {');
     expect(lines.slice(features + 1, features + 3)).toEqual([
       '    "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {},',
-      `    "ghcr.io/devcontainers/features/go:1": {"version":"${pinValue('go-toolchain')}"}`,
+      `    "ghcr.io/devcontainers/features/go:1": { "version": "${pinValue('go-toolchain')}" }`,
     ]);
   });
 

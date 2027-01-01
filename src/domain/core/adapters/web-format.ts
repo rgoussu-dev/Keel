@@ -54,6 +54,8 @@ export function renderPrettierConfig(): string {
     useTabs: style.indentStyle === 'tab',
     tabWidth: style.indentSize,
     printWidth: style.lineWidth ?? 100,
+    // keel quotes `dev/compose.yaml` alike on every stack.
+    overrides: [{ files: 'dev/*.yaml', options: { singleQuote: false } }],
   };
   return `${JSON.stringify(config, null, 2)}\n`;
 }
@@ -69,6 +71,9 @@ export function renderPrettierIgnore(): string {
     '*.min.js',
     'pnpm-lock.yaml',
     'package-lock.json',
+    '# Written by keel, in its own layout.',
+    '.claude/.keel-manifest.json',
+    '/AGENTS.md',
     '',
   ].join('\n');
 }

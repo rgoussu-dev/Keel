@@ -10,6 +10,8 @@
 /** A typed context key. `T` is the port type the key delivers. */
 export interface Context<T> {
   readonly name: string;
+  /** Never set: what ties `T` to the key. */
+  readonly portType?: T;
 }
 
 /** Creates a typed context key under a unique name. */

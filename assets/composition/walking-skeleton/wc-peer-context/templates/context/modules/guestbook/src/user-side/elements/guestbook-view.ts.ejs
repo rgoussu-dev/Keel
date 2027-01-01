@@ -28,11 +28,13 @@ template.innerHTML = `
   </stack-pk>
 `;
 
+/** The sign form and the recorded entries. */
 export class GuestbookView extends HTMLElement {
   #sign?: Sign;
   #entries?: EntriesReadModel;
   #unsubscribe?: Unsubscribe;
 
+  /** Builds the children once, then shows the current state. */
   connectedCallback(): void {
     this.dispatchEvent(new ContextRequestEvent(signContext, (port) => (this.#sign = port)));
     this.dispatchEvent(
@@ -63,6 +65,7 @@ export class GuestbookView extends HTMLElement {
     });
   }
 
+  /** Stops following the read model. */
   disconnectedCallback(): void {
     this.#unsubscribe?.();
     this.#unsubscribe = undefined;

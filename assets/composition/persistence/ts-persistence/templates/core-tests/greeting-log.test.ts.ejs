@@ -3,10 +3,7 @@ import { listGreetingsQuery, recordGreetingCommand } from '<%= contractSpec %>';
 import { createFakeClock } from '<%= clockSpec %>';
 import { createFakeGreetingLog } from '<%= greetingLogSpec %>';
 import { createFakeUnitOfWork } from '<%= uowSpec %>';
-import {
-  createListGreetingsHandler,
-  createRecordGreetingHandler,
-} from '<%= coreSpec %>';
+import { createListGreetingsHandler, createRecordGreetingHandler } from '<%= coreSpec %>';
 
 interface Scenario {
   readonly name: string;

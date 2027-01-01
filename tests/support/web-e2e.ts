@@ -115,6 +115,7 @@ export interface WebProjectSpec {
   readonly buildSystem: PackageManager;
   readonly moduleLayout?: string;
   readonly withPeerContext?: boolean;
+  readonly extraVerticals?: readonly string[];
 }
 
 /**
@@ -166,6 +167,7 @@ export async function scaffold(spec: WebProjectSpec, cwd: string): Promise<void>
         buildSystem: spec.buildSystem,
         ...(spec.moduleLayout !== undefined ? { moduleLayout: spec.moduleLayout } : {}),
         ...(spec.withPeerContext === true ? { withPeerContext: true } : {}),
+        ...(spec.extraVerticals !== undefined ? { extraVerticals: spec.extraVerticals } : {}),
       }),
     ),
   );

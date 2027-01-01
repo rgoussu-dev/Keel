@@ -1,11 +1,7 @@
 import { createRegistryMediator, type Handler } from '<%= kernelPkg %>';
 import { createGreetHandler } from '<%= contextPkg %>';
 import { createGreetingService } from '<%= servicePkg %>';
-import {
-  createGreetingWelcome,
-  createSignHandler,
-  type SignCommand,
-} from '<%= peerPkg %>';
+import { createGreetingWelcome, createSignHandler, type SignCommand } from '<%= peerPkg %>';
 
 /**
  * Wiring for the guestbook context.

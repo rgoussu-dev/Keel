@@ -23,11 +23,22 @@ func SetupOTel(ctx context.Context, serviceName string) (func(context.Context) e
 	if disabled, _ := strconv.ParseBool(os.Getenv("OTEL_SDK_DISABLED")); disabled {
 		return func(context.Context) error { return nil }, nil
 	}
-	traceExporter, err := otlptracehttp.New(ctx)
+	var traceOptions []otlptracehttp.Option
+	var metricOptions []otlpmetrichttp.Option
+	// The exporters default to https://localhost:4318, where a local
+	// collector speaks plain HTTP. An option overrides the environment,
+	// so it is set only where no endpoint is named.
+	if !endpointSet("OTEL_EXPORTER_OTLP_TRACES_ENDPOINT") {
+		traceOptions = append(traceOptions, otlptracehttp.WithInsecure())
+	}
+	if !endpointSet("OTEL_EXPORTER_OTLP_METRICS_ENDPOINT") {
+		metricOptions = append(metricOptions, otlpmetrichttp.WithInsecure())
+	}
+	traceExporter, err := otlptracehttp.New(ctx, traceOptions...)
 	if err != nil {
 		return nil, err
 	}
-	metricExporter, err := otlpmetrichttp.New(ctx)
+	metricExporter, err := otlpmetrichttp.New(ctx, metricOptions...)
 	if err != nil {
 		return nil, err
 	}
@@ -56,4 +67,10 @@ func SetupOTel(ctx context.Context, serviceName string) (func(context.Context) e
 		}
 		return metricErr
 	}, nil
+}
+
+// endpointSet reports whether the environment names an OTLP endpoint,
+// for every signal or for the one signalVariable is about.
+func endpointSet(signalVariable string) bool {
+	return os.Getenv("OTEL_EXPORTER_OTLP_ENDPOINT") != "" || os.Getenv(signalVariable) != ""
 }

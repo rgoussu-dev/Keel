@@ -70,6 +70,16 @@ export const E2E_ROLES: Readonly<Record<string, SuiteRole>> = {
     why: "the `code-style` format pass on `walking-skeleton`'s cell, which that suite builds",
     seeds: ['keel new --stack quarkus-cli --build-system gradle --module-layout basic'],
   },
+  'code-style-web': {
+    role: 'aspect',
+    why: 'ESLint and Prettier over cells other suites build, with extras added',
+    seeds: [
+      'keel new --stack ts-cli-http --build-system npm --module-layout basic',
+      `${modulith('ts-cli-http', 'npm')} --with-peer-context`,
+      'keel new --stack web-components --build-system npm --module-layout basic',
+      `${modulith('web-components', 'npm')} --with-peer-context`,
+    ],
+  },
   'dev-compose': {
     role: 'no-build',
     why: 'fakes every deferred action and boots the dev database alone',

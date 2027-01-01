@@ -1,11 +1,5 @@
-import {
-  DomainError,
-  err,
-  ok,
-  type Command,
-  type Handler,
-  type Result,
-} from '@<%= npmScope %>/domain-kernel';
+import { DomainError, err, ok } from '@<%= npmScope %>/domain-kernel';
+import type { Command, Handler, Result } from '@<%= npmScope %>/domain-kernel';
 import { GREET_REJECTED, type GreetCommand, type Greeting } from '@<%= npmScope %>/domain-contract';
 
 /** Handles the walking skeleton's one command. */

@@ -10,6 +10,10 @@ it compiled.
   (`walking-skeleton/jvm-domain/`). A `*-modulith` sibling tree is the
   same content under the modulith module layout, picked by the
   manifest's `layout.*` tag.
+  A template for a `.gitignore` is named `.gitignore.ejs`: npm leaves
+  every `.gitignore` out of a package, whatever `files` says, so the
+  plain name renders here and not from `npx`.
+  `tests/package-contents.test.ts` holds the package to this tree.
 - **`project/AGENTS.md`** — the binding spec, source of truth for the
   universal engineering conventions every keel-scaffolded project
   follows, emitted verbatim by `agent-harness/claude-core`. Editing it
