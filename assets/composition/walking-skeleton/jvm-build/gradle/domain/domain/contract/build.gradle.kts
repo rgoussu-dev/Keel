@@ -11,5 +11,5 @@ dependencies {
     // neither API reaches a runtime classpath — the domain declares
     // intent, never a framework.
     compileOnlyApi("jakarta.inject:jakarta.inject-api:2.0.1")
-    compileOnlyApi("jakarta.enterprise:jakarta.enterprise.cdi-api:4.1.0")
+    compileOnlyApi("jakarta.enterprise:jakarta.enterprise.cdi-api:5.0.0")
 }

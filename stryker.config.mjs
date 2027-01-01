@@ -1,5 +1,7 @@
 // @ts-check
 
+import { mutatedFiles } from './scripts/mutation-shards.mjs';
+
 /**
  * Mutation testing over the domain layer (roadmap #74).
  *
@@ -24,7 +26,9 @@ const config = {
   // resolves from the core package's own directory, which pnpm's
   // isolated store defeats — the runner is a sibling, not a child.
   plugins: ['@stryker-mutator/vitest-runner'],
-  mutate: ['src/domain/**/*.ts'],
+  // CI sets `MUTATION_SHARD` (`3/16`): one runner needs about 22 hours
+  // for the whole domain, past the 6 a hosted job may take.
+  mutate: mutatedFiles(process.env.MUTATION_SHARD),
   testRunner: 'vitest',
   vitest: { configFile: 'vitest.stryker.config.ts' },
   coverageAnalysis: 'perTest',
@@ -36,7 +40,13 @@ const config = {
   // trees plus the e2e grid, and keeping them triples the bill to
   // re-prove it. This is the one deliberate hole in the score.
   ignoreStatic: true,
-  reporters: ['html', 'clear-text', 'progress'],
+  // Left on, this prepends `// @ts-nocheck` to every script in the
+  // sandbox, the emitted template trees among them, and the byte
+  // goldens then fail the dry run. Vitest checks no types anyway.
+  disableTypeChecks: false,
+  // The dry run took 4 min 22 s on CI at 34 presets; the default is 5.
+  dryRunTimeoutMinutes: 15,
+  reporters: ['html', 'json', 'clear-text', 'progress'],
   thresholds: { high: 80, low: 60, break: null },
   incremental: true,
 };

@@ -75,8 +75,16 @@ export interface SqlEngineSpec {
   readonly jdbcDriver: EngineArtifact & { readonly version: string; readonly driverClass: string };
   /** The Flyway database module for this engine. */
   readonly flywayModule: EngineArtifact;
-  /** The `org.testcontainers` module artifactId + container class. */
-  readonly testcontainers: { readonly artifactId: string; readonly containerClass: string };
+  /**
+   * The Testcontainers module: its `org.testcontainers` artifactId, and
+   * its container class in the `org.testcontainers.<containerPackage>`
+   * package Testcontainers 2 keeps one of per module.
+   */
+  readonly testcontainers: {
+    readonly artifactId: string;
+    readonly containerPackage: string;
+    readonly containerClass: string;
+  };
   /** The driver's plain `DataSource` the emitted contract test wires. */
   readonly testDataSource: { readonly fqcn: string; readonly className: string };
   /** Engine spellings inside the emitted schema and tests. */
@@ -98,7 +106,7 @@ export const POSTGRES: SqlEngineSpec = {
   id: 'postgres',
   name: 'PostgreSQL',
   tag: 'db.postgres',
-  image: 'postgres:18-alpine',
+  image: 'postgres:19-alpine',
   port: 5432,
   jdbcUrl(host, database) {
     return `jdbc:postgresql://${host}:${this.port}/${database}`;
@@ -119,11 +127,15 @@ export const POSTGRES: SqlEngineSpec = {
   jdbcDriver: {
     groupId: 'org.postgresql',
     artifactId: 'postgresql',
-    version: '42.7.13',
+    version: '42.7.15',
     driverClass: 'org.postgresql.Driver',
   },
   flywayModule: { groupId: 'org.flywaydb', artifactId: 'flyway-database-postgresql' },
-  testcontainers: { artifactId: 'postgresql', containerClass: 'PostgreSQLContainer' },
+  testcontainers: {
+    artifactId: 'testcontainers-postgresql',
+    containerPackage: 'postgresql',
+    containerClass: 'PostgreSQLContainer',
+  },
   testDataSource: { fqcn: 'org.postgresql.ds.PGSimpleDataSource', className: 'PGSimpleDataSource' },
   sql: {
     identityColumn: 'bigint generated always as identity primary key',
@@ -143,7 +155,7 @@ export const MARIADB: SqlEngineSpec = {
   id: 'mariadb',
   name: 'MariaDB',
   tag: 'db.mariadb',
-  image: 'mariadb:12',
+  image: 'mariadb:13',
   port: 3306,
   jdbcUrl(host, database) {
     return `jdbc:mariadb://${host}:${this.port}/${database}`;
@@ -165,11 +177,15 @@ export const MARIADB: SqlEngineSpec = {
   jdbcDriver: {
     groupId: 'org.mariadb.jdbc',
     artifactId: 'mariadb-java-client',
-    version: '3.5.10',
+    version: '4.0.0',
     driverClass: 'org.mariadb.jdbc.Driver',
   },
   flywayModule: { groupId: 'org.flywaydb', artifactId: 'flyway-mysql' },
-  testcontainers: { artifactId: 'mariadb', containerClass: 'MariaDBContainer' },
+  testcontainers: {
+    artifactId: 'testcontainers-mariadb',
+    containerPackage: 'mariadb',
+    containerClass: 'MariaDBContainer',
+  },
   testDataSource: { fqcn: 'org.mariadb.jdbc.MariaDbDataSource', className: 'MariaDbDataSource' },
   sql: {
     identityColumn: 'bigint auto_increment primary key',

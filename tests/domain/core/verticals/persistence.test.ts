@@ -268,7 +268,7 @@ describe('persistence install on ts-http (npm)', () => {
       'PostgreSqlContainer',
     );
     const compose = read(tree, 'dev/compose.yaml');
-    expect(compose).toContain('image: postgres:18-alpine');
+    expect(compose).toContain('image: postgres:19-alpine');
     expect(compose).toContain('build: ../migrations');
   });
 });
@@ -374,7 +374,7 @@ describe('persistence install on quarkus-rest (Gradle)', () => {
     // Compose: database + healthcheck-gated one-shot + volume.
     const compose = read(tree, 'dev/compose.yaml');
     expect(compose).toContain('db:');
-    expect(compose).toContain('image: postgres:18-alpine');
+    expect(compose).toContain('image: postgres:19-alpine');
     expect(compose).toContain('POSTGRES_DB: walking_skeleton');
     expect(compose).toContain('pg_isready -U app -d walking_skeleton');
     expect(compose).toContain('build: ../migrations');
@@ -580,7 +580,7 @@ describe('the persistence dials (engine + migrations tool)', () => {
       'application/rest/executable/src/main/resources/application.properties',
     );
     expect(properties).toContain('quarkus.datasource.db-kind=mariadb');
-    expect(properties).toContain('quarkus.datasource.devservices.image-name=mariadb:12');
+    expect(properties).toContain('quarkus.datasource.devservices.image-name=mariadb:13');
     expect(properties).toContain(
       '%dev.quarkus.datasource.jdbc.url=jdbc:mariadb://localhost:3306/walking_skeleton',
     );
@@ -592,9 +592,9 @@ describe('the persistence dials (engine + migrations tool)', () => {
     expect(executableBuild).toContain('org.flywaydb:flyway-mysql');
     expect(executableBuild).not.toContain('flyway-database-postgresql');
     const jdbcBuild = read(tree, 'infrastructure/greeting-log/jdbc/build.gradle.kts');
-    expect(jdbcBuild).toContain('org.mariadb.jdbc:mariadb-java-client:3.5.10');
-    expect(jdbcBuild).toContain('org.testcontainers:mariadb:1.21.4');
-    expect(jdbcBuild).toContain('org.flywaydb:flyway-mysql:13.3.0');
+    expect(jdbcBuild).toContain('org.mariadb.jdbc:mariadb-java-client:4.0.0');
+    expect(jdbcBuild).toContain('org.testcontainers:testcontainers-mariadb:2.0.5');
+    expect(jdbcBuild).toContain('org.flywaydb:flyway-mysql:13.15.0');
 
     // The contract test and the Testcontainers image follow the
     // chosen engine, per the dial's contract.
@@ -602,7 +602,7 @@ describe('the persistence dials (engine + migrations tool)', () => {
       tree,
       'infrastructure/greeting-log/jdbc/src/test/java/com/example/greetinglog/jdbc/JdbcGreetingLogTest.java',
     );
-    expect(jdbcTest).toContain('new MariaDBContainer<>("mariadb:12")');
+    expect(jdbcTest).toContain('new MariaDBContainer("mariadb:13")');
     expect(jdbcTest).toContain('import org.mariadb.jdbc.MariaDbDataSource;');
     expect(jdbcTest).toContain('statement.execute("truncate table greeting")');
     expect(jdbcTest).not.toContain('restart identity');
@@ -621,7 +621,7 @@ describe('the persistence dials (engine + migrations tool)', () => {
     // The dev environment follows: container, env dialect,
     // healthcheck, data dir, and the one-shot's JDBC url.
     const compose = read(tree, 'dev/compose.yaml');
-    expect(compose).toContain('image: mariadb:12');
+    expect(compose).toContain('image: mariadb:13');
     expect(compose).toContain('MARIADB_DATABASE: walking_skeleton');
     expect(compose).toContain('MARIADB_RANDOM_ROOT_PASSWORD');
     expect(compose).toContain('healthcheck.sh');

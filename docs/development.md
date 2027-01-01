@@ -15,7 +15,7 @@ mise install
 
 That is Node 22 and pnpm 10 for the package itself, plus what the e2e
 suites scaffold and build with: **JDK 25** (`temurin-25`, the spelling
-keel's own toolchain vertical emits), **Gradle 9.7.0**, Maven and
+keel's own toolchain vertical emits), **Gradle 9.9.4**, Maven and
 Go. The JVM three are coupled and none of them is arbitrary — see
 [End-to-end tests](#end-to-end-tests). The same file provisions every
 CI shard (`jdx/mise-action`, installing the subset the shard probes
@@ -547,6 +547,14 @@ of `main`; the job moves onto PRs when the break threshold does. The
 incremental state rides the actions cache, the report is a run
 artifact, and losing the cache costs a full run, not correctness.
 
+The full run outgrew one runner: on 2026-12-31, 18944 non-static mutants
+at the pace of the first 5020 came to about 22 hours, against the 6 a
+hosted job may take. The workflow therefore runs 16 shards side by side,
+each with its own incremental state and report artifact, and a last job
+writes the overall score and the score per file to the run's summary.
+`MUTATION_SHARD=3/16 pnpm test:mutation` runs one of them locally;
+`scripts/mutation-shards.mjs` decides which files that is.
+
 ### Version currency
 
 The emitted templates pin framework and tool versions (the Quarkus
@@ -632,7 +640,7 @@ preset:
   what each needs, installed for real into scratch directories: one run
   naming both, against `keel new --with x` then `keel add y` (in `y`'s
   service directory on a product, with the `--refresh` the add's
-  preview proposes). Each extra also arrives on its own the same way,
+  preview proposes, or the one its `keel.needs-refresh` refusal names). Each extra also arrives on its own the same way,
   `keel new` then `keel add y` against `keel new --with y`, the path a
   user takes most. The two trees must hold the same bytes, file for
   file, and each manifest is compared with its timestamps normalised
@@ -750,8 +758,10 @@ difference it is, from which way the two trees differ:
   order it runs in;
 - `leaves files … never writes` — files only the two runs hold, and
   nothing else but a record, where the add's refresh moves a vertical
-  onto another adapter: the refresh does not take back what the first
-  adapter wrote;
+  onto another adapter, and the add's report does not name every one of
+  them. Keel removes nothing it installed, by design (roadmap S.9), so
+  files the report does name are counted in the preset's summary line
+  and are no finding;
 - `other files` — anything else: a file only one run holds, or one
   holding other bytes, refresh or none. That is what an undeclared read
   looks like, or an order-dependent adapter.

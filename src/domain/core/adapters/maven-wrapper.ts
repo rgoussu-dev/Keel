@@ -28,7 +28,7 @@ import { QUARKUS_REST_BOOTSTRAP_ID } from './quarkus-rest-bootstrap.js';
 
 export const MAVEN_WRAPPER_ID = 'walking-skeleton/maven-wrapper';
 
-const MAVEN_VERSION = '3.9.16';
+const MAVEN_VERSION = '3.10.3';
 
 export const mavenWrapperAdapter: Adapter = {
   id: MAVEN_WRAPPER_ID,

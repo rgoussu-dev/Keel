@@ -20,11 +20,13 @@
  * `major` feeds compare majors (image tags, action refs), range pins
  * (npm carets) drift only when the latest stable
  * escapes the range — a caret that still covers the latest needs no
- * bump.
+ * bump. A pin with a `hold` compares against the latest stable under
+ * the major it is held below, and its title says so: a deliberate hold
+ * is not drift, but a release inside the held line is.
  */
 
 import { describe, expect, it } from 'vitest';
-import { loadRegistry, type Pin, type PinCheck } from '../support/version-pins.js';
+import { loadRegistry, type Pin, type PinCheck, type PinHold } from '../support/version-pins.js';
 
 const optedIn = process.env.KEEL_RUN_CURRENCY === '1';
 
@@ -64,7 +66,14 @@ const compareVersions = (a: string, b: string): number => {
   return 0;
 };
 
-const PRERELEASE = /^(alpha|beta|rc|cr|m|milestone|snapshot|preview|ea|dev|next)\d*$/i;
+/** `MR` is Maven's maintenance re-release of the same version (`2.0.1.MR`), nothing to move to. */
+const PRERELEASE = /^(mr|alpha|beta|rc|cr|m|milestone|snapshot|preview|ea|dev|next)\d*$/i;
+
+/** The versions a hold still lets the pin take; every one without a hold. */
+const heldTo = (versions: string[], hold: PinHold | undefined): string[] =>
+  hold === undefined
+    ? versions
+    : versions.filter((version) => (numeric(segments(version)[0]) ?? Infinity) < hold.below);
 
 const isStable = (version: string): boolean =>
   segments(version).every((segment) => !PRERELEASE.test(segment));
@@ -132,14 +141,18 @@ const memoized = (key: string, resolve: () => Promise<string>): Promise<string> 
 };
 
 /** The current upstream latest stable for a check, fetched once per feed. */
-const latestFor = (check: Exclude<PinCheck, { type: 'none' }>): Promise<string> => {
+const latestFor = (check: Exclude<PinCheck, { type: 'none' }>, hold?: PinHold): Promise<string> => {
+  const held = hold === undefined ? '' : `:below-${hold.below}`;
   switch (check.type) {
     case 'maven':
-      return memoized(`maven:${check.group}:${check.artifact}`, async () =>
+      return memoized(`maven:${check.group}:${check.artifact}${held}`, async () =>
         latestStableOf(
-          await mavenMetadataVersions(
-            'https://repo1.maven.org/maven2',
-            `${check.group.replace(/\./g, '/')}/${check.artifact}`,
+          heldTo(
+            await mavenMetadataVersions(
+              'https://repo1.maven.org/maven2',
+              `${check.group.replace(/\./g, '/')}/${check.artifact}`,
+            ),
+            hold,
           ),
         ),
       );
@@ -160,11 +173,13 @@ const latestFor = (check: Exclude<PinCheck, { type: 'none' }>): Promise<string> 
         return current.version;
       });
     case 'npm':
-      return memoized(`npm:${check.package}`, async () => {
+      return memoized(`npm:${check.package}${held}`, async () => {
         const packument = (await fetchJson(
           `https://registry.npmjs.org/${encodeURIComponent(check.package)}`,
-        )) as { 'dist-tags': { latest: string } };
-        return packument['dist-tags'].latest;
+        )) as { 'dist-tags': { latest: string }; versions: Record<string, unknown> };
+        return hold === undefined
+          ? packument['dist-tags'].latest
+          : latestStableOf(heldTo(Object.keys(packument.versions), hold));
       });
     case 'node-lts':
       return memoized('node-lts', async () => {
@@ -224,7 +239,7 @@ const current = (pin: Pin, latest: string): boolean => {
     case 'github-release':
       return check.track === 'major'
         ? major(latest) === major(pin.value)
-        : compareVersions(latest, pin.value) === 0;
+        : compareVersions(latest, pin.value.replace(/^v/, '')) === 0;
     case 'npm':
       return rangeSatisfies(latest, pin.value);
     case 'node-lts':
@@ -243,8 +258,9 @@ const current = (pin: Pin, latest: string): boolean => {
 
 describe.skipIf(!optedIn)('version currency', () => {
   for (const pin of checkable) {
-    it(`${pin.id} (${pin.value}) is still the latest stable`, async () => {
-      const latest = await latestFor(pin.check as Exclude<PinCheck, { type: 'none' }>);
+    const line = pin.hold === undefined ? '' : ` below ${pin.hold.below}, held: ${pin.hold.reason}`;
+    it(`${pin.id} (${pin.value}) is still the latest stable${line}`, async () => {
+      const latest = await latestFor(pin.check as Exclude<PinCheck, { type: 'none' }>, pin.hold);
       if (!current(pin, latest)) {
         expect.fail(
           `${pin.id}: the templates pin ${pin.value}, upstream latest stable is ${latest} — ` +

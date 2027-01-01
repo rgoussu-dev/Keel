@@ -59,12 +59,12 @@ export interface JvmRootInputs {
 }
 
 /** The Quarkus platform version, as the root `gradle.properties` spells it. */
-const QUARKUS_GRADLE_PROPERTY = 'quarkus.platform.version=3.38.2';
+const QUARKUS_GRADLE_PROPERTY = 'quarkus.platform.version=4.0.2.1';
 
 /** The Quarkus platform coordinates, as lines of the root pom's `<properties>`. */
 const QUARKUS_MAVEN_PROPERTIES: readonly string[] = [
   '<quarkus.platform.group-id>io.quarkus.platform</quarkus.platform.group-id>',
-  '<quarkus.platform.version>3.38.2</quarkus.platform.version>',
+  '<quarkus.platform.version>4.0.2.1</quarkus.platform.version>',
 ];
 
 /**
@@ -309,12 +309,12 @@ ${propsBlock}
         <plugin>
           <groupId>org.apache.maven.plugins</groupId>
           <artifactId>maven-compiler-plugin</artifactId>
-          <version>3.15.0</version>
+          <version>3.16.0</version>
         </plugin>
         <plugin>
           <groupId>org.apache.maven.plugins</groupId>
           <artifactId>maven-surefire-plugin</artifactId>
-          <version>3.5.6</version>
+          <version>3.7.0</version>
         </plugin>
       </plugins>
     </pluginManagement>

@@ -68,7 +68,10 @@ agree, and a sweep fails on any pin-shaped string no entry claims.
 Bumping a pin is a human-reviewed change that updates the template(s)
 and the registry together, proved by the e2e grid. The weekly drift
 report that compares each entry against its upstream latest stable is
-`version-currency.yml` — see [`.github/`](../.github/AGENTS.md).
+`version-currency.yml` — see [`.github/`](../.github/AGENTS.md). A pin
+kept under a major on purpose says so in its entry's `hold` (`below`,
+`reason`), and the report reads the latest stable below it: a hold is
+not drift. Lift it when its reason is gone.
 
 This file and its `CLAUDE.md` pointer are keel's own contributor notes
 and are excluded from the published tarball (`package.json` → `files`);

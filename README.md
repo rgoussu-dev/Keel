@@ -90,7 +90,7 @@ description):
 
 | Language / framework                                                    | CLI           | HTTP server    | CLI + HTTP server  | Browser SPA      | Product, HTTP server | Product, CLI + HTTP server |
 | ----------------------------------------------------------------------- | ------------- | -------------- | ------------------ | ---------------- | -------------------- | -------------------------- |
-| **Java · Quarkus 3** ([docs](docs/stacks/jvm.md))                       | `quarkus-cli` | `quarkus-rest` | `quarkus-cli-rest` | —                | `fullstack` ◻        | `fullstack-cli` ◻          |
+| **Java · Quarkus 4** ([docs](docs/stacks/jvm.md))                       | `quarkus-cli` | `quarkus-rest` | `quarkus-cli-rest` | —                | `fullstack` ◻        | `fullstack-cli` ◻          |
 | **Go · stdlib** ([docs](docs/stacks/go.md))                             | `go-cli`      | `go-http`      | `go-cli-http`      | —                | `fullstack-go`       | `fullstack-go-cli`         |
 | **TypeScript · Node** ([docs](docs/stacks/ts-http.md))                  | `ts-cli`      | `ts-http`      | `ts-cli-http` ◻    | —                | `fullstack-ts`       | `fullstack-ts-cli`         |
 | **TypeScript · web components** ([docs](docs/stacks/web-components.md)) | —             | —              | —                  | `web-components` | —                    | —                          |

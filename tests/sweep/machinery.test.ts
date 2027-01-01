@@ -35,6 +35,7 @@ import {
   commandOf,
   everyDialSetting,
   laneFamilies,
+  leftBehindAsReported,
   naming,
   offeredExtras,
   scratchDirectory,
@@ -376,6 +377,8 @@ describe("the sweep's comparison of two change lists", () => {
         'differing: .gitignore, README.md, docs/a b.md',
       ],
       nature: 'content',
+      onlySecond: ['only-there.txt'],
+      differing: ['.gitignore', 'README.md', 'docs/a b.md'],
     });
     // Two Trees writing one path: a list the grid's I8 and I9 call
     // another, whose last line alone would match.
@@ -385,6 +388,8 @@ describe("the sweep's comparison of two change lists", () => {
       sizes: 'preview: 1 file; dry-run install: 1 file',
       paths: ['staged more than once in preview: README.md'],
       nature: 'content',
+      onlySecond: [],
+      differing: [],
     });
     expect(
       stagedDifference(
@@ -430,12 +435,16 @@ describe("the sweep's comparison of two trees", () => {
         sizes: 'one run: 1 file; two runs: 1 file',
         paths: ['differing: .claude/.keel-manifest.json (answers, verticals)'],
         nature: 'record',
+        onlySecond: [],
+        differing: ['.claude/.keel-manifest.json (answers, verticals)'],
       });
       const other = { label: 'two runs', tree: await onDisk(manifest(['a'], 't1')) };
       expect(treeDifference(one, other)).toEqual({
         sizes: 'one run: 1 file; two runs: 1 file',
         paths: ['differing: .claude/.keel-manifest.json (answers, verticals)'],
         nature: 'record',
+        onlySecond: [],
+        differing: ['.claude/.keel-manifest.json (answers, verticals)'],
       });
     } finally {
       await Promise.all(written.map((root) => fs.remove(root)));
@@ -449,12 +458,16 @@ describe("the sweep's comparison of two trees", () => {
       sizes: 'one run: 2 files; two runs: 2 files',
       paths: ['differing: README.md (the same lines, in another order)'],
       nature: 'order',
+      onlySecond: [],
+      differing: ['README.md (the same lines, in another order)'],
     });
     const other = { label: 'two runs', tree: tree({ 'README.md': 'a\nc\n', 'y.txt': 'y' }) };
     expect(treeDifference(one, other)).toEqual({
       sizes: 'one run: 2 files; two runs: 2 files',
       paths: ['only in one run: x.txt', 'only in two runs: y.txt', 'differing: README.md'],
       nature: 'content',
+      onlySecond: ['y.txt'],
+      differing: ['README.md'],
     });
     // Which way they differ: files the second tree alone holds, and
     // nothing else, are `added`; the first's alone, `content`.
@@ -466,9 +479,37 @@ describe("the sweep's comparison of two trees", () => {
       sizes: 'one run: 2 files; two runs: 3 files',
       paths: ['only in two runs: y.txt'],
       nature: 'added',
+      onlySecond: ['y.txt'],
+      differing: [],
     });
     const fewer = { label: 'two runs', tree: tree({ 'README.md': 'a\nb\n' }) };
     expect(treeDifference(one, fewer)?.nature).toBe('content');
+  });
+
+  it('takes files a moved-off adapter left as said only where the report names every one', () => {
+    const difference = {
+      sizes: 'one run: 1 file; two runs: 3 files',
+      paths: [],
+      nature: 'added' as const,
+      onlySecond: ['api/.github/workflows/native.yml', 'api/.github/workflows/release.yml'],
+      differing: ['api/.claude/.keel-manifest.json (tags, answers)'],
+    };
+    const note = (files: string) =>
+      `Distribution no longer renders through x, and keel removes nothing it installed — so ${files}, which that adapter wrote, are yours to delete`;
+    const both = note('.github/workflows/native.yml and .github/workflows/release.yml');
+    expect(leftBehindAsReported(difference, [both], 'api')).toBe(true);
+    // One unnamed, no note at all, a path outside where the add ran.
+    expect(leftBehindAsReported(difference, [note('.github/workflows/native.yml')], 'api')).toBe(
+      false,
+    );
+    expect(leftBehindAsReported(difference, [], 'api')).toBe(false);
+    expect(leftBehindAsReported(difference, [both], '')).toBe(false);
+    // Anything besides: another field of the record, another file, bytes that differ.
+    const besides = (differing: string) => ({ ...difference, differing: [differing] });
+    for (const other of ['api/.claude/.keel-manifest.json (tags, verticals)', 'api/README.md']) {
+      expect(leftBehindAsReported(besides(other), [both], 'api'), other).toBe(false);
+    }
+    expect(leftBehindAsReported({ ...difference, nature: 'content' }, [both], 'api')).toBe(false);
   });
 });
 
@@ -479,6 +520,8 @@ describe("the sweep's report", () => {
       sizes: 'one run: 2 files; two runs: 2 files',
       paths: ['differing: README.md (the same lines, in another order)'],
       nature: 'order' as const,
+      onlySecond: [],
+      differing: ['README.md (the same lines, in another order)'],
     };
     preset.find({ at: 'keel new a', what: 'in another order', difference });
     preset.find({ at: 'keel new b', what: 'in another order', difference });

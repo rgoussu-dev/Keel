@@ -45,7 +45,7 @@ export const ESLINT_VERSION = '^10.8.1';
 export const TYPESCRIPT_ESLINT_VERSION = '^8.67.0';
 
 /** eslint-plugin-jsdoc — gates exported symbols on a doc comment. */
-export const ESLINT_PLUGIN_JSDOC_VERSION = '^64.2.1';
+export const ESLINT_PLUGIN_JSDOC_VERSION = '^65.12.0';
 
 const ESLINT_CONFIG_TARGET = 'eslint.config.js';
 const PACKAGE_JSON_TARGET = 'package.json';

@@ -141,12 +141,12 @@ describe('keel.add-vertical (keel add containerization)', () => {
     expect(content).not.toContain('AS build');
   });
 
-  it('ships the ts-http sources onto node:24-alpine with npm', async () => {
+  it('ships the ts-http sources onto node:26-alpine with npm', async () => {
     await seed('ts-http');
     await addContainerization();
 
     const content = await dockerfile();
-    expect(content).toContain('FROM node:24-alpine');
+    expect(content).toContain('FROM node:26-alpine');
     expect(content).toContain('RUN npm ci --omit=dev');
     expect(content).toContain('CMD ["node", "application/rest/src/main.ts"]');
   });

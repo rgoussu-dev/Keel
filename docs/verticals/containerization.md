@@ -23,7 +23,7 @@ containerization`), which its hint says where the project can.
 | ---------------- | -------------------- | --------------------------------------------------------------------------------- |
 | `quarkus-rest`   | `quarkus-rest-image` | Quarkus fast-jar layout onto `eclipse-temurin:25-jre`                             |
 | `go-http`        | `go-http-image`      | Static binary onto a distroless base                                              |
-| `ts-http`        | `ts-http-image`      | The sources onto `node:24-alpine` — still no build step                           |
+| `ts-http`        | `ts-http-image`      | The sources onto `node:26-alpine` — still no build step                           |
 | `web-components` | `wc-spa-image`       | An **assets image**: the Vite bundle + a volume-populating entrypoint (see below) |
 
 All cover the single `image` dimension; artifact paths follow the

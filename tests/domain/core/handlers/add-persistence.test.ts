@@ -93,7 +93,7 @@ describe('keel.add-vertical (keel add persistence)', () => {
     );
     expect(await readFile('migrations/Dockerfile')).toContain('FROM flyway/flyway:13-alpine');
     const compose = await readFile('dev/compose.yaml');
-    expect(compose).toContain('image: postgres:18-alpine');
+    expect(compose).toContain('image: postgres:19-alpine');
     expect(compose).toContain('build: ../migrations');
     expect(await readFile('settings.gradle.kts')).toContain(
       'include(":infrastructure:greeting-log:jdbc")',

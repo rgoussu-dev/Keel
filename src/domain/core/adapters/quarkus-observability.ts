@@ -89,7 +89,10 @@ const PROPERTIES_BLOCK = `# --- observability (installed by keel) --------------
 # readiness = /q/health/ready — point the orchestrator's probes there.
 # OpenTelemetry ships traces + metrics over OTLP; configure the target
 # with the standard env vars (OTEL_EXPORTER_OTLP_ENDPOINT, defaults to
-# http://localhost:4317) — nothing to change here per environment.
+# http://localhost:4318) — nothing to change here per environment.
+# Every request is traced, as on the other stacks; lower the ratio
+# (0.0–1.0) once the traffic makes that too much.
+quarkus.otel.traces.sampler.arg=1.0
 quarkus.otel.metrics.enabled=true
 quarkus.otel.logs.enabled=true
 # No collector runs in dev/test, so keep the SDK quiet there. Remove

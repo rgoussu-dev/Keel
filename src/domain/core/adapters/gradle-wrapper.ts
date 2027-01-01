@@ -28,7 +28,7 @@ import { QUARKUS_REST_BOOTSTRAP_ID } from './quarkus-rest-bootstrap.js';
 
 export const GRADLE_WRAPPER_ID = 'walking-skeleton/gradle-wrapper';
 
-const GRADLE_VERSION = '9.7.0';
+const GRADLE_VERSION = '9.9.4';
 
 export const gradleWrapperAdapter: Adapter = {
   id: GRADLE_WRAPPER_ID,

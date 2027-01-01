@@ -10,6 +10,7 @@
  * helpers' drift guards are covered directly.
  */
 
+import { isMainThread } from 'node:worker_threads';
 import path from 'node:path';
 import os from 'node:os';
 import fs from 'fs-extra';
@@ -216,37 +217,42 @@ describe('the monitoring stack shape question', () => {
     expect(tree.exists('dev/observability/otel-collector.yaml')).toBe(false);
   });
 
-  it('writes the mounted config files world-readable, whatever the umask', async () => {
-    // Each of these files is bind-mounted into a container running
-    // as an unprivileged user (tempo 10001, prometheus nobody,
-    // otelcol 10001). A `keel new` run under a umask of 077 would
-    // otherwise emit them 0600 and every one of those containers
-    // would exit on a permission denial — so the mode is the
-    // adapter's to state, not the invoking shell's.
-    const { tree, cwd } = await installBoth([
-      'lang.go',
-      'pkg.go-modules',
-      'arch.hexagonal',
-      'arch.server-http',
-    ]);
-    cwds.push(cwd);
-    const previous = process.umask(0o077);
-    try {
-      await tree.commit();
-    } finally {
-      process.umask(previous);
-    }
+  // `process.umask()` cannot be set in a worker thread, which is where
+  // the mutation run puts every suite; `pnpm test` runs it in a process.
+  it.runIf(isMainThread)(
+    'writes the mounted config files world-readable, whatever the umask',
+    async () => {
+      // Each of these files is bind-mounted into a container running
+      // as an unprivileged user (tempo 10001, prometheus nobody,
+      // otelcol 10001). A `keel new` run under a umask of 077 would
+      // otherwise emit them 0600 and every one of those containers
+      // would exit on a permission denial — so the mode is the
+      // adapter's to state, not the invoking shell's.
+      const { tree, cwd } = await installBoth([
+        'lang.go',
+        'pkg.go-modules',
+        'arch.hexagonal',
+        'arch.server-http',
+      ]);
+      cwds.push(cwd);
+      const previous = process.umask(0o077);
+      try {
+        await tree.commit();
+      } finally {
+        process.umask(previous);
+      }
 
-    for (const f of [
-      'otel-collector.yaml',
-      'prometheus.yml',
-      'tempo.yaml',
-      'grafana-datasources.yaml',
-    ]) {
-      const mode = (await fs.stat(path.join(cwd, 'dev/observability', f))).mode & 0o777;
-      expect(mode & 0o044, f).toBe(0o044);
-    }
-  });
+      for (const f of [
+        'otel-collector.yaml',
+        'prometheus.yml',
+        'tempo.yaml',
+        'grafana-datasources.yaml',
+      ]) {
+        const mode = (await fs.stat(path.join(cwd, 'dev/observability', f))).mode & 0o777;
+        expect(mode & 0o044, f).toBe(0o044);
+      }
+    },
+  );
 
   it('refuses to mix monitoring shapes when the sticky answer changes', async () => {
     const cwd = await fs.mkdtemp(path.join(os.tmpdir(), 'keel-obs-mixed-'));

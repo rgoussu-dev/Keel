@@ -66,17 +66,17 @@ import type { ProcessRunner } from '../../contract/ports/process-runner.js';
 export const JVM_FORMAT_ID = 'code-style/jvm-format';
 
 /** Spotless Gradle plugin version. */
-export const SPOTLESS_GRADLE_VERSION = '8.10.0';
+export const SPOTLESS_GRADLE_VERSION = '8.12.0';
 
 /** Spotless Maven plugin version. */
-export const SPOTLESS_MAVEN_VERSION = '3.10.0';
+export const SPOTLESS_MAVEN_VERSION = '3.12.0';
 
 /**
  * prince-of-space version, the configurable Java formatter.
  * Coordinates are `io.github.agustafson.princeofspace` since 2.x;
  * Spotless resolves them, so only the version is named here.
  */
-export const PRINCE_OF_SPACE_VERSION = '2.2.0';
+export const PRINCE_OF_SPACE_VERSION = '2.4.2';
 
 const GRADLE_TARGET = 'build.gradle.kts';
 const MAVEN_TARGET = 'pom.xml';

@@ -22,8 +22,8 @@ use to keep a long-lived changelog scannable — and the root keeps
   `web-components`, and the products `fullstack`, `fullstack-cli`,
   `fullstack-go`, `fullstack-go-cli`, `fullstack-ts` and
   `fullstack-ts-cli`. The other 30 are refused as
-  `keel.unknown-stack`. **The 16 that stay scaffold the same files as
-  0.6.0-alpha**, byte for byte, and keep their ids. A project on a
+  `keel.unknown-stack`. The 16 that stay keep their ids, and the
+  removal changes none of the files they scaffold. A project on a
   removed preset keeps working, since nothing keel emits needs keel to
   run; to add to it with keel, stay on 0.6.0-alpha
   (`npx @rgoussu.dev/keel@0.6.0-alpha`). The adapters and their
@@ -42,6 +42,25 @@ use to keep a long-lived changelog scannable — and the root keeps
   `trait`, `move`, `object`, `when`, …), and seven that TypeScript
   refuses are now refused before anything is written: `arguments`,
   `debugger`, `delete`, `eval`, `export`, `function`, `with`.
+- **Every version the templates pin is the current stable again.** The
+  majors that moved: Quarkus 3 → 4, Node 24 → 26, pnpm 10 → 12,
+  Vitest 4 → 5, happy-dom 20 → 21, the OpenTelemetry JS SDK 2 → 3,
+  Testcontainers for Java 1 → 2, Jakarta CDI 4 → 5, the MariaDB driver
+  3 → 4, PostgreSQL 18 → 19, MariaDB 12 → 13 and `setup-java` 5 → 6,
+  beside Go 1.27, Gradle 9.9 and Maven 3.10. TypeScript stays on 6:
+  typescript-eslint does not take 7 yet. A project already scaffolded
+  keeps its versions until a vertical is re-rendered; a dev database
+  on PostgreSQL 18 does not start under 19 on the same `db-data`
+  volume, so drop that volume or dump it first.
+- **A Quarkus service traces every request, as before.** Quarkus 4
+  samples one trace in ten and exports over OTLP/HTTP (port 4318) by
+  default; the emitted configuration sets the ratio to 1.
+
+### Fixed
+
+- **The dev environment's Tempo starts.** Tempo 3 refuses the
+  `compactor` block the granular monitoring stack configured, so its
+  container exited and no trace was kept, in 0.6.0-alpha too.
 
 ## Releases
 

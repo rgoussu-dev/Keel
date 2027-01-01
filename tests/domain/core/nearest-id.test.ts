@@ -190,11 +190,16 @@ describe('nearestId', () => {
     expect(nearestStack(shippedRegistry, 'gots')).toBe('go-cli');
   });
 
-  it('stays quick on a long run of id words', () => {
-    const started = performance.now();
-    nearestStack(shippedRegistry, 'go'.repeat(2500));
-    expect(performance.now() - started).toBeLessThan(2000);
-  });
+  // Wall-clock, so not under Stryker: its instrumented copy takes nine
+  // times the bound, which says nothing about the code.
+  it.skipIf('STRYKER_MUTATOR_WORKER' in process.env)(
+    'stays quick on a long run of id words',
+    () => {
+      const started = performance.now();
+      nearestStack(shippedRegistry, 'go'.repeat(2500));
+      expect(performance.now() - started).toBeLessThan(2000);
+    },
+  );
 
   it('names nothing from an empty registry', () => {
     expect(nearestId('anything', [])).toBeNull();

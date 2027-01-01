@@ -27,7 +27,7 @@ import type { ToolchainNeed } from '../../contract/toolchain.js';
 import type { ProviderInvocation, SpelledNeed, ToolchainProvider } from './provider.js';
 
 /** The nvm release the bootstrap guidance points at. */
-const NVM_INSTALLER = 'v0.40.6';
+const NVM_INSTALLER = 'v0.42.0';
 
 /** Runs an nvm command in a shell that has sourced nvm first. */
 function shell(nvmCommand: string): ProviderInvocation {
