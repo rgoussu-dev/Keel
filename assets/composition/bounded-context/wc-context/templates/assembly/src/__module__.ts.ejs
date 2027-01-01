@@ -44,6 +44,7 @@ export interface <%= Module %>Wiring {
   readonly service: <%= Module %>Service;
 }
 
+/** Builds the context once: its ports and its seam, over one store. */
 export function create<%= Module %>Wiring(
 <% if (hasConsumes && consumesIsSkeleton) { %>  <%= consumes %>: <%= SkeletonPort %>,
   <%= consumes %>Records: <%= Skeleton %>ReadModel,

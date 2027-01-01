@@ -30,6 +30,7 @@ type ButtonType = (typeof BUTTON_TYPES)[number];
  * button's label.
  */
 export class Button extends HTMLElement {
+  /** The attributes the element reacts to. */
   static get observedAttributes(): string[] {
     return ['type'];
   }
@@ -37,15 +38,14 @@ export class Button extends HTMLElement {
   /** The native button type; anything unrecognised falls back to `button`. */
   get type(): ButtonType {
     const raw = this.getAttribute('type');
-    return (BUTTON_TYPES as readonly string[]).includes(raw ?? '')
-      ? (raw as ButtonType)
-      : 'button';
+    return (BUTTON_TYPES as readonly string[]).includes(raw ?? '') ? (raw as ButtonType) : 'button';
   }
 
   set type(value: ButtonType) {
     this.setAttribute('type', value);
   }
 
+  /** Builds the children once, then shows the current state. */
   connectedCallback(): void {
     ensureStructuralStyle(TAG, () => STRUCTURAL_CSS);
     let button = this.querySelector('button');
@@ -57,6 +57,7 @@ export class Button extends HTMLElement {
     button.type = this.type;
   }
 
+  /** Carries a later attribute change to the children. */
   attributeChangedCallback(): void {
     if (!this.isConnected) return;
     const button = this.querySelector('button');

@@ -16,12 +16,7 @@
 
 import '<%= designSystemPkg %>';
 import { type Context, ContextRequestEvent } from '<%= contextProtocolPkg %>';
-import {
-  createGreet,
-  createGreetingStore,
-  greetContext,
-  greetingsContext,
-} from '<%= contextPkg %>';
+import { createGreet, createGreetingStore, greetContext, greetingsContext } from '<%= contextPkg %>';
 import { defineGreetingElements } from '<%= elementsPkg %>';
 
 const greetings = createGreetingStore();

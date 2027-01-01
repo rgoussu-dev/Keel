@@ -151,6 +151,13 @@ not a style one), and the vertical's own never-overwrite-a-script
 convention would have made a same-named script silently never run
 ESLint there.
 
+A fresh scaffold passes both web gates as emitted, which
+`tests/e2e/code-style-web.test.ts` runs with the tools the project
+installs. Two limits on the Prettier half: `.prettierignore` leaves out
+the root `AGENTS.md` and `.claude/.keel-manifest.json`, which keel
+writes again in its own layout, and a long npm scope or module name can
+push a line past 100 columns, which the pre-commit hook reformats.
+
 ### Enforcement: CI-only, no hook
 
 Deliberately **not** the formatter's "hook fixes, CI gates" model.

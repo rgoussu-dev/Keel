@@ -13,9 +13,7 @@ const failing = (why: string): Welcome => ({
 
 describe('sign', () => {
   it('records the visitor with the welcome it obtained', async () => {
-    const result = await createSignHandler(welcoming('Hello, Ada!')).handle(
-      signCommand('  Ada  '),
-    );
+    const result = await createSignHandler(welcoming('Hello, Ada!')).handle(signCommand('  Ada  '));
 
     assert.equal(result.ok, true);
     assert.deepEqual(result.ok && result.value, { visitor: 'Ada', welcome: 'Hello, Ada!' });

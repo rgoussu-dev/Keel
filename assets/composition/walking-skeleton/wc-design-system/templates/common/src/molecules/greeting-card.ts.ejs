@@ -15,6 +15,7 @@ const STRUCTURAL_CSS = `
  * down into this attribute.
  */
 export class GreetingCard extends HTMLElement {
+  /** The attributes the element reacts to. */
   static get observedAttributes(): string[] {
     return ['message'];
   }
@@ -30,6 +31,7 @@ export class GreetingCard extends HTMLElement {
 
   #text: Text | null = null;
 
+  /** Builds the children once, then shows the current state. */
   connectedCallback(): void {
     ensureStructuralStyle(TAG, () => STRUCTURAL_CSS);
     if (!this.#text) {
@@ -50,6 +52,7 @@ export class GreetingCard extends HTMLElement {
     this.#render();
   }
 
+  /** Carries a later attribute change to the children. */
   attributeChangedCallback(): void {
     if (this.isConnected) this.#render();
   }

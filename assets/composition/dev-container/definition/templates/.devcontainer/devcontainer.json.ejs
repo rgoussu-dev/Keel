@@ -23,7 +23,7 @@
 <% } -%>
   "features": {
 <%- Object.entries(features)
-      .map(([id, opts]) => `    ${JSON.stringify(id)}: ${JSON.stringify(opts)}`)
+      .map(([id, opts]) => `    ${JSON.stringify(id)}: ${JSON.stringify(opts).replace(/^{(.+)}$/, '{ $1 }').replaceAll('":', '": ')}`)
       .join(',\n') %>
   },
 <% if (postCreateCommand) { -%>

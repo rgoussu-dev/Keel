@@ -61,6 +61,20 @@ use to keep a long-lived changelog scannable — and the root keeps
 - **The dev environment's Tempo starts.** Tempo 3 refuses the
   `compactor` block the granular monitoring stack configured, so its
   container exited and no trace was kept, in 0.6.0-alpha too.
+- **A project created from the npm package gets its `.gitignore`.** npm
+  leaves every file of that name out of a package, so in 0.6.0-alpha
+  `npx @rgoussu.dev/keel new` wrote none, and the first
+  `git add -A` of a TypeScript project took `node_modules` with it. On
+  a project it created, add one.
+- **A Go service exports its telemetry to the local collector.** With
+  no `OTEL_EXPORTER_OTLP_ENDPOINT`, it tried `https://localhost:4318`
+  where the collector, and the documentation, speak plain HTTP.
+- **A fresh TypeScript or `web-components` project passes its own CI.**
+  `eslint .` and `format:check` both failed on files keel had just
+  written. The emitted ESLint config also takes `_name` for an unused
+  parameter, and no longer asks for a doc comment on a constructor or a
+  setter. Formatting holds for the default npm scope: a longer one can
+  move an import past 100 columns, which `npm run format` settles.
 
 ## Releases
 

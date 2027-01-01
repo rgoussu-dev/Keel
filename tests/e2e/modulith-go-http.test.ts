@@ -27,6 +27,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import {
   driveGreetContract,
   E2E_TIMEOUT_MS,
+  expectDefaultTelemetry,
   EXE,
   goRun,
   goRunFails,
@@ -92,7 +93,9 @@ describe.skipIf(skipGoE2E)('go-http modulith e2e', () => {
       await fs.remove(probe);
       goRun(cwd, goHome, ['build', './...']);
 
-      await withHttpUnit(path.join(cwd, 'bin', `skel-http${EXE}`), cwd, driveGreetContract);
+      const unit = path.join(cwd, 'bin', `skel-http${EXE}`);
+      await withHttpUnit(unit, cwd, driveGreetContract);
+      await expectDefaultTelemetry(unit, cwd);
     },
     E2E_TIMEOUT_MS,
   );

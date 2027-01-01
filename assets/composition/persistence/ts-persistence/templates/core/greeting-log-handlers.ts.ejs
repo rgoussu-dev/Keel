@@ -1,11 +1,5 @@
-import {
-  DomainError,
-  err,
-  ok,
-  type Command,
-  type Handler,
-  type Result,
-} from '<%= kernelSpec %>';
+import { DomainError, err, ok } from '<%= kernelSpec %>';
+import type { Command, Handler, Result } from '<%= kernelSpec %>';
 import {
   GREET_REJECTED,
   type Clock,
@@ -34,9 +28,7 @@ export function createRecordGreetingHandler(
       if (name === '') {
         return err(new DomainError('name must not be blank', GREET_REJECTED));
       }
-      const recorded = await unitOfWork.inTransaction(() =>
-        greetingLog.append(name, clock.now()),
-      );
+      const recorded = await unitOfWork.inTransaction(() => greetingLog.append(name, clock.now()));
       return ok(recorded);
     },
   };
@@ -46,9 +38,7 @@ export function createRecordGreetingHandler(
  * Handles {@link ListGreetingsQuery}: reads the most recent
  * greetings, clamping the limit to [1, 100].
  */
-export function createListGreetingsHandler(
-  greetingLog: GreetingLog,
-): Handler<ListGreetingsQuery> {
+export function createListGreetingsHandler(greetingLog: GreetingLog): Handler<ListGreetingsQuery> {
   return {
     supports(command: Command): command is ListGreetingsQuery {
       return command.kind === 'greeting-log.list';

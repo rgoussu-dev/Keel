@@ -349,6 +349,7 @@ jobs:
               tests/e2e/combo-basic-ts-cli-http-pnpm.test.ts
               tests/e2e/fullstack-ts.test.ts
               tests/e2e/fullstack-ts-cli.test.ts
+              tests/e2e/code-style-web.test.ts
           # The only shard whose suite compiles nothing, and the only
           # one that runs an emitted `dev/compose.yaml`. Every other
           # docker-using suite reaches its database through

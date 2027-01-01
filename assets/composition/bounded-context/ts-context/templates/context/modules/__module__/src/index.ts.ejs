@@ -15,4 +15,4 @@
 export * from './domain/contract/index.ts';
 export { create<%= Module %>Handler } from './domain/core/internal/<%= module %>-handler.ts';
 <% if (hasConsumes) { %>export { create<%= Consumes %>Gateway } from './infra/<%= consumes %>-gateway/index.ts';
-<% } %>
+<% } -%>

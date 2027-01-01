@@ -29,11 +29,13 @@ template.innerHTML = `
   </stack-pk>
 `;
 
+/** The context's form and its records. */
 export class <%= Module %>View extends HTMLElement {
   #<%= module %>?: <%= Module %>;
   #records?: <%= Module %>ReadModel;
   #unsubscribe?: Unsubscribe;
 
+  /** Builds the children once, then shows the current state. */
   connectedCallback(): void {
     this.dispatchEvent(
       new ContextRequestEvent(<%= module %>Context, (port) => (this.#<%= module %> = port)),
@@ -60,6 +62,7 @@ export class <%= Module %>View extends HTMLElement {
     });
   }
 
+  /** Stops following the read model. */
   disconnectedCallback(): void {
     this.#unsubscribe?.();
     this.#unsubscribe = undefined;

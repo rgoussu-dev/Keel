@@ -27,10 +27,7 @@ export interface GreetingService {
 }
 
 /** Builds the peer-facing service over this context's own ports. */
-export function createGreetingService(
-  greet: Greet,
-  greetings: GreetingReadModel,
-): GreetingService {
+export function createGreetingService(greet: Greet, greetings: GreetingReadModel): GreetingService {
   return {
     greet(name: string): void {
       greet.execute({ name });

@@ -34,7 +34,7 @@ application/
 
 **One workspace package per context, deliberately.** In a TypeScript
 workspace the package graph enforces nothing on its own: an
-*undeclared* workspace dependency still resolves (the package manager
+_undeclared_ workspace dependency still resolves (the package manager
 hoists members into the root `node_modules`), and TypeScript project
 references do not restrict which projects a project may import.
 Splitting a context into four packages buys four manifests and no
@@ -43,18 +43,16 @@ wall.
 What is enforced is the `exports` map. This context publishes exactly
 three entry points:
 
-| Specifier                       | Reaches                                      |
-| ------------------------------- | -------------------------------------------- |
-| `<%= contextPkg %>`          | the facade — contract, factories, context keys |
-| `<%= contextPkg %>/elements` | `defineGreetingElements()`                    |
-| `<%= contextPkg %>/service`  | the peer seam — another context's only way in  |
+- `<%= contextPkg %>` — the facade: contract, factories, context keys
+- `<%= contextPkg %>/elements` — `defineGreetingElements()`
+- `<%= contextPkg %>/service` — the peer seam: another context's only way in
 
 Anything deeper is a `TS2307` from `tsc` and an
 `ERR_PACKAGE_PATH_NOT_EXPORTED` in the browser. Widening that map is
 the single edit that undoes the layout.
 
 Registration lives behind its own entry point rather than the facade
-because it is a *side effect*: importing the facade from a DOM-less
+because it is a _side effect_: importing the facade from a DOM-less
 program (a domain test, a Node tool) must not define anything, and
 the assembly needs to be able to order the definition after the
 context provider is listening.

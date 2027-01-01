@@ -77,6 +77,8 @@ export default tseslint.config(
         { selector: 'default', format: ['camelCase'] },
         { selector: 'typeLike', format: ['PascalCase'] },
         { selector: 'variable', format: ['camelCase', 'UPPER_CASE'] },
+        // \`_request\`: how TypeScript spells a parameter left unused.
+        { selector: 'parameter', format: ['camelCase'], leadingUnderscore: 'allow' },
         { selector: 'property', format: null },
         { selector: 'import', format: null },
       ],
@@ -84,6 +86,9 @@ export default tseslint.config(
         'error',
         {
           publicOnly: true,
+          // The class and the getter carry the description.
+          checkConstructors: false,
+          checkSetters: false,
           require: { FunctionDeclaration: true, ClassDeclaration: true, MethodDefinition: true },
         },
       ],

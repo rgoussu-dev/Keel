@@ -27,11 +27,13 @@ template.innerHTML = `
   </stack-pk>
 `;
 
+/** The greet form and the last greeting. */
 export class GreetingView extends HTMLElement {
   #greet?: Greet;
   #greetings?: GreetingReadModel;
   #unsubscribe?: Unsubscribe;
 
+  /** Builds the children once, then shows the current state. */
   connectedCallback(): void {
     this.dispatchEvent(new ContextRequestEvent(greetContext, (port) => (this.#greet = port)));
     this.dispatchEvent(
@@ -62,6 +64,7 @@ export class GreetingView extends HTMLElement {
     });
   }
 
+  /** Stops following the read model. */
   disconnectedCallback(): void {
     this.#unsubscribe?.();
     this.#unsubscribe = undefined;

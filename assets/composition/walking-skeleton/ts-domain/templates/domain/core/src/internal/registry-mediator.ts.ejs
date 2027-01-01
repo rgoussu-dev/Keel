@@ -19,7 +19,9 @@ export function createRegistryMediator(handlers: readonly Handler[]): Mediator {
       const handler = handlers.find((h) => h.supports(command));
       if (!handler) {
         return Promise.resolve(
-          err(new DomainError(`no handler supports command '${command.kind}'`, 'kernel.no-handler')),
+          err(
+            new DomainError(`no handler supports command '${command.kind}'`, 'kernel.no-handler'),
+          ),
         );
       }
       return handler.handle(command) as Promise<Result<ResultOf<C>>>;

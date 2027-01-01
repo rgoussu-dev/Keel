@@ -305,7 +305,8 @@ function readmeSection(inputs: TsRootInputs): { arch: TsRootArch; body: string }
   if (inputs.arch === 'cli') {
     return {
       arch: 'cli',
-      body: `\`\`\`
+      body: `
+\`\`\`
 application/
   cli/         — the deployment unit: flags → commands → Results →
                  streams + exit code; main.ts is the assembly point
@@ -326,7 +327,8 @@ the exit code is 2. Defects exit 1 — scripts can tell the two apart.
   }
   return {
     arch: 'rest',
-    body: `\`\`\`
+    body: `
+\`\`\`
 application/
   rest/        — the deployment unit: node:http server mapping the
                  query string to commands and Results to JSON or
@@ -391,13 +393,11 @@ resolves anyway (npm hoists every member to the root
 which projects a project may import. Splitting a context into four
 packages therefore buys four manifests and enforces nothing.
 
-What *is* enforced is the \`exports\` map. This package publishes
+What _is_ enforced is the \`exports\` map. This package publishes
 exactly two entry points:
 
-| Specifier                       | Reaches                          |
-| ------------------------------- | -------------------------------- |
-| \`@${npmScope}/greeting\`         | the facade — contract + factories |
-| \`@${npmScope}/greeting/service\` | the peer seam                    |
+- \`@${npmScope}/greeting\` — the facade: contract + factories
+- \`@${npmScope}/greeting/service\` — the peer seam
 
 Anything deeper — \`@${npmScope}/greeting/src/domain/core/internal/…\` — is a
 \`TS2307\` from \`tsc\` and an \`ERR_PACKAGE_PATH_NOT_EXPORTED\` from Node.
@@ -445,7 +445,8 @@ function modulithReadmeSection(inputs: TsRootInputs): { arch: TsRootArch; body: 
   if (inputs.arch === 'cli') {
     return {
       arch: 'cli',
-      body: `\`\`\`
+      body: `
+\`\`\`
 application/
   cli/         — the deployment unit: flags → commands → Results →
                  streams + exit code; main.ts is the assembly point
@@ -466,7 +467,8 @@ the exit code is 2. Defects exit 1 — scripts can tell the two apart.
   }
   return {
     arch: 'rest',
-    body: `\`\`\`
+    body: `
+\`\`\`
 application/
   rest/        — the deployment unit: node:http server mapping the
                  query string to commands and Results to JSON or
